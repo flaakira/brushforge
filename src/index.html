@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrushForge</title>
+<link rel="icon" href="/*ICON*/">
+<script>try{if(localStorage.paint3dTheme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <strong>BrushForge</strong>
+  <button data-act="new">Novo</button>
+  <button data-act="open">Abrir</button>
+  <button data-act="save" id="savebtn" aria-label="Salvar" aria-haspopup="true" aria-expanded="false" title="Salvar (Ctrl+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M7 20v-7h10v7"/></svg></button>
+  <span class="sep"></span>
+  <button data-act="hist" id="histbtn" aria-expanded="true" title="Mostra ou esconde as etapas. Ctrl+Z desfaz, Ctrl+Y refaz.">Histórico</button>
+  <span class="grow"></span>
+  <button id="theme"></button>
+  <select id="lang" aria-label="Idioma" title="Idioma"></select>
+  <input type="file" id="file" accept=".stl,.obj,.3mf" multiple hidden>
+  <input type="file" id="fontfile" accept=".ttf,.otf,.woff" hidden>
+</header>
+<div id="gallery" hidden><div id="galleryform"></div><div id="gallerylist"></div></div>
+<div id="savemenu" hidden>
+  <button data-act="saveover" id="saveover"><b></b><small>Substitui o arquivo aberto (Ctrl+S)</small></button>
+  <button data-act="save3mf"><b>Salvar como 3MF…</b><small>Com cores e peças separadas</small></button>
+  <button data-act="savestl"><b>Salvar como STL…</b><small>Só a forma, sem cores</small></button>
+</div>
+<nav>
+  <section><div class="tools" id="tools"></div><h2>Ferramentas</h2></section>
+  <section class="opts"><div id="opts"></div><h2 id="optname">Opções</h2></section>
+  <section><div class="shapes" id="shapes"></div><h2>Formas</h2></section>
+  <section><div class="colors"><div id="current" title="Cor atual"></div><div id="palette"></div></div><h2 id="colorhint">Cores (duplo clique muda a cor)</h2></section>
+</nav>
+<main>
+  <div id="view">
+    <div id="empty"><b>Arraste um STL, 3MF ou OBJ para cá</b><span>ou clique numa forma para começar do zero</span></div>
+    <div id="toast" role="status"></div>
+  </div>
+  <aside id="hist" aria-label="Histórico">
+    <h3>Etapas aplicadas</h3>
+    <ol id="steps"></ol>
+    <div id="histnote" hidden></div>
+  </aside>
+  <aside id="side">
+    <div id="cutbox" hidden>
+      <h3>Tamanho do corte</h3>
+      <div id="cutlist" class="seg" hidden></div>
+      <div id="cutsize"></div>
+      <label class="chk"><input type="checkbox" id="cutall"> Atravessar a peça inteira</label>
+      <p id="cutnote"></p>
+      <p>Desenhe em outro lugar para marcar mais uma área.</p>
+      <button id="cutdel" hidden></button>
+      <button id="cutkeep" class="primary" title="Enter">Separar pedaço</button>
+      <button id="cutdrop">Remover pedaço</button>
+      <button id="cutcancel" title="Esc">Cancelar</button>
+    </div>
+    <h3>Peças</h3>
+    <ul id="list"></ul>
+    <label class="chk" id="solorow" hidden><input type="checkbox" id="solo" checked> Mostrar só o selecionado</label>
+    <div id="props">
+      <h3>Dimensões</h3>
+      <p id="pick">Selecione uma peça para mudar as dimensões.</p>
+      <div id="dims"><span></span><b>X</b><b>Y</b><b>Z</b><span></span></div>
+      <label class="chk"><input type="checkbox" id="lock" checked> Aumentar proporcionalmente</label>
+      <button id="unscale" hidden>Voltar ao tamanho original (100%)</button>
+      <h3>Posição (mm)</h3>
+      <div class="xyz" id="pos"></div>
+      <h3>Girar</h3>
+      <div class="row"><input type="number" id="deg" value="90" step="15" aria-label="Graus"><span>°</span><button data-rot="0">X</button><button data-rot="1">Y</button><button data-rot="2">Z</button></div>
+      <h3>Ações</h3>
+      <div class="acts">
+        <button data-act="dup" title="Ctrl+D">Duplicar</button>
+        <button data-act="del" title="Delete">Excluir</button>
+        <button data-act="bed">Pôr na mesa</button>
+        <button data-act="center">Centralizar</button>
+        <button data-act="mirror">Espelhar</button>
+        <button data-act="base" title="Pinta o que está selecionado com a cor atual">Cor da peça</button>
+        <button data-act="hole" title="A peça vira um furo: ao combinar, ela é subtraída">Furo / sólido</button>
+        <button data-act="combine" class="primary" title="Une as peças selecionadas e subtrai os furos">Combinar</button>
+      </div>
+    </div>
+    <div id="info"></div>
+  </aside>
+</main>
+<footer><span id="hint"></span><span class="grow"></span><span id="righthint"></span><span id="views"><button data-view="iso">3D</button><button data-view="top">Topo</button><button data-view="front">Frente</button><button data-view="right">Lado</button><button data-view="fit" title="Tecla H">Enquadrar</button></span><label>Mesa <input type="number" id="bedx" min="50" max="1000">×<input type="number" id="bedy" min="50" max="1000"> mm</label></footer>
+<script type="module">/*JS*/</script>
+</body>
+</html>

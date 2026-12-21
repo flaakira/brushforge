@@ -1,0 +1,15 @@
+# BrushForge
+
+Abra `BrushForge.exe` com duplo clique (janela própria) ou `BrushForge.html` no navegador. Precisa do Chrome ou do Edge instalado. Funciona sem internet e nenhum arquivo sai do computador.
+
+- `src/main.js`: tela, ferramentas e formas
+- `src/mesh.js`: malha e balde
+- `src/i18n.js`: idiomas (tabela com português, espanhol, inglês e chinês)
+- `src/solid.js`: combinar, furar, cortar e texto
+- `src/io.js`: abrir e salvar STL, 3MF e OBJ
+- `src/launcher.cs` e `src/icon.*`: executável e ícone
+- Depois de mudar algo em `src`, rode `python build.py` para gerar o `BrushForge.html` e o `BrushForge.exe` de novo (usa a pasta `node_modules`).
+
+## Instalador pelo GitHub
+
+`.github/workflows/instalador.yml` gera o `BrushForge-Setup.exe` nos computadores do GitHub (com o Inno Setup, seguindo o `instalador.iss`). Enviar uma etiqueta como `v1.0` publica o instalador em "Releases"; dá também para gerar sem publicar, na aba "Actions".

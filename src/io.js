@@ -1,0 +1,168 @@
+// Abrir STL / OBJ / 3MF e salvar STL / 3MF colorido (compatível com Bambu Studio).
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
+import { MeshData, BASE } from './mesh.js';
+
+// Todas as funções de leitura devolvem [{ name, data, center, color?, hole? }]
+export function readFile(name, buf, colorIndex) {
+  const ext = name.split('.').pop().toLowerCase(), base = name.replace(/\.[^.]+$/, '');
+  if (ext === 'stl') return [place(base, MeshData.fromSoup(new STLLoader().parse(buf).attributes.position.array))];
+  if (ext === 'obj') {
+    const out = [];
+    new OBJLoader().parse(new TextDecoder().decode(buf)).traverse(o => {
+      if (!o.isMesh) return;
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position.array, c = g.attributes.color;
+      let col = null;
+      if (c) { col = new Uint8Array(p.length / 9); const k = new THREE.Color(); for (let t = 0; t < col.length; t++) col[t] = colorIndex('#' + k.fromBufferAttribute(c, t * 3).getHexString()); }
+      out.push(place(o.name || base, MeshData.fromSoup(p, col)));
+    });
+    return out;
+  }
+  if (ext === '3mf') return read3MF(buf, base, colorIndex);
+  throw new Error(`Formato .${ext} não suportado. Use STL, OBJ ou 3MF.`);
+}
+
+function place(name, data, m = new THREE.Matrix4()) {
+  if (!data.nt) throw new Error(`"${name}" não tem triângulos.`);
+  const r = data.transformed(m);
+  return { name, data: r.data, center: r.center };
+}
+
+const kids = el => (el ? [...el.children] : []);
+const all = (el, tag) => el.getElementsByTagNameNS('*', tag);
+const matrix = s => {
+  const m = new THREE.Matrix4(); if (!s) return m;
+  const v = s.trim().split(/\s+/).map(Number);
+  return m.set(v[0], v[3], v[6], v[9], v[1], v[4], v[7], v[10], v[2], v[5], v[8], v[11], 0, 0, 0, 1);
+};
+
+// Código de pintura do Bambu/Orca: devolve o filamento que ocupa a maior parte do triângulo
+function paintCode(str) {
+  let i = str.length - 1; const area = new Map(); let split = false;
+  const nib = () => parseInt(str[i--] || '0', 16);
+  const walk = a => {
+    const c = nib(), sides = c & 3;
+    if (sides) { split = true; for (let k = 0; k <= sides; k++) walk(a / (sides + 1)); return; }
+    let s = c >> 2; if (s === 3) { let n; while ((n = nib()) === 15 && i >= 0) s += 15; s += n; }
+    area.set(s, (area.get(s) || 0) + a);
+  };
+  walk(1);
+  return { state: [...area].sort((a, b) => b[1] - a[1])[0][0], split };
+}
+
+function read3MF(buf, base, colorIndex) {
+  const zip = unzipSync(new Uint8Array(buf), { filter: f => /\.(model|config|rels)$/i.test(f.name) });
+  const docs = {}, xml = s => new DOMParser().parseFromString(s, 'application/xml');
+  for (const f in zip) if (/\.model$/i.test(f)) docs[f.toLowerCase()] = xml(strFromU8(zip[f]));
+  const root = docs['3d/3dmodel.model'] || Object.values(docs)[0];
+  if (!root) throw new Error('Este 3MF não tem modelo 3D dentro.');
+  const unit = { micron: .001, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 }[root.documentElement.getAttribute('unit')] || 1;
+
+  // Filamentos e peças do Bambu Studio
+  let filaments = []; const parts = {}, extruder = {}, names = {};
+  try { filaments = JSON.parse(strFromU8(zip['Metadata/project_settings.config'])).filament_colour || []; } catch {}
+  if (zip['Metadata/model_settings.config']) for (const o of all(xml(strFromU8(zip['Metadata/model_settings.config'])), 'object')) {
+    const meta = el => Object.fromEntries(kids(el).filter(k => k.localName === 'metadata').map(k => [k.getAttribute('key'), k.getAttribute('value')]));
+    const id = o.getAttribute('id'), mo = meta(o); extruder[id] = +mo.extruder || 1; names[id] = mo.name;
+    for (const p of kids(o)) if (p.localName === 'part') { const mp = meta(p); parts[id + '/' + p.getAttribute('id')] = { type: p.getAttribute('subtype'), ext: +mp.extruder || 0, name: mp.name }; }
+  }
+  const filColor = n => (filaments[n - 1] ? colorIndex(filaments[n - 1].slice(0, 7)) : n - 1);
+
+  const index = {}; // arquivo -> { objetos, cores }
+  const load = f => {
+    if (index[f]) return index[f];
+    const doc = docs[f], r = { obj: {}, colors: {} };
+    if (!doc) return (index[f] = r);
+    for (const g of [...all(doc, 'colorgroup'), ...all(doc, 'basematerials')])
+      r.colors[g.getAttribute('id')] = kids(g).map(k => colorIndex((k.getAttribute('color') || k.getAttribute('displaycolor') || '#CCCCCC').slice(0, 7)));
+    for (const o of all(doc, 'object')) r.obj[o.getAttribute('id')] = o;
+    return (index[f] = r);
+  };
+
+  const out = []; let simplified = false;
+  const visit = (file, id, m, top) => {
+    const f = load(file), el = f.obj[id]; if (!el) return;
+    const comps = kids(el).find(k => k.localName === 'components'), mesh = kids(el).find(k => k.localName === 'mesh');
+    for (const c of kids(comps)) {
+      const path = c.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06', 'path') || c.getAttribute('p:path');
+      visit(path ? path.replace(/^\//, '').toLowerCase() : file, c.getAttribute('objectid'), m.clone().multiply(matrix(c.getAttribute('transform'))), top);
+    }
+    if (!mesh) return;
+    const part = parts[top + '/' + id] || {};
+    if (/modifier|support/.test(part.type || '')) return;
+    const pos = [], tri = [], col = [], pid = el.getAttribute('pid'), own = f.colors[pid]?.[+el.getAttribute('pindex') || 0];
+    const ext = part.ext || extruder[top], color = own ?? (ext ? filColor(ext) : undefined);
+    for (let v = all(mesh, 'vertices')[0].firstElementChild; v; v = v.nextElementSibling) pos.push(+v.getAttribute('x'), +v.getAttribute('y'), +v.getAttribute('z'));
+    for (let t = all(mesh, 'triangles')[0].firstElementChild; t; t = t.nextElementSibling) {
+      tri.push(+t.getAttribute('v1'), +t.getAttribute('v2'), +t.getAttribute('v3'));
+      const p1 = t.getAttribute('p1'), code = t.getAttribute('paint_color') || t.getAttribute('slic3rpe:mmu_segmentation');
+      let c = BASE;
+      if (p1 !== null) c = f.colors[t.getAttribute('pid') || pid]?.[+p1] ?? BASE;
+      else if (code) { const k = paintCode(code); if (k.split) simplified = true; if (k.state) c = filColor(k.state); }
+      col.push(c === color ? BASE : c);
+    }
+    const o = place(part.name || el.getAttribute('name') || names[top] || base, MeshData.fromIndexed(pos, tri, col), new THREE.Matrix4().makeScale(unit, unit, unit).multiply(m));
+    out.push({ ...o, color, hole: part.type === 'negative_part' });
+  };
+  const rootName = Object.keys(docs).find(k => docs[k] === root);
+  for (const it of all(root, 'item')) {
+    const id = it.getAttribute('objectid'), path = it.getAttribute('p:path');
+    visit(path ? path.replace(/^\//, '').toLowerCase() : rootName, id, matrix(it.getAttribute('transform')), id);
+  }
+  if (!out.length) throw new Error('Não encontrei nenhuma peça neste 3MF.');
+  out.simplified = simplified;
+  return out;
+}
+
+export function writeSTL(objs) {
+  const n = objs.reduce((s, o) => s + o.data.nt, 0), buf = new ArrayBuffer(84 + n * 50), v = new DataView(buf), nm = [0, 0, 0];
+  v.setUint32(80, n, true); let at = 84;
+  for (const { data: d, pos } of objs) for (let t = 0; t < d.nt; t++, at += 50) {
+    d.normal(t, nm); nm.forEach((x, k) => v.setFloat32(at + k * 4, x, true));
+    for (let j = 0; j < 9; j++) v.setFloat32(at + 12 + j * 4, d.pos[d.tri[t * 3 + ((j / 3) | 0)] * 3 + j % 3] + pos[j % 3], true);
+  }
+  return new Uint8Array(buf);
+}
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export function usedColors(objs) {
+  const s = new Set();
+  for (const o of objs) { s.add(o.base); for (let t = 0; t < o.data.nt; t++) if (o.data.col[t] !== BASE) s.add(o.data.col[t]); }
+  return [...s].sort((a, b) => a - b);
+}
+
+export function write3MF(objs, palette, bed) {
+  const used = usedColors(objs), slot = new Map(used.map((c, i) => [c, i]));
+  const code = i => (i === 0 ? '4' : i === 1 ? '8' : i < 17 ? (i - 2).toString(16).toUpperCase() + 'C' : ''); // filamento i+1
+  const x = [`<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xml:lang="en" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">
+<metadata name="Application">BrushForge</metadata>
+<resources>
+<m:colorgroup id="1">${used.map(c => `<m:color color="${palette[c].toUpperCase()}FF"/>`).join('')}</m:colorgroup>
+`];
+  let cfg = '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n';
+  objs.forEach((o, i) => {
+    const d = o.data, id = i + 2, base = slot.get(o.base);
+    x.push(`<object id="${id}" type="model" name="${esc(o.name)}" pid="1" pindex="${base}"><mesh><vertices>\n`);
+    for (let v = 0; v < d.nv * 3; v += 3) x.push(`<vertex x="${+d.pos[v].toFixed(5)}" y="${+d.pos[v + 1].toFixed(5)}" z="${+d.pos[v + 2].toFixed(5)}"/>\n`);
+    x.push('</vertices><triangles>\n');
+    for (let t = 0; t < d.nt; t++) {
+      const c = d.col[t] === BASE ? base : slot.get(d.col[t]);
+      x.push(`<triangle v1="${d.tri[t * 3]}" v2="${d.tri[t * 3 + 1]}" v3="${d.tri[t * 3 + 2]}"${c === base ? '' : ` pid="1" p1="${c}" paint_color="${code(c)}"`}/>\n`);
+    }
+    x.push('</triangles></mesh></object>\n');
+    cfg += `<object id="${id}"><metadata key="name" value="${esc(o.name)}"/><metadata key="extruder" value="${base + 1}"/></object>\n`;
+  });
+  x.push('</resources>\n<build>\n');
+  objs.forEach((o, i) => x.push(`<item objectid="${i + 2}" transform="1 0 0 0 1 0 0 0 1 ${o.pos[0] + bed[0] / 2} ${o.pos[1] + bed[1] / 2} ${o.pos[2]}"/>\n`));
+  x.push('</build>\n</model>');
+  return zipSync({
+    '[Content_Types].xml': strToU8('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>'),
+    '_rels/.rels': strToU8('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'),
+    '3D/3dmodel.model': strToU8(x.join('')),
+    'Metadata/model_settings.config': strToU8(cfg + '</config>'),
+  }, { level: 4 });
+}
