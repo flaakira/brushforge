@@ -8,13 +8,17 @@ A simple, Paint-like editor for 3D printing files. It opens and saves STL and 3M
 - Editable step history
 - English, Portuguese (Brazil), Spanish and Chinese; light and dark mode
 
-## Install
+## Use it online
 
-Download `BrushForge-Setup.exe` from **Releases** and run it. Requires Windows with Google Chrome or Microsoft Edge.
+**[Open BrushForge in your browser](https://flaakira.github.io/brushforge/)**: nothing to install. Your files are not uploaded; everything runs on your computer. Works best on a computer with Chrome or Edge.
+
+## Install on Windows
+
+**[Download BrushForge-Setup.exe](https://github.com/flaakira/brushforge/releases/latest/download/BrushForge-Setup.exe)** and run it. (The "Download ZIP" button only contains the source code.) Requires Windows with Google Chrome or Microsoft Edge.
 The installer is not digitally signed, so Windows may show an "unknown publisher" warning.
 
 ## Build
 
 On Windows, with Node.js and Python installed: `npm install`, then `python build.py`.
 
-Not affiliated with Microsoft or Bambu Lab. Notas em português: `LEIA-ME.md`.
+Third-party licenses: `LICENCAS.txt`. Not affiliated with Microsoft or Bambu Lab. Notas em português: `LEIA-ME.md`.
