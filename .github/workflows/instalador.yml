@@ -28,6 +28,27 @@ jobs:
           $v = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersao=$v" instalador.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Testar o instalador e o atualizador
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version -replace '\.0$', ''
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") { throw "A etiqueta $env:GITHUB_REF_NAME não bate com a versão $v do package.json" }
+          $exe = "$env:LOCALAPPDATA\Programs\BrushForge\BrushForge.exe"
+          $ver = { [version][Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion }
+          Start-Process .\BrushForge-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          if ((& $ver) -ne [version]($v + '.0.0')) { throw "Versão instalada errada: $(& $ver)" }
+          if ((Get-ItemProperty 'HKCU:\Software\Classes\brushforge\shell\open\command').'(default)' -ne "`"$exe`" `"%1`"") { throw 'O endereço brushforge: não foi registrado' }
+          # finge ser a versão 0.9 e manda atualizar: tem de baixar e instalar a última publicada
+          (Get-Content node_modules/.launcher.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', 'AssemblyVersion("0.9.0.0")' | Set-Content node_modules/.velho.cs -Encoding utf8
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe "/out:$exe" '/resource:BrushForge.html,app.html' /reference:System.Windows.Forms.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll node_modules\.velho.cs
+          if ($LASTEXITCODE) { throw 'Não compilou a versão antiga de teste' }
+          Start-Process 'brushforge:update/en'
+          $ok = $false
+          foreach ($i in 1..60) { Start-Sleep 2; try { if ((& $ver) -gt [version]'0.9.0.0') { $ok = $true; break } } catch {} }
+          if (-not $ok) { throw 'O atualizador não instalou a versão publicada' }
+          "Atualizou de 0.9 para $(& $ver)"
       - uses: actions/upload-artifact@v4
         with:
           name: BrushForge-Setup

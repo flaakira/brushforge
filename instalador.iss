@@ -1,6 +1,6 @@
 ﻿; Instalador do BrushForge (Inno Setup). Instala só para o usuário atual, sem pedir senha de administrador.
 #ifndef Versao
-  #define Versao "1.1"
+  #define Versao "0.0.0"
 #endif
 [Setup]
 AppId={{7B0C5E0A-5B1E-4C0B-9C5B-3D1F0A6E2D41}
@@ -32,8 +32,23 @@ Source: "LICENCAS.txt"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{autoprograms}\BrushForge"; Filename: "{app}\BrushForge.exe"
 Name: "{autodesktop}\BrushForge"; Filename: "{app}\BrushForge.exe"; Tasks: desktopicon
 
+; Endereço brushforge:, usado pelo botão "Atualizações" do app para chamar o BrushForge.exe
+[Registry]
+Root: HKCU; Subkey: "Software\Classes\brushforge"; ValueType: string; ValueData: "URL:BrushForge"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\brushforge"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\brushforge\DefaultIcon"; ValueType: string; ValueData: """{app}\BrushForge.exe"",0"
+Root: HKCU; Subkey: "Software\Classes\brushforge\shell\open\command"; ValueType: string; ValueData: """{app}\BrushForge.exe"" ""%1"""
+
 [Run]
+Filename: "{app}\BrushForge.exe"; Flags: nowait; Check: Atualizando
 Filename: "{app}\BrushForge.exe"; Description: "{cm:LaunchProgram,BrushForge}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// Verdadeiro quando quem chamou foi o próprio app, para abri-lo de novo no fim
+function Atualizando: Boolean;
+begin
+  Result := ExpandConstant('{param:reabrir|0}') = '1';
+end;
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\BrushForge"

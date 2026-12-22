@@ -1,18 +1,27 @@
 // BrushForge.exe: guarda o BrushForge.html dentro dele e o abre numa janela própria do Chrome ou do Edge.
+// Chamado com "brushforge:update/<idioma>" (botão Atualizações do app instalado), baixa o instalador novo do GitHub, confere e instala.
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("BrushForge")]
 [assembly: AssemblyProduct("BrushForge")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("0.0.0.0")]
 
 static class Launcher {
   [STAThread]
-  static void Main() {
+  static void Main(string[] args) {
+    if (args.Length > 0 && args[0].StartsWith("brushforge:", StringComparison.OrdinalIgnoreCase)) { Updater.Run(args[0]); return; }
     try {
       string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BrushForge");
       string page = Path.Combine(folder, "BrushForge.html");
@@ -29,9 +38,86 @@ static class Launcher {
       string[] browsers = { @"Google\Chrome\Application\chrome.exe", @"Microsoft\Edge\Application\msedge.exe" };
       string exe = browsers.SelectMany(b => roots.Where(r => !string.IsNullOrEmpty(r)).Select(r => Path.Combine(r, b))).FirstOrDefault(File.Exists);
       if (exe == null) { MessageBox.Show("Please install Google Chrome or Microsoft Edge to use BrushForge.", "BrushForge"); return; }
-      ProcessStartInfo info = new ProcessStartInfo(exe, "--app=\"" + new Uri(page).AbsoluteUri + "\"");
+      bool installed = File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "unins000.exe"));
+      ProcessStartInfo info = new ProcessStartInfo(exe, "--app=\"" + new Uri(page).AbsoluteUri + "?app=" + (installed ? "installed" : "portable") + "\"");
       info.UseShellExecute = false;
       Process.Start(info);
     } catch (Exception e) { MessageBox.Show("Could not open BrushForge.\n\n" + e.Message, "BrushForge"); }
+  }
+}
+
+static class Updater {
+  const string Api = "https://api.github.com/repos/flaakira/brushforge/releases/latest";
+  const string Files = "https://github.com/flaakira/brushforge/releases/download/"; // só aceita arquivo daqui
+  static readonly Dictionary<string, string[]> Texts = new Dictionary<string, string[]> {
+    { "en", new[] { "Downloading the new version…", "You already have the latest version.", "Could not update BrushForge. Your current version was not changed.", "The downloaded file does not match the published one." } },
+    { "pt", new[] { "Baixando a versão nova…", "Você já tem a versão mais atual.", "Não consegui atualizar o BrushForge. Sua versão atual não foi alterada.", "O arquivo baixado não confere com o publicado." } },
+    { "es", new[] { "Descargando la versión nueva…", "Ya tienes la versión más reciente.", "No se pudo actualizar BrushForge. Tu versión actual no cambió.", "El archivo descargado no coincide con el publicado." } },
+    { "zh", new[] { "正在下载新版本…", "您已是最新版本。", "无法更新 BrushForge。当前版本未更改。", "下载的文件与发布的文件不一致。" } }
+  };
+
+  public static void Run(string url) {
+    // do endereço só se usa o idioma, e só se for um dos conhecidos
+    string lang = Texts.Keys.FirstOrDefault(k => url.TrimEnd('/').EndsWith("/" + k, StringComparison.OrdinalIgnoreCase)) ?? "en";
+    string[] t = Texts[lang];
+    bool first; using (Mutex one = new Mutex(true, "BrushForgeUpdate", out first)) {
+      if (!first) return;
+      Application.EnableVisualStyles();
+      Form f = new Form { Text = "BrushForge", ClientSize = new Size(360, 80), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, TopMost = true, Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath) };
+      Label label = new Label { Text = t[0], Left = 14, Top = 14, Width = 332 };
+      ProgressBar bar = new ProgressBar { Left = 14, Top = 42, Width = 332, Height = 18 };
+      f.Controls.Add(label); f.Controls.Add(bar);
+      string setup = null; Exception bad = null; bool closed = false;
+      f.FormClosing += delegate { closed = true; };
+      f.Shown += delegate {
+        Thread w = new Thread(() => {
+          try { setup = Download(t, p => { try { f.BeginInvoke((Action)(() => { bar.Value = p; })); } catch (InvalidOperationException) { } }, () => closed); } catch (Exception e) { bad = e; }
+          try { f.BeginInvoke((Action)f.Dispose); } catch (InvalidOperationException) { }
+        });
+        w.IsBackground = true; w.Start();
+      };
+      Application.Run(f);
+      if (setup == null && bad == null && closed) return; // a pessoa fechou a janela
+      if (bad != null) { Say(t[2] + "\n\n" + bad.Message); return; }
+      if (setup == "") { Say(t[1]); return; }
+#if TESTE
+      Console.WriteLine("instalaria: " + setup);
+#else
+      try { Process.Start(new ProcessStartInfo(setup, "/SILENT /NORESTART /reabrir=1") { UseShellExecute = false }); } // o instalador troca este .exe depois que ele fecha
+      catch (Exception e) { Say(t[2] + "\n\n" + e.Message); }
+#endif
+    }
+  }
+
+  static void Say(string m) {
+#if TESTE
+    Console.WriteLine("mensagem: " + m.Replace("\n", " "));
+#else
+    MessageBox.Show(m, "BrushForge");
+#endif
+  }
+
+  static Version Four(string v) { string[] p = (v + ".0.0.0").Split('.'); return new Version(string.Join(".", p.Take(4))); }
+
+  // Caminho do instalador já conferido, "" se não há versão nova, ou null se a janela foi fechada
+  static string Download(string[] t, Action<int> progress, Func<bool> stop) {
+    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
+    Dictionary<string, object> r;
+    using (WebClient web = new WebClient()) { web.Headers["User-Agent"] = "BrushForge"; r = new JavaScriptSerializer { MaxJsonLength = 4000000 }.Deserialize<Dictionary<string, object>>(web.DownloadString(Api)); }
+    Version now = Assembly.GetExecutingAssembly().GetName().Version, next = Four(((string)r["tag_name"]).TrimStart('v'));
+    if (next <= now) return "";
+    Dictionary<string, object> a = ((ArrayList)r["assets"]).Cast<Dictionary<string, object>>().First(x => (string)x["name"] == "BrushForge-Setup.exe");
+    string from = (string)a["browser_download_url"], sum = a.ContainsKey("digest") ? a["digest"] as string : null;
+    if (!from.StartsWith(Files, StringComparison.Ordinal) || sum == null || !sum.StartsWith("sha256:")) throw new Exception(t[3]);
+    string folder = Path.Combine(Path.GetTempPath(), "BrushForge-" + Guid.NewGuid().ToString("N")), file = Path.Combine(folder, "BrushForge-Setup.exe");
+    Directory.CreateDirectory(folder);
+    HttpWebRequest q = (HttpWebRequest)WebRequest.Create(from); q.UserAgent = "BrushForge"; q.Timeout = q.ReadWriteTimeout = 30000;
+    using (WebResponse s = q.GetResponse()) using (Stream i = s.GetResponseStream()) using (FileStream o = File.Create(file)) {
+      byte[] b = new byte[65536]; long all = s.ContentLength, done = 0; int n;
+      while ((n = i.Read(b, 0, b.Length)) > 0) { if (stop()) break; o.Write(b, 0, n); done += n; if (all > 0) progress((int)Math.Min(100, done * 100 / all)); }
+    }
+    string got; using (SHA256 h = SHA256.Create()) using (FileStream i = File.OpenRead(file)) got = BitConverter.ToString(h.ComputeHash(i)).Replace("-", "").ToLowerInvariant();
+    if (!stop() && got == sum.Substring(7)) return file;
+    Directory.Delete(folder, true); if (stop()) return null; throw new Exception(t[3]);
   }
 }

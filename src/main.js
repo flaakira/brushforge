@@ -1168,6 +1168,31 @@ function drawProps() {
 
 // Modo claro e escuro: o botão mostra para qual modo ele leva
 const SUN = 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', MOON = 'M20 14A8 8 0 0110 4a8 8 0 1010 10z';
+// ───────── Atualizações: só no app do Windows, e só consulta a internet quando a pessoa clica ─────────
+const REPO = 'flaakira/brushforge', VERSION = $('#updmenu').dataset.version, appKind = new URLSearchParams(location.search).get('app'); // 'installed', 'portable' ou nada (online)
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+let updRun = 0;
+const updSay = (title, text = '', go = null) => { $('#updtitle').textContent = title; $('#updtext').textContent = text; $('#updgo').hidden = !go; $('#updgo').onclick = go; };
+function updMenu(on) {
+  const m = $('#updmenu'), b = $('#updbtn'); m.hidden = !on; b.setAttribute('aria-expanded', !!on); updRun++; if (!on) return;
+  const r = b.getBoundingClientRect(); m.style.top = r.bottom + 4 + 'px'; m.style.left = Math.max(4, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; checkUpdate();
+}
+async function checkUpdate() {
+  const run = updRun; updSay('Verificando…', `Sua versão: ${VERSION}`); let v;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { signal: AbortSignal.timeout(15000), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status);
+    v = String((await r.json()).tag_name).replace(/^v/, ''); if (!/^\d+(\.\d+){0,3}$/.test(v)) throw new Error('versão');
+  } catch { if (run === updRun) updSay('Não consegui verificar.', 'Veja se o computador está com internet e tente de novo.'); return; }
+  if (run !== updRun) return;
+  if (!newer(v, VERSION)) return updSay('Você já tem a versão mais atual.', `Sua versão: ${VERSION}`);
+  updSay(`Versão ${v} disponível`, `Sua versão: ${VERSION}. Salve seu trabalho antes de atualizar.`, () => {
+    if (appKind === 'installed') { const f = el('iframe', { hidden: true, src: 'brushforge:update/' + getLang() }); document.body.append(f); setTimeout(() => f.remove(), 5000); updSay('Atualização iniciada', 'Se o navegador perguntar, permita abrir o BrushForge. No fim, a versão nova abre sozinha e você pode fechar esta janela.'); }
+    else { open(`https://github.com/${REPO}/releases/latest/download/BrushForge-Setup.exe`, '_blank', 'noopener'); updSay('Baixando o instalador', 'Quando terminar, abra o BrushForge-Setup.exe. Depois use o BrushForge pelo menu Iniciar.'); }
+  });
+}
+$('#updbtn').hidden = !['installed', 'portable'].includes(appKind); $('#updbtn').onclick = () => updMenu($('#updmenu').hidden);
+document.addEventListener('pointerdown', e => { if (!$('#updmenu').hidden && !e.target.closest('#updmenu,#updbtn')) updMenu(false); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#updmenu').hidden) { updMenu(false); $('#updbtn').focus(); e.preventDefault(); e.stopPropagation(); } }, true);
 const drawTheme = () => { const b = $('#theme'); b.replaceChildren(icon(dark() ? SUN : MOON), dark() ? 'Claro' : 'Escuro'); b.title = dark() ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'; };
 $('#theme').onclick = () => { const on = !dark(); if (on) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; try { localStorage.paint3dTheme = on ? 'dark' : 'light'; } catch {} buildBed(); drawTheme(); };
 drawTheme();

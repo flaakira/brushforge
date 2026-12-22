@@ -20,6 +20,8 @@ A simple, Paint-like editor for 3D printing files. It opens and saves STL and 3M
 **[Download BrushForge-Setup.exe](https://github.com/flaakira/brushforge/releases/latest/download/BrushForge-Setup.exe)** and run it. (The "Download ZIP" button only contains the source code.) Requires Windows with Google Chrome or Microsoft Edge.
 The installer is not digitally signed, so Windows may show an "unknown publisher" warning.
 
+From version 1.2, the installed app has an **Updates** button that checks for a new version and installs it. It only goes online when you click it.
+
 ## Build
 
 On Windows, with Node.js and Python installed: `npm install`, then `python build.py`.

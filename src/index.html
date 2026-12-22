@@ -23,6 +23,7 @@
   </span>
   <button data-act="hist" id="histbtn" aria-expanded="true" title="Mostra ou esconde as etapas. Ctrl+Z desfaz, Ctrl+Y refaz.">Histórico</button>
   <span class="grow"></span>
+  <button id="updbtn" aria-haspopup="true" aria-expanded="false" title="Verificar se há uma versão nova" aria-label="Atualizações" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500L3 10M3 4v6h6M4 13a8 8 0 0 0 14.500 3.500L21 14M21 20v-6h-6"/></svg><span>Atualizações</span></button>
   <button id="theme"></button>
   <select id="lang" aria-label="Idioma" title="Idioma"></select>
   <input type="file" id="file" accept=".stl,.obj,.3mf" multiple hidden>
@@ -33,6 +34,10 @@
   <b id="stackwho"></b><small id="stackup"></small>
   <div id="stacksides"></div>
   <label class="chk"><input type="checkbox" id="stackturn" checked> Girar para deitar na face</label>
+</div>
+<div id="updmenu" role="dialog" aria-label="Atualizações" data-version="/*VERSAO*/" hidden>
+  <b id="updtitle" role="status"></b><small id="updtext"></small>
+  <button id="updgo" class="primary" hidden>Atualizar agora</button>
 </div>
 <div id="savemenu" hidden>
   <button data-act="saveover" id="saveover"><b></b><small>Substitui o arquivo aberto (Ctrl+S)</small></button>

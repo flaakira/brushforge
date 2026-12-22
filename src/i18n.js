@@ -342,6 +342,20 @@ Atrás ¦ Atrás ¦ Back ¦ 背面
 Esquerda ¦ Izquierda ¦ Left ¦ 左侧
 Direita ¦ Derecha ¦ Right ¦ 右侧
 Face inclinada {n} ¦ Cara inclinada {n} ¦ Slanted side {n} ¦ 斜面 {n}
+Atualizações ¦ Actualizaciones ¦ Updates ¦ 更新
+Verificar se há uma versão nova ¦ Comprobar si hay una versión nueva ¦ Check for a new version ¦ 检查新版本
+Atualizar agora ¦ Actualizar ahora ¦ Update now ¦ 立即更新
+Verificando… ¦ Comprobando… ¦ Checking… ¦ 正在检查…
+Sua versão: {x}. Salve seu trabalho antes de atualizar. ¦ Tu versión: {x}. Guarda tu trabajo antes de actualizar. ¦ Your version: {x}. Save your work before updating. ¦ 您的版本：{x}。更新前请保存您的作品。
+Sua versão: {x} ¦ Tu versión: {x} ¦ Your version: {x} ¦ 您的版本：{x}
+Não consegui verificar. ¦ No se pudo comprobar. ¦ Could not check. ¦ 无法检查。
+Veja se o computador está com internet e tente de novo. ¦ Revisa la conexión a internet e inténtalo de nuevo. ¦ Check your internet connection and try again. ¦ 请检查网络连接后重试。
+Você já tem a versão mais atual. ¦ Ya tienes la versión más reciente. ¦ You have the latest version. ¦ 您已是最新版本。
+Versão {x} disponível ¦ Versión {x} disponible ¦ Version {x} available ¦ 有新版本 {x}
+Atualização iniciada ¦ Actualización iniciada ¦ Update started ¦ 已开始更新
+Se o navegador perguntar, permita abrir o BrushForge. No fim, a versão nova abre sozinha e você pode fechar esta janela. ¦ Si el navegador pregunta, permite abrir BrushForge. Al final, la versión nueva se abre sola y puedes cerrar esta ventana. ¦ If the browser asks, allow it to open BrushForge. When done, the new version opens by itself and you can close this window. ¦ 如果浏览器询问，请允许打开 BrushForge。完成后新版本会自动打开，您可以关闭此窗口。
+Baixando o instalador ¦ Descargando el instalador ¦ Downloading the installer ¦ 正在下载安装程序
+Quando terminar, abra o BrushForge-Setup.exe. Depois use o BrushForge pelo menu Iniciar. ¦ Cuando termine, abre BrushForge-Setup.exe. Después usa BrushForge desde el menú Inicio. ¦ When it finishes, open BrushForge-Setup.exe. Then use BrushForge from the Start menu. ¦ 下载完成后，请打开 BrushForge-Setup.exe。之后从开始菜单使用 BrushForge。
 Centralizar ¦ Centrar ¦ Center ¦ 居中
 Espelhar ¦ Reflejar ¦ Mirror ¦ 镜像
 Cor da peça ¦ Color de pieza ¦ Part color ¦ 部件颜色

@@ -14,6 +14,8 @@ Abra `BrushForge.exe` com duplo clique (janela própria) ou `BrushForge.html` no
 
 `.github/workflows/instalador.yml` gera o `BrushForge-Setup.exe` nos computadores do GitHub (com o Inno Setup, seguindo o `instalador.iss`). Enviar uma etiqueta como `v1.0` publica o instalador em "Releases"; dá também para gerar sem publicar, na aba "Actions".
 
+Para publicar uma versão nova: mude o número em `package.json` (é o único lugar), gere o app, envie e crie a etiqueta com o mesmo número. Antes de publicar, o GitHub instala o app e testa a atualização. O botão "Atualizações" do app instalado compara o número dele com a última versão em "Releases".
+
 ## Versão online
 
 `.github/workflows/online.yml` publica o `BrushForge.html` em https://flaakira.github.io/brushforge/ sempre que ele muda na `main`.
