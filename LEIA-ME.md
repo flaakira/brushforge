@@ -20,6 +20,8 @@ Abra `BrushForge.exe` com duplo clique (janela própria) ou `BrushForge.html` no
 
 Para publicar uma versão nova: escreva as novidades em `src/news.js` (com tradução em `src/i18n.js`), mude o número em `package.json` (é o único lugar), gere o app, envie e crie a etiqueta com o mesmo número. Antes de publicar, o GitHub instala o app e testa a atualização. O botão "Atualizações" do app instalado compara o número dele com a última versão em "Releases".
 
+Numeração: com menos de 5 mudanças, aumente só o terceiro número (1.4.1); com 5 ou mais, o segundo (1.5).
+
 ## Versão online
 
 `.github/workflows/online.yml` publica o `BrushForge.html` em https://flaakira.github.io/brushforge/ sempre que ele muda na `main`.

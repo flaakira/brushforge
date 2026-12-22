@@ -14,6 +14,9 @@ input[type=range]{accent-color:var(--accent);width:100px}
 header{display:flex;align-items:center;gap:3px;padding:5px 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
 header strong{font-size:15px;margin-right:10px;white-space:nowrap}
 .sep{width:1px;height:20px;background:var(--line);margin:0 5px;flex:none}.grow{flex:1}
+header>div{flex:none;display:flex;align-items:center;gap:3px}header>div:last-child{margin-left:auto}
+#fname{flex:0 1 auto;min-width:70px;display:flex;padding:0 10px;font-weight:600;white-space:nowrap;unicode-bidi:isolate}#fname[hidden]{display:none}#fname b{font-weight:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis}#fname i{font-style:normal;flex:none;white-space:pre}
+@media(max-width:700px){#fname{order:-1;flex:none;max-width:46vw;padding:0 10px 0 0}}
 nav{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
 nav section{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:6px 7px 3px;border-right:1px solid var(--line);flex:none}
 nav h2{font-size:11px;font-weight:400;color:var(--soft);text-align:center;margin:0}
@@ -136,5 +139,5 @@ aside.mini{width:36px!important;padding:0;overflow:hidden}aside.mini>*{display:n
 #helpbox{max-width:100vw}@media(max-width:560px){.helping #side{display:none}}
 #newslist{max-height:min(320px,50vh);overflow-y:auto}#newslist h3{font-size:13px;margin:10px 0 4px}#newslist ul{margin:0;padding-inline-start:18px}#newslist li{margin:3px 0}#updnews{margin-top:8px;width:100%;border-color:var(--edge)}#updnews[hidden]{display:none}
 /* Árabe: os textos correm da direita para a esquerda, mas cada painel continua no mesmo lado da tela */
-html:lang(ar) :is(header>*,nav>*,footer>*,#view>*,aside,body>:not(header,nav,main,footer)){direction:rtl}
+html:lang(ar) :is(header>div>*,nav>*,footer>*,#view>*,aside,body>:not(header,nav,main,footer)){direction:rtl}
 html:lang(ar) :is(input[type=number],input[type=range],canvas,#palette,.mini-hide,.mini-open b){direction:ltr}.mini-open:lang(ar){direction:ltr!important}html:lang(ar) .mini-hide{float:left;margin:4px 0 0 -6px}html:lang(ar) #histhide{left:6px;right:auto;margin:0}

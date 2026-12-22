@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { MeshBVH } from 'three-mesh-bvh';
-import { MeshData, BASE } from './mesh.js';
+import { MeshData, BASE, Notice } from './mesh.js';
 import { GALLERY, outline as shapeOutline } from './shapes.js';
 import { changes, latest, seen } from './news.js';
 import { LANGS, tr, getLang, setLang, locale, missing, startTranslation } from './i18n.js';
@@ -84,7 +84,7 @@ async function updateFinal() {
   for (const o of list) {
     const hs = biting(o), key = [o, ...hs].map(x => dataId(x.data) + '@' + x.pos).join() + o.base + palette.join(); if (finals.get(o.id)?.key === key) continue;
     let c = null, bad = null; try { c = await cutPiece({ ...o }, hs); } catch (e) { bad = e; }
-    if (run !== finalRun) return; dropCut(o.id); if (bad) { finals.set(o.id, { key }); toast(bad.message, true); continue; }
+    if (run !== finalRun) return; dropCut(o.id); if (bad) { finals.set(o.id, { key }); toast(said(bad), true); continue; }
     const m = new THREE.Mesh(c ? buildGeometry(c) : new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .75, side: THREE.DoubleSide })); m.frustumCulled = false; if (c) m.position.set(...c.pos);
     scene.add(m); finals.set(o.id, { key, mesh: m, data: c?.data });
   }
@@ -262,7 +262,7 @@ function op(label, fn, list = selected(), dot) { const ids = list.map(o => o.id)
     const r = fn([x]); if (r === false) load(back); return r;
   };
   run1.kind = label.replace(/-?[\d.]+/g, '#') + '|' + ids + (v ? '|' + v.name : ''); return step(`${label} ${who(list)}`, run1, dot); }
-function refresh() { refreshRgb(); sync(); drawPalette(); drawPanel(); drawHist(); remember(); }
+function refresh() { refreshRgb(); sync(); drawPalette(); drawPanel(); drawHist(); drawName(); remember(); }
 
 function add(name, data, center, extra = {}) {
   const id = extra.id ?? feed?.shift() ?? nextId++; if (extra.id === undefined) made.push(id);
@@ -406,7 +406,7 @@ const doSnip = raw => run(async () => {
   // só corta as peças que estão visíveis debaixo da linha
   const hit = new Set(), probe = loop ? [...px, px[0]] : px;
   for (let i = 1; i < probe.length; i++) { const n = Math.ceil(gap(probe[i], probe[i - 1]) / 4) || 1; for (let k = 0; k <= n; k++) { const h = pick(box.left + probe[i - 1][0] + (probe[i][0] - probe[i - 1][0]) * k / n, box.top + probe[i - 1][1] + (probe[i][1] - probe[i - 1][1]) * k / n); if (h && !h.o.hole) hit.add(h.o); } }
-  if (!hit.size) throw new Error('A linha não passou por cima de nenhuma peça.');
+  if (!hit.size) throw new Notice('A linha não passou por cima de nenhuma peça.');
   // leva a linha para mm, na profundidade da superfície que ela tocou
   const cs = cutSpace(), { M } = cs, zs = fillGaps(px.map(q => cs.hit(...q)?.z ?? null)), z0 = zs[0] ?? 0;
   let poly = px.map((q, i) => cs.toMm(q, zs[i] ?? z0));
@@ -425,7 +425,7 @@ const doSnip = raw => run(async () => {
     if (!todo.length) return false;
     for (const [o, ab] of todo) small.push(split(o, ab).small.id); sel = new Set(small);
   });
-  if (!ok) throw new Error('A linha não chegou a dividir a peça. Passe por cima dela de um lado ao outro.');
+  if (!ok) throw new Notice('A linha não chegou a dividir a peça. Passe por cima dela de um lado ao outro.');
   setTool('select'); toast('Cortado! A parte menor está selecionada: arraste para separar ou tecle Delete para excluir.');
 });
 
@@ -440,12 +440,12 @@ const inside = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i
 function startPiece(raw) {
   const px = opt.lasso === 'rect' ? raw : smooth(raw, true), cs = cutSpace(), { M } = cs, mx = [0, 1].map(k => [Math.min(...px.map(q => q[k])), Math.max(...px.map(q => q[k]))]);
   let z = -Infinity; for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) { const x = mx[0][0] + (i + .5) / 24 * (mx[0][1] - mx[0][0]), y = mx[1][0] + (j + .5) / 24 * (mx[1][1] - mx[1][0]); if (inside(px, x, y)) z = Math.max(z, cs.hit(x, y)?.z ?? -Infinity); }
-  if (z === -Infinity) throw new Error('O contorno não está em cima de nenhuma peça.');
+  if (z === -Infinity) throw new Notice('O contorno não está em cima de nenhuma peça.');
   const base = px.map(q => cs.toMm(q, z));
   const lo = [0, 1].map(k => Math.min(...base.map(q => q[k]))), hi = [0, 1].map(k => Math.max(...base.map(q => q[k]))), w = hi[0] - lo[0], h = hi[1] - lo[1];
   if (w < .05 || h < .05) return;
   const p = { M, base, c: [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2], w0: w, h0: h, w, h, depth: opt.pieceDepth, through: opt.pieceThrough };
-  measurePiece(p); if (!p.targets.length) throw new Error('O contorno não está em cima de nenhuma peça.');
+  measurePiece(p); if (!p.targets.length) throw new Notice('O contorno não está em cima de nenhuma peça.');
   const o = p.targets[0]; p.anchor = { id: o.id, frame: o.frame, shape: o.data.shape }; p.depth = Math.min(p.depth, p.thick); cuts.push(p); piece = p; drawPiece(true); $('#toast').className = '';
 }
 const outline = p => p.base.map(q => [p.c[0] + (q[0] - p.c[0]) * p.w / p.w0, p.c[1] + (q[1] - p.c[1]) * p.h / p.h0]);
@@ -504,7 +504,7 @@ const doPiece = drop => run(async () => {
   const kept = [cuts, piece]; let res = null; cuts = []; piece = null;
   try { res = await applyCarve(`${drop ? 'Remover' : 'Cortar'} ${list.length > 1 ? list.length + ' pedaços' : 'pedaço'} de ${who(targets)}`, jobs, drop); }
   finally { if (!res) { [cuts, piece] = kept; drawPiece(true); } }
-  if (!res) throw new Error('O corte não separou nada: a área cobre a peça inteira ou não encosta nela.');
+  if (!res) throw new Notice('O corte não separou nada: a área cobre a peça inteira ou não encosta nela.');
   const extra = loosened(res.freed);
   if (drop && !res.freed) return toast('Removido. Você pode continuar cortando.');
   setTool('select');
@@ -517,7 +517,7 @@ async function applyCarve(label, jobs, drop) {
   let freed = 0;
   const ok = await step(label, async () => {
     const todo = []; freed = 0;
-    for (const j of jobs) { const o = live([j.id])[0], c = o && await carve(o, j.blades.map(b => ({ ...b, matrix: o.frame.clone().multiply(b.B).elements.slice() }))); if (c && (c.main || drop)) todo.push([o, c]); }
+    for (const j of jobs) { const o = live([j.id])[0], c = o && await carve(o, j.blades.map(b => ({ ...b, matrix: o.frame.clone().multiply(b.B).elements.slice() }))); if (c && (drop || (c.main && c.inside.length))) todo.push([o, c]); }
     if (!todo.length) return false;
     const cutOut = [], loose = [], whole = [];
     for (const [o, c] of todo) {
@@ -559,12 +559,12 @@ async function drawOn(raw) {
     const d = await extend(x, { polys, depth, matrix: x.frame.clone().multiply(B).elements.slice() }, c === x.base ? null : c); if (!d) return false;
     const t = d.transformed(new THREE.Matrix4()); x.data = t.data; x.pos = t.center; x.word = null; sel = new Set([x.id]);
   }, [o], c ?? o.base);
-  if (!ok) throw new Error('O traço ficou todo dentro da peça. Puxe a linha para fora dela.');
+  if (!ok) throw new Notice('O traço ficou todo dentro da peça. Puxe a linha para fora dela.');
   toast(`Desenhado com ${+depth.toFixed(2)} mm de altura, igual à peça.`);
 }
 // Tesoura: retira o material sob o traço, com a largura do diâmetro escolhido
 async function sweep(raw) {
-  const cs = cutSpace(), { M, back } = cs, r = opt.cutWidth / 2, front = back.clone().negate(), list = objs.filter(o => o.visible && !o.hole); if (!list.length) throw new Error('Não há nada para cortar.');
+  const cs = cutSpace(), { M, back } = cs, r = opt.cutWidth / 2, front = back.clone().negate(), list = objs.filter(o => o.visible && !o.hole); if (!list.length) throw new Notice('Não há nada para cortar.');
   // pontos igualmente espaçados ao longo do traço
   const line = thin(smooth(raw, false), .4), step = Math.max(2, r * pxPerMm() * .3, snipLen(line) / 400), px = [line[0]];
   for (let i = 1; i < line.length; i++) { const n = Math.ceil(gap(line[i], line[i - 1]) / step); for (let k = 1; k <= n; k++) px.push([0, 1].map(j => line[i - 1][j] + (line[i][j] - line[i - 1][j]) * k / n)); }
@@ -580,7 +580,7 @@ async function sweep(raw) {
       if (!k) e.z = h.z; e.top = Math.max(e.top, h.z); e.low = Math.min(e.low, h.z + 1e-3 - (exit ? exit.distance : 0)); m.set(i, e);
     }
   });
-  if (!seen.size) throw new Error('O traço não passou por cima de nenhuma peça.');
+  if (!seen.size) throw new Notice('O traço não passou por cima de nenhuma peça.');
   const ball = bounds(list).getBoundingSphere(new THREE.Sphere()), R = ball.center.distanceTo(orbit.target) + ball.radius + 10;
   const capsule = capsuleOf(r);
   const targets = [...seen.keys()], jobs = targets.map(o => {
@@ -593,7 +593,7 @@ async function sweep(raw) {
     }) };
   });
   const res = await applyCarve(`Cortar ${who(targets)} (${+opt.cutWidth.toFixed(1)} mm)`, jobs, true);
-  if (!res) throw new Error('O corte não atingiu a peça. Tente um diâmetro maior.');
+  if (!res) throw new Notice('O corte não atingiu a peça. Tente um diâmetro maior.');
   if (!res.freed) return $('#toast').classList.remove('on');
   setTool('select'); toast(`Cortado, e ${loosened(res.freed)} da peça. O que se soltou está selecionado: tecle Delete para excluir ou arraste para mover.`);
 }
@@ -826,7 +826,7 @@ function drawOpts() {
     box.append(el('textarea', { value: opt.text, ariaLabel: 'Texto', oninput: e => { opt.text = e.target.value; } }), el('div', { className: 'txt' }, f, el('div', { className: 'row' }, num('Tam.', 'tsize', 'Tamanho das letras em mm'), num('Prof.', 'theight', 'Profundidade em mm'))), check('Negativo', 'tneg'));
   } else box.append(el('span', { className: 'none', textContent: TOOLS[tool][3] }));
 }
-$('#fontfile').onchange = e => run(async () => { const f = e.target.files[0]; if (!f) return; try { addFont(f.name, new Uint8Array(await f.arrayBuffer())); } catch { throw new Error('Não consegui ler essa fonte. Use um arquivo TTF, OTF ou WOFF.'); } opt.font = f.name; drawOpts(); e.target.value = ''; });
+$('#fontfile').onchange = e => run(async () => { const f = e.target.files[0]; if (!f) return; try { addFont(f.name, new Uint8Array(await f.arrayBuffer())); } catch { throw new Notice('Não consegui ler essa fonte. Use um arquivo TTF, OTF ou WOFF.'); } opt.font = f.name; drawOpts(); e.target.value = ''; });
 
 // ───────── Formas ─────────
 const standing = g => g.rotateX(Math.PI / 2);
@@ -871,12 +871,13 @@ function place(name, data) {
 }
 
 // ───────── Operações ─────────
+const said = e => (e instanceof Notice ? e.message : 'Algo deu errado e a ação não foi concluída. Tente de novo.');
 async function run(fn) {
   if (busy) return; busy = true; document.body.style.cursor = 'progress'; const lock = v => document.querySelectorAll('header,nav,aside').forEach(e => { e.inert = v; }); lock(true); await new Promise(r => setTimeout(r, 20));
-  try { await fn(); } catch (e) { console.error(e); toast(e.message || 'Algo deu errado.', true); } finally { busy = false; lock(false); document.body.style.cursor = ''; }
+  try { await fn(); } catch (e) { console.error(e); toast(said(e), true); } finally { busy = false; lock(false); document.body.style.cursor = ''; }
 }
 const doCut = () => run(async () => {
-  const list = cutTargets(); if (!list.length) throw new Error('Não há nada para cortar.');
+  const list = cutTargets(); if (!list.length) throw new Notice('Não há nada para cortar.');
   const ids = list.map(o => o.id), axis = opt.axis, pct = opt.cutAt / 100;
   const ok = await step(`Cortar ${who(list)} (plano ${'XYZ'[axis]})`, async () => {
     const l = live(ids); if (!l.length) return false;
@@ -885,11 +886,11 @@ const doCut = () => run(async () => {
     if (!todo.length) return false;
     for (const [o, ab] of todo) up.push(split(o, ab).two[0].id); sel = new Set(up);
   });
-  if (!ok) throw new Error('O corte não passa por nenhuma peça.');
+  if (!ok) throw new Notice('O corte não passa por nenhuma peça.');
   setTool('select'); toast('Cortado em duas partes. A parte A está selecionada: arraste para separar.');
 });
 const ACT = {
-  new() { if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return; objs = []; sel.clear(); palette = [...DEFAULT_PALETTE]; allPalette = [...palette]; pruning = false; setGone([...gone].filter(i => i < palette.length)); steps = []; at = -1; parked = false; commit('Início', () => {}); saved = true; file = null; },
+  new() { if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return; objs = []; sel.clear(); palette = [...DEFAULT_PALETTE]; allPalette = [...palette]; pruning = false; setGone([...gone].filter(i => i < palette.length)); steps = []; at = -1; parked = false; commit('Início', () => {}); saved = true; file = null; named(); },
   async open() {
     if (busy) return; if (!window.showOpenFilePicker) return $('#file').click();
     let hs; try { hs = await showOpenFilePicker({ multiple: true, types: [{ description: 'BrushForge, 3MF, STL, OBJ', accept: { 'application/x-brushforge': ['.brushforge'], 'model/3mf': ['.3mf'], 'model/stl': ['.stl'], 'model/obj': ['.obj'] } }] }); } catch (e) { if (e.name !== 'AbortError') $('#file').click(); return; }
@@ -926,7 +927,7 @@ const ACT = {
   },
   combine: () => run(async () => {
     const s = selected(), solids = s.filter(o => !o.hole), holes = s.filter(o => o.hole);
-    if (s.length < 2 || !solids.length) throw new Error('Selecione pelo menos duas peças com Shift+clique, sendo uma delas sólida.');
+    if (s.length < 2 || !solids.length) throw new Notice('Selecione pelo menos duas peças com Shift+clique, sendo uma delas sólida.');
     await op('Combinar', async l => {
       const so = l.filter(o => !o.hole), ho = l.filter(o => o.hole); if (!so.length || l.length < 2) return false;
       const r = (await combine(so, ho)).transformed(new THREE.Matrix4()), { id, name, base, frame } = so[0];
@@ -937,6 +938,14 @@ const ACT = {
 // ───────── Salvar ─────────
 // file: arquivo em que o projeto está ligado (o que foi aberto ou o último "salvar como"); ok = já confirmado que pode ser substituído
 let file = null;
+// Nome no topo: o que foi aberto nesta mesa. fn = etapa que abriu; se ela for desfeita ou apagada, o nome sai
+let openedFiles = [];
+const openNames = () => openedFiles.filter(o => { const i = o.fn ? steps.findIndex(s => s.fn === o.fn) : 0; return i >= 0 && i <= at; }).map(o => o.name);
+const named = (...names) => { openedFiles = names.map(name => ({ name })); drawName(); };
+function drawName() {
+  const l = objs.length ? openNames() : [], box = $('#fname'), dot = l[0]?.lastIndexOf('.') ?? -1, cut = dot > 0 ? dot : l[0]?.length; box.hidden = !l.length; box.title = l.join('\n'); if (!l.length) return;
+  box.firstChild.textContent = l[0].slice(0, cut); box.lastChild.textContent = l[0].slice(cut) + (l.length > 1 ? ` +${l.length - 1}` : ''); // se faltar espaço, corta o meio e mantém o final
+}
 const kindOfFile = n => (/\.(3mf|stl|brushforge)$/i.exec(n)?.[1] || '').toLowerCase();
 const FILE_TYPES = { '3mf': [{ description: '3MF', accept: { 'model/3mf': ['.3mf'] } }], stl: [{ description: 'STL', accept: { 'model/stl': ['.stl'] } }], brushforge: [{ description: 'BrushForge', accept: { 'application/x-brushforge': ['.brushforge'] } }] };
 const linkFile = h => { file = h && kindOfFile(h.name) ? { handle: h, name: h.name, kind: kindOfFile(h.name), ok: false } : null; };
@@ -950,18 +959,18 @@ const leftOut = () => (negatives().some(h => !objs.some(o => o.visible && !o.hol
 async function bytesOf(kind, l) {
   if (kind === 'brushforge') return pack(record());
   const out = []; for (const o of l) { const c = await cutPiece(o); if (c) out.push(c); }
-  if (!out.length) throw new Error('Os itens negativos apagaram tudo. Não há nada para salvar.');
+  if (!out.length) throw new Notice('Os itens negativos apagaram tudo. Não há nada para salvar.');
   return kind === 'stl' ? writeSTL(out) : write3MF(out, palette, bed);
 }
 const writeTo = (target, l) => run(async () => {
   const bytes = await bytesOf(target.kind, l), out = await target.handle.createWritable();
-  try { await out.write(bytes); await out.close(); } catch (e) { out.abort?.().catch(() => {}); throw new Error('Não consegui salvar. Veja se o arquivo está aberto em outro programa e tente de novo.', { cause: e }); }
-  target.ok = true; file = target; savedAs(target.kind); // o STL perde as cores: não pergunta ao fechar, mas pergunta antes de descartar
+  try { await out.write(bytes); await out.close(); } catch (e) { out.abort?.().catch(() => {}); throw new Notice('Não consegui salvar. Veja se o arquivo está aberto em outro programa e tente de novo.', { cause: e }); }
+  target.ok = true; file = target; named(target.name); savedAs(target.kind); // o STL perde as cores: não pergunta ao fechar, mas pergunta antes de descartar
   toast(tr(`Salvo em “${target.name}”.`) + notes(target.kind, l));
 });
 async function saveAs(kind) {
   if (busy) return; const l = toSave(kind); if (!l.length) return;
-  const name = `${(file ? file.name.replace(/\.\w+$/, '') : l[0].name).replace(/[\\/:*?"<>|]/g, '').trim() || 'peca'}.${kind}`;
+  const name = `${((file?.name || openNames()[0])?.replace(/\.\w+$/, '') || l[0].name).replace(/[\\/:*?"<>|]/g, '').trim() || 'peca'}.${kind}`;
   if (window.showSaveFilePicker) {
     let h; try { h = await showSaveFilePicker({ suggestedName: name, types: FILE_TYPES[kind] }); } catch (e) { if (e.name === 'AbortError') return; }
     if (h) return writeTo({ handle: h, name: h.name, kind, ok: true }, l);
@@ -969,7 +978,7 @@ async function saveAs(kind) {
   // navegador sem acesso a arquivos: baixa uma cópia
   return run(async () => {
     const a = el('a', { href: URL.createObjectURL(new Blob([await bytesOf(kind, l)])), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
-    savedAs(kind);
+    named(name); savedAs(kind);
     toast(tr(kind === 'brushforge' ? 'Projeto salvo.' : kind === 'stl' ? 'STL salvo (só a forma, sem cores).' : `3MF salvo com ${usedColors(l).length} cor(es).`) + notes(kind, l));
   });
 }
@@ -1000,15 +1009,15 @@ function colorIndex(hex) {
 const openFiles = (files, handles = []) => run(async () => {
   $('#again').close(); const pack1 = files.find(f => /\.brushforge$/i.test(f.name));
   if (pack1) {
-    if (files.length > 1) throw new Error('Abra o arquivo de projeto sozinho, sem outros arquivos junto.');
+    if (files.length > 1) throw new Notice('Abra o arquivo de projeto sozinho, sem outros arquivos junto.');
     const k = unpack(await pack1.arrayBuffer()); if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return;
-    bringBack({ ...k, saved: true }, `Abrir ${pack1.name}`); file = null; if (handles[0]) linkFile(handles[0]); return toast(`Aberto: ${objs.length} peça(s).`);
+    bringBack({ ...k, saved: true }, `Abrir ${pack1.name}`); file = null; if (handles[0]) linkFile(handles[0]); named(pack1.name); return toast(`Aberto: ${objs.length} peça(s).`);
   }
   const empty = !objs.length, fresh = [], old = [...palette]; let simplified = false;
   try { for (const f of files) { const r = readFile(f.name, await f.arrayBuffer(), colorIndex); simplified ||= r.simplified; for (const p of r) fresh.push({ name: p.name, data: p.data, pos: p.center, base: Math.min(p.color ?? 2, palette.length - 1), hole: !!p.hole }); } }
   catch (e) { palette = old; allPalette.length = old.length; throw e; }
   const list = fresh.map(p => ({ ...p, frame: new THREE.Matrix4() }));
-  const b = bounds(list), c = b.getCenter(new THREE.Vector3()); apply(list, move(-c.x, -c.y, -b.min.z)); step(`Abrir ${files.length === 1 ? files[0].name : files.length + ' arquivos'}`, () => { sel = new Set(list.map(o => add(o.name, o.data, [...o.pos], { base: o.base, hole: o.hole }).id)); }); setTool('select'); if (empty) { fit(); saved = true; linkFile(files.length === 1 ? handles[0] : null); }
+  const b = bounds(list), c = b.getCenter(new THREE.Vector3()); apply(list, move(-c.x, -c.y, -b.min.z)); const fn = () => { sel = new Set(list.map(o => add(o.name, o.data, [...o.pos], { base: o.base, hole: o.hole }).id)); }; if (empty) openedFiles = []; openedFiles.push(...files.map(f => ({ name: f.name, fn }))); step(`Abrir ${files.length === 1 ? files[0].name : files.length + ' arquivos'}`, fn); setTool('select'); if (empty) { fit(); saved = true; linkFile(files.length === 1 ? handles[0] : null); }
   const open = list.filter(o => o.data.openEdges()).length;
   toast(open ? 'Aberto. A malha tem falhas: dá para colorir, mas Combinar e Cortar podem não funcionar.' : simplified ? 'Aberto. As bordas da pintura feita no Bambu Studio foram simplificadas.' : `Aberto: ${list.length} peça(s).`);
 });
@@ -1045,8 +1054,8 @@ function remember() { if (objs.length) used = true; clearTimeout(keepTimer); kee
 async function keepNow() {
   clearTimeout(keepTimer); if (objs.length) used = true; if (!used) return; // mesa ainda vazia: o projeto anterior continua guardado
   if (keepBusy) { await keepBusy; return keepNow(); }
-  const ok = saved === 'skip' ? false : saved, sig = JSON.stringify([objs.map(o => [plainObj(o), noOf(o.data), o.data.nt]), palette, [...gone], ok, file?.name]); if (sig === keepSig) return;
-  const job = !objs.length ? dropLast() : writeLast({ ...record(), when: Date.now(), name: file?.name || objs[0].name, saved: ok, file: file && { handle: file.handle, name: file.name, kind: file.kind } });
+  const ok = saved === 'skip' ? false : saved, sig = JSON.stringify([objs.map(o => [plainObj(o), noOf(o.data), o.data.nt]), palette, [...gone], ok, file?.name, openNames()]); if (sig === keepSig) return;
+  const job = !objs.length ? dropLast() : writeLast({ ...record(), when: Date.now(), name: file?.name || openNames()[0] || objs[0].name, opened: openNames(), saved: ok, file: file && { handle: file.handle, name: file.name, kind: file.kind } });
   keepBusy = job.then(() => { keepSig = sig; keepOk = true; }, e => { console.warn(e); if (keepOk) toast('Não consegui guardar a cópia automática. Salve o projeto num arquivo.', true); keepOk = false; }).finally(() => { keepBusy = null; });
   return keepBusy;
 }
@@ -1054,7 +1063,7 @@ function bringBack(k, label = 'Projeto recuperado') {
   for (const [n, b] of k.fonts) addFont(n, b);
   objs = k.objs.map(({ mesh, ...o }) => ({ ...Object.fromEntries(Object.entries(o).map(([key, v]) => [key, v?.m4 ? new THREE.Matrix4().fromArray(v.m4) : v])), data: new MeshData(...mesh) }));
   nextId = Math.max(nextId, ...objs.map(o => o.id + 1)); palette = [...k.palette]; allPalette = [...palette]; sel = new Set(); part = null; steps = []; at = -1; parked = false; setGone(k.gone);
-  commit(label, () => {}); saved = k.saved; file = k.file && { ...k.file, ok: false }; setTool('select'); fit(); drawOpts();
+  commit(label, () => {}); saved = k.saved; file = k.file && { ...k.file, ok: false }; named(...(k.opened || (k.file ? [k.file.name] : []))); setTool('select'); fit(); drawOpts();
 }
 async function offerLast() {
   let k; try { k = await readLast(); } catch (e) { return console.warn(e); }

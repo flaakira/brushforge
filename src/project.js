@@ -1,3 +1,4 @@
+import { Notice } from './mesh.js';
 import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
 // Arquivo de projeto (.brushforge): um zip com project.json e as malhas e fontes em binário.
 // Guarda tudo o que continua editável: peças ocultas, negativos, palavras e cores.
@@ -12,7 +13,7 @@ export function pack(rec) {
 const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite), str = (v, max = 2000) => typeof v === 'string' && v.length <= max;
 // O arquivo pode ter vindo de outra pessoa ou estar danificado: só entra o que foi conferido
 export function unpack(buf) {
-  const bad = m => { throw new Error(m || 'Este arquivo de projeto está danificado.'); };
+  const bad = m => { throw new Notice(m || 'Este arquivo de projeto está danificado.'); };
   let z, j; try { z = unzipSync(new Uint8Array(buf)); j = JSON.parse(strFromU8(z['project.json'])); } catch { bad(); }
   if (j?.app !== 'BrushForge') bad(); if (j.v > 1) bad('Este projeto foi feito numa versão mais nova do BrushForge. Atualize o app para abrir.');
   if (j.v !== 1 || !Array.isArray(j.objs) || !j.objs.length || !Array.isArray(j.palette) || !j.palette.length || j.palette.length > 250 || !j.palette.every(c => /^#[0-9a-f]{6}$/i.test(c))) bad();

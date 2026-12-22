@@ -1,5 +1,7 @@
 // Malha editável: vértices compartilhados + uma cor por triângulo.
 // A pintura subdivide só a região perto do pincel, sem nunca abrir buracos na peça.
+// Erro com um texto feito para a pessoa ler. Qualquer outro erro é técnico e não vai para a tela.
+export class Notice extends Error {}
 export const BASE = 255; // triângulo "sem tinta": usa a cor base do objeto
 
 const grow = (arr, need) => {

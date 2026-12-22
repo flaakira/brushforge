@@ -10,6 +10,7 @@
 </head>
 <body>
 <header>
+  <div>
   <strong>BrushForge</strong>
   <button data-act="new">Novo</button>
   <button data-act="open">Abrir</button>
@@ -22,12 +23,15 @@
     <span class="sep"></span>
   </span>
   <button data-act="hist" id="histbtn" aria-expanded="true" title="Mostra ou esconde as etapas. Ctrl+Z desfaz, Ctrl+Y refaz.">Histórico</button>
-  <span class="grow"></span>
+  </div>
+  <span id="fname" translate="no" hidden><b></b><i></i></span>
+  <div>
   <button id="updbtn" aria-haspopup="true" aria-expanded="false" title="Verificar se há uma versão nova" aria-label="Atualizações" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500L3 10M3 4v6h6M4 13a8 8 0 0 0 14.500 3.500L21 14M21 20v-6h-6"/></svg><span>Atualizações</span></button>
   <button id="theme"></button>
   <select id="lang" aria-label="Idioma" title="Idioma"></select>
   <input type="file" id="file" accept=".brushforge,.stl,.obj,.3mf" multiple hidden>
   <input type="file" id="fontfile" accept=".ttf,.otf,.woff" hidden>
+  </div>
 </header>
 <div id="gallery" hidden><div id="galleryform"></div><div id="gallerylist"></div></div>
 <div id="stackmenu" role="dialog" aria-label="Empilhar" hidden>

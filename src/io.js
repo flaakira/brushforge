@@ -3,10 +3,16 @@ import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
-import { MeshData, BASE } from './mesh.js';
+import { MeshData, BASE, Notice } from './mesh.js';
 
 // Todas as funções de leitura devolvem [{ name, data, center, color?, hole? }]
 export function readFile(name, buf, colorIndex) {
+  const bad = cause => new Notice(`Não consegui abrir “${name}”. O arquivo está incompleto ou danificado. Baixe ou exporte de novo.`, { cause }); let l;
+  try { l = read(name, buf, colorIndex); } catch (e) { throw e instanceof Notice ? e : bad(e); }
+  if (!l.length || l.some(o => !o.center.every(Number.isFinite) || !o.data.pos.subarray(0, o.data.nv * 3).every(Number.isFinite))) throw bad();
+  return l;
+}
+function read(name, buf, colorIndex) {
   const ext = name.split('.').pop().toLowerCase(), base = name.replace(/\.[^.]+$/, '');
   if (ext === 'stl') return [place(base, MeshData.fromSoup(new STLLoader().parse(buf).attributes.position.array))];
   if (ext === 'obj') {
@@ -21,11 +27,11 @@ export function readFile(name, buf, colorIndex) {
     return out;
   }
   if (ext === '3mf') return read3MF(buf, base, colorIndex);
-  throw new Error(`Formato .${ext} não suportado. Use STL, OBJ ou 3MF.`);
+  throw new Notice(`Formato .${ext} não suportado. Use STL, OBJ ou 3MF.`);
 }
 
 function place(name, data, m = new THREE.Matrix4()) {
-  if (!data.nt) throw new Error(`"${name}" não tem triângulos.`);
+  if (!data.nt) throw new Notice(`"${name}" não tem triângulos.`);
   const r = data.transformed(m);
   return { name, data: r.data, center: r.center };
 }
@@ -57,7 +63,7 @@ function read3MF(buf, base, colorIndex) {
   const docs = {}, xml = s => new DOMParser().parseFromString(s, 'application/xml');
   for (const f in zip) if (/\.model$/i.test(f)) docs[f.toLowerCase()] = xml(strFromU8(zip[f]));
   const root = docs['3d/3dmodel.model'] || Object.values(docs)[0];
-  if (!root) throw new Error('Este 3MF não tem modelo 3D dentro.');
+  if (!root) throw new Notice('Este 3MF não tem modelo 3D dentro.');
   const unit = { micron: .001, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 }[root.documentElement.getAttribute('unit')] || 1;
 
   // Filamentos e peças do Bambu Studio
@@ -111,7 +117,7 @@ function read3MF(buf, base, colorIndex) {
     const id = it.getAttribute('objectid'), path = it.getAttribute('p:path');
     visit(path ? path.replace(/^\//, '').toLowerCase() : rootName, id, matrix(it.getAttribute('transform')), id);
   }
-  if (!out.length) throw new Error('Não encontrei nenhuma peça neste 3MF.');
+  if (!out.length) throw new Notice('Não encontrei nenhuma peça neste 3MF.');
   out.simplified = simplified;
   return out;
 }

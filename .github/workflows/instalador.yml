@@ -38,7 +38,7 @@ jobs:
           $exe = "$env:LOCALAPPDATA\Programs\BrushForge\BrushForge.exe"
           $ver = { [version][Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion }
           Start-Process .\BrushForge-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
-          if ((& $ver) -ne [version]($v + '.0.0')) { throw "Versão instalada errada: $(& $ver)" }
+          if ((& $ver) -ne [version]((($v + '.0.0').Split('.')[0..3]) -join '.')) { throw "Versão instalada errada: $(& $ver)" }
           if ((Get-ItemProperty 'HKCU:\Software\Classes\brushforge\shell\open\command').'(default)' -ne "`"$exe`" `"%1`"") { throw 'O endereço brushforge: não foi registrado' }
           # finge ser a versão 0.9 e manda atualizar: tem de baixar e instalar a última publicada
           (Get-Content node_modules/.launcher.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', 'AssemblyVersion("0.9.0.0")' | Set-Content node_modules/.velho.cs -Encoding utf8

@@ -1,6 +1,7 @@
 // O que mudou em cada versão, da mais nova para a mais antiga. Aparece uma vez depois de atualizar.
 // Os textos são em português e precisam de tradução em i18n.js, como os outros textos da tela.
 const NEWS = [
+  ['1.4.1', ['O nome do arquivo aberto aparece no topo da página.', 'Mensagens claras quando um arquivo está danificado.', 'Palavras aceita letras como Ł, č e Ş.', 'Os cortes não deixam mais pedacinhos soltos.']],
   ['1.4', ['Seis idiomas novos: hindi, árabe, francês, bengali, russo e indonésio.', 'Depois de cada atualização, esta caixa mostra o que mudou.']],
   ['1.3', ['Ajuda no “?”, com busca e explicação de cada função.', 'Salvar projeto guarda tudo editável, para continuar depois.', 'Ao abrir, dá para continuar o último projeto; ao fechar, para salvar.', 'O painel da direita e o histórico recolhem com ».', 'Correções em peças planas ou muito grandes, nas cores, no Ctrl+A, no resultado final e no peso.']],
 ];

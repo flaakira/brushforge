@@ -6,15 +6,21 @@ import fredoka from '../node_modules/@fontsource/fredoka/files/fredoka-latin-700
 import pacifico from '../node_modules/@fontsource/pacifico/files/pacifico-latin-400-normal.woff';
 import bebas from '../node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff';
 import nunito from '../node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff';
+import fredokaX from '../node_modules/@fontsource/fredoka/files/fredoka-latin-ext-700-normal.woff';
+import pacificoX from '../node_modules/@fontsource/pacifico/files/pacifico-latin-ext-400-normal.woff';
+import bebasX from '../node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-ext-400-normal.woff';
+import nunitoX from '../node_modules/@fontsource/nunito/files/nunito-latin-ext-700-normal.woff';
 import cyrillic from '../node_modules/@fontsource/nunito/files/nunito-cyrillic-700-normal.woff';
-import { MeshData, BASE } from './mesh.js';
+import { MeshData, BASE, Notice } from './mesh.js';
 
 let wasm;
 const ready = Module({ wasmBinary: wasmBytes, locateFile: f => f }).then(w => { w.setup(); wasm = w; });
 
 export const fonts = { 'Fredoka (arredondada)': fredoka, 'Pacifico (manuscrita)': pacifico, 'Bebas Neue (cartaz)': bebas, 'Nunito (limpa)': nunito };
-const parsed = new Map();
-export function addFont(name, bytes) { parsed.set(name, opentype.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))); fonts[name] = bytes; }
+const extra = { 'Fredoka (arredondada)': fredokaX, 'Pacifico (manuscrita)': pacificoX, 'Bebas Neue (cartaz)': bebasX }; // letras como Ł, č e Ş no mesmo desenho
+const parsed = new Map(), parse = b => opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+export function addFont(name, bytes) { parsed.set(name, parse(bytes)); fonts[name] = bytes; }
+const more = bytes => { if (!parsed.has(bytes)) parsed.set(bytes, parse(bytes)); return parsed.get(bytes); };
 
 // A cor vai junto como 4ª propriedade do vértice (0 = sem tinta), então sobrevive aos cortes.
 function toSolid(obj, keepColor = true) {
@@ -35,7 +41,7 @@ function toSolid(obj, keepColor = true) {
   const mesh = new wasm.Mesh({ numProp: 4, vertProperties: new Float32Array(props), triVerts: tri, mergeFromVert: new Uint32Array(from), mergeToVert: new Uint32Array(to) });
   let s;
   try { s = new wasm.Manifold(mesh); } catch (e) { s = null; }
-  if (!s || s.status() !== 'NoError' || s.isEmpty()) throw new Error(`"${obj.name}" tem a malha aberta ou com defeito. Repare no Bambu Studio (botão direito → Reparar) e abra de novo.`);
+  if (!s || s.status() !== 'NoError' || s.isEmpty()) throw new Notice(`"${obj.name}" tem a malha aberta ou com defeito. Repare no Bambu Studio (botão direito → Reparar) e abra de novo.`);
   return s;
 }
 
@@ -57,7 +63,7 @@ export async function combine(solids, holes) {
   try {
     let r = keep(wasm.Manifold.union(solids.map(o => keep(toSolid({ ...o, tag: o.base === base ? 0 : o.base + 1 })))));
     if (holes.length) r = keep(r.subtract(keep(wasm.Manifold.union(holes.map(o => keep(toSolid(o, false)))))));
-    if (r.isEmpty()) throw new Error('O furo apagou a peça inteira.');
+    if (r.isEmpty()) throw new Notice('O furo apagou a peça inteira.');
     return fromSolid(r);
   } finally { trash.forEach(s => s.delete()); }
 }
@@ -69,12 +75,27 @@ export async function carveHoles(o, holes) {
   finally { trash.forEach(s => s.delete()); }
 }
 
+// Farelos: pedacinhos pequenos demais para imprimir (mm³) que o corte cria. O que já era pequeno antes do corte fica.
+const CRUMB = .1;
+const partsOf = (m, keep) => m.decompose().map(p => { keep(p); return { p, v: p.volume() }; }).sort((a, b) => b.v - a.v);
+function crumbTest(whole, keep) {
+  const max = Math.min(CRUMB, whole.volume() * .05); let old;
+  return ({ p, v }) => {
+    if (v >= max || v < -1e-4) return false; // volume negativo: vazio interno, faz parte da peça
+    old ||= partsOf(whole, keep).filter(x => Math.abs(x.v) < CRUMB).map(x => x.p.boundingBox()); const b = p.boundingBox();
+    return !old.some(o => [0, 1, 2].every(k => b.min[k] > o.min[k] - 1e-3 && b.max[k] < o.max[k] + 1e-3));
+  };
+}
+function tidy(m, isCrumb, keep) { // malha sem farelos, ou null se só havia farelos
+  if (m.isEmpty() || m.volume() < 1e-3) return null;
+  const l = partsOf(m, keep), good = l.filter(x => !isCrumb(x)); return good.length === l.length ? fromSolid(m) : good.some(x => x.v > 0) ? join(good.map(x => fromSolid(x.p))) : null;
+}
+
 export async function cut(obj, axis, offset) {
   await ready;
-  const s = toSolid(obj), n = [0, 0, 0]; n[axis] = 1;
-  const parts = s.splitByPlane(n, offset), out = parts.map(p => (p.isEmpty() ? null : fromSolid(p)));
-  parts.forEach(p => p.delete()); s.delete();
-  return out;
+  const trash = [], keep = s => (trash.push(s), s), n = [0, 0, 0]; n[axis] = 1;
+  try { const s = keep(toSolid(obj)), isCrumb = crumbTest(s, keep); return s.splitByPlane(n, offset).map(p => tidy(keep(p), isCrumb, keep)); }
+  finally { trash.forEach(s => s.delete()); }
 }
 
 // Tesoura: "poly" é a região (em mm, no plano da tela) de um lado da linha; atravessa a peça na direção do olhar
@@ -83,7 +104,7 @@ export async function scissor(list, poly, matrix, depth) {
   const trash = [], keep = s => (trash.push(s), s);
   try {
     const blade = keep(keep(keep(wasm.CrossSection.nonZero([poly])).extrude(depth, 0, 0, [1, 1], true)).transform(matrix));
-    return list.map(o => keep(toSolid(o)).split(blade).map(p => (keep(p).isEmpty() || p.volume() < 1e-3 ? null : fromSolid(p))));
+    return list.map(o => { const s = keep(toSolid(o)), isCrumb = crumbTest(s, keep); return s.split(blade).map(p => tidy(keep(p), isCrumb, keep)); });
   } finally { trash.forEach(s => s.delete()); }
 }
 
@@ -99,19 +120,20 @@ function join(list) {
 // Recorta várias áreas de uma peça. Devolve o pedaço de cada área, o que sobrou e as partes que se soltaram.
 export async function carve(o, blades) {
   await ready;
-  const trash = [], keep = s => (trash.push(s), s), split = m => m.decompose().map(p => { keep(p); return { p, v: p.volume() }; }).sort((a, b) => b.v - a.v);
+  const trash = [], keep = s => (trash.push(s), s), split = m => partsOf(m, keep);
   try {
-    const whole = keep(toSolid(o)), inside = [], tools = blades.map(b => keep(keep(keep(wasm.CrossSection.nonZero(b.polys)).extrude(b.depth, 0, 0, [1, 1], true)).transform(b.matrix)));
-    let rest = whole;
-    for (const t of tools) { const [a, b] = rest.split(t); keep(a); rest = keep(b); if (!a.isEmpty() && a.volume() > 1e-3) inside.push(fromSolid(a)); }
-    if (!inside.length) return null;
+    const whole = keep(toSolid(o)), isCrumb = crumbTest(whole, keep), inside = [], tools = blades.map(b => keep(keep(keep(wasm.CrossSection.nonZero(b.polys)).extrude(b.depth, 0, 0, [1, 1], true)).transform(b.matrix)));
+    let rest = whole, hit = false, swept = false;
+    for (const t of tools) { const [a, b] = rest.split(t); keep(a); rest = keep(b); if (!a.isEmpty() && a.volume() > 1e-3) { hit = true; const d = tidy(a, isCrumb, keep); if (d) inside.push(d); } }
+    if (!hit) return null;
     if (rest.isEmpty() || rest.volume() < 1e-3) return { inside, main: null, loose: [] };
     const before = split(whole); let main = [], loose = [];
-    const sort = (parts, n) => { let k = 0; for (const x of parts) (x.v < .01 || k++ < n ? main : loose).push(x.p); }; // farelos e vazios internos ficam com a peça
+    const sort = (parts, n) => { let k = 0; for (const x of parts) if (isCrumb(x)) swept = true; else (x.v < .01 || k++ < n ? main : loose).push(x.p); }; // vazios internos ficam com a peça
     if (before.length === 1 || before.length > 200 || before.some(b => b.v < 0)) sort(split(rest), before.filter(b => b.v >= .01).length || 1);
     else { const all = keep(wasm.Manifold.union(tools)); for (const b of before) { const r = keep(b.p.subtract(all)); if (!r.isEmpty()) sort(split(r), 1); } }
+    if (!main.length && !loose.length) return { inside, main: null, loose: [] };
     if (!main.length) main = [loose.shift()];
-    return { inside, main: loose.length ? join(main.map(fromSolid)) : fromSolid(rest), loose: loose.map(fromSolid) };
+    return { inside, main: loose.length || swept ? join(main.map(fromSolid)) : fromSolid(rest), loose: loose.map(fromSolid) };
   } finally { trash.forEach(s => s.delete()); }
 }
 
@@ -127,25 +149,29 @@ export async function extend(o, b, color) {
   } finally { trash.forEach(s => s.delete()); }
 }
 
-// Separa a linha em trechos: a fonte escolhida ou, para as letras russas que ela não tiver, a Nunito em cirílico
-let russian;
+// Fontes para um texto: a escolhida com o complemento dela; se faltar letra, a Nunito no texto todo, para não misturar desenhos; em último caso, as duas
 const has = (font, c) => font.charToGlyphIndex(c) > 0;
-function runs(line, font) {
-  const out = [], none = new Set();
-  for (const c of line) {
-    let f = font; if (!/\s/.test(c) && !has(font, c)) { russian ||= opentype.parse(cyrillic.buffer.slice(cyrillic.byteOffset, cyrillic.byteOffset + cyrillic.byteLength)); if (has(russian, c)) f = russian; else none.add(c); }
-    if (out.at(-1)?.f === f) out.at(-1).s += c; else out.push({ f, s: c });
-  }
-  if (none.size) throw new Error(`A fonte escolhida não tem estas letras: ${[...none].slice(0, 12).join(' ')}. Em “Abrir outra fonte…”, escolha uma que tenha.`);
+function fontsFor(text, font, name) {
+  const own = [font, extra[name]], wide = [nunito, nunitoX, cyrillic], get = f => (f instanceof Uint8Array ? more(f) : f), letters = [...new Set(text.replace(/\s/g, ''))];
+  for (const l of [own, wide, [...own, ...wide]]) { const set = l.filter(Boolean).map(get); if (letters.every(c => set.some(f => has(f, c)))) return set; }
+  const none = letters.filter(c => ![...own, ...wide].filter(Boolean).some(f => has(get(f), c)));
+  if (none.some(c => /\p{Extended_Pictographic}/u.test(c))) throw new Notice('A ferramenta Palavras não faz emojis. Em “Mais formas” há coração, estrelas e outros desenhos.');
+  throw new Notice(`A fonte escolhida não tem estas letras: ${none.slice(0, 12).join(' ')}. Em “Abrir outra fonte…”, escolha uma que tenha.`);
+}
+// Separa a linha em trechos da mesma fonte
+function runs(line, set) {
+  const out = [];
+  for (const c of line) { const f = set.find(f => has(f, c)) || set[0]; if (out.at(-1)?.f === f) out.at(-1).s += c; else out.push({ f, s: c }); }
   return out;
 }
 export async function textMesh(text, fontName, size, height) {
   await ready;
   if (!parsed.has(fontName)) addFont(fontName, fonts[fontName]);
   const font = parsed.get(fontName), polys = [];
-  if (/[\u0600-\u0dff\ufb50-\ufdff\ufe70-\ufeff]/.test(text)) throw new Error('A ferramenta Palavras ainda não escreve em árabe, hindi, bengali e alfabetos parecidos.'); // essas letras se juntam de um jeito que a biblioteca não faz
+  if (/[\u0600-\u0dff\ufb50-\ufdff\ufe70-\ufeff]/.test(text)) throw new Notice('A ferramenta Palavras ainda não escreve em árabe, hindi, bengali e alfabetos parecidos.'); // essas letras se juntam de um jeito que a biblioteca não faz
+  text = text.normalize('NFC'); const set = fontsFor(text, font, fontName);
   text.split('\n').forEach((line, row) => {
-    let left = 0; for (const { f, s } of runs(line, font)) {
+    let left = 0; for (const { f, s } of runs(line, set)) {
     let cur = [], x = 0, y = 0;
     const end = () => { if (cur.length > 2) polys.push(cur); cur = []; };
     for (const c of f.getPath(s, left, row * size * 1.25, size).commands) {
@@ -162,7 +188,7 @@ export async function textMesh(text, fontName, size, height) {
     }
     end(); left += f.getAdvanceWidth(s, size); }
   });
-  if (!polys.length) throw new Error('Digite algum texto.');
+  if (!polys.length) throw new Notice('Digite algum texto.');
   const cs = wasm.CrossSection.nonZero(polys), s = cs.extrude(height), d = fromSolid(s);
   cs.delete(); s.delete();
   return d;

@@ -23,7 +23,7 @@ ru Начинает пустой проект = Нажмите {Novo}, чтоб�
 k.ru новый начать очистить заново
 id Memulai proyek kosong = Klik {Novo} untuk mengosongkan meja dan mulai dari nol. / Jika ada yang belum disimpan, aplikasi bertanya dulu. / Simpan dulu jika ingin mempertahankan pekerjaan saat ini.
 k.id baru mulai kosongkan nol
-# open | [data-act=open] | | Abrir
+# open | [data-act=open], #fname | | Abrir
 k abrir arquivo bambu studio makerworld carregar importar stl 3mf obj arrastar open file load import drag archivo cargar importar 打开 文件 导入
 pt Abre projeto, STL, 3MF ou OBJ = Clique em {Abrir} e escolha o arquivo. / Também dá para arrastar o arquivo até a área 3D. / Você pode abrir vários de uma vez.
 en Opens a project, STL, 3MF or OBJ file = Click {Abrir} and choose the file. / You can also drag the file onto the 3D area. / You can open several at once.
