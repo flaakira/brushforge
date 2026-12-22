@@ -4,6 +4,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import { MeshData, BASE } from './mesh.js';
 import { GALLERY, outline as shapeOutline } from './shapes.js';
+import { changes, latest, seen } from './news.js';
 import { LANGS, tr, getLang, setLang, locale, missing, startTranslation } from './i18n.js';
 import { pack, unpack } from './project.js';
 import { readLast, writeLast, dropLast } from './keep.js';
@@ -1077,7 +1078,7 @@ async function closeNow(text) { await keepNow(); window.close(); setTimeout(() =
 $('#byesave').onclick = async () => { $('#bye').close(); await ($('#byesave').dataset.kind && file?.kind !== 'brushforge' ? saveAs('brushforge') : saveNow()); if (!unsafe()) closeNow('Salvo. Agora pode fechar esta janela.'); };
 $('#byeskip').onclick = () => { $('#bye').close(); saved = 'skip'; closeNow('Pode fechar esta janela. Não vou perguntar de novo.'); };
 $('#byeback').onclick = () => $('#bye').close();
-for (const id of ['#again', '#bye']) $(id).addEventListener('keydown', e => e.stopPropagation()); // os atalhos do editor não valem aqui
+for (const id of ['#again', '#bye', '#news']) $(id).addEventListener('keydown', e => e.stopPropagation()); // os atalhos do editor não valem aqui
 
 // ───────── Câmera ─────────
 function look(v) {
@@ -1283,6 +1284,12 @@ async function checkUpdate() {
     else { open(`https://github.com/${REPO}/releases/latest/download/BrushForge-Setup.exe`, '_blank', 'noopener'); updSay('Baixando o instalador', 'Quando terminar, abra o BrushForge-Setup.exe. Depois use o BrushForge pelo menu Iniciar.'); }
   });
 }
+function showNews(list, updated) { // depois de atualizar; pelo menu Atualizações, a qualquer momento
+  const box = $('#news'); $('#newsdone').textContent = updated ? `Atualização concluída. Agora você tem a versão ${VERSION}.` : ''; $('#newsdone').hidden = !updated;
+  $('#newslist').replaceChildren(...list.flatMap(([v, items]) => [el('h3', { textContent: `Versão ${v}` }), el('ul', {}, ...items.map(t => el('li', { textContent: t })))]));
+  box.onclose = updated ? () => { seen(VERSION); offerLast(); } : null; $('#newsok').onclick = () => box.close(); box.showModal(); $('#newsok').focus();
+}
+$('#updnews').hidden = !latest(VERSION).length; $('#updnews').onclick = () => { updMenu(false); showNews(latest(VERSION), false); };
 $('#updbtn').hidden = !['installed', 'portable'].includes(appKind); $('#updbtn').onclick = () => updMenu($('#updmenu').hidden);
 document.addEventListener('pointerdown', e => { if (!$('#updmenu').hidden && !e.target.closest('#updmenu,#updbtn')) updMenu(false); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#updmenu').hidden) { updMenu(false); $('#updbtn').focus(); e.preventDefault(); e.stopPropagation(); } }, true);
@@ -1295,5 +1302,6 @@ startTranslation();
 startHelp(v => { gizmo.enabled = !v; }); // com a ajuda aberta, a área 3D só gira e aproxima
 try { if (localStorage.paint3dHist === '0') setHist(true, false); } catch {}
 if (innerWidth < 1100) { $('#hist').hidden = true; $('#histbtn').setAttribute('aria-expanded', false); }
-buildBed(); ACT.new(); setTool('select'); look('iso'); offerLast();
+buildBed(); ACT.new(); setTool('select'); look('iso');
+const fresh = changes(VERSION); if (fresh.length) showNews(fresh, true); else { seen(VERSION); offerLast(); }
 window.paint3d = { pack, unpack, record, lost, keepNow, askClose, get saved() { return saved; }, helping, setHelp, sidesOf, stackOn, addWord, editWord, cutPiece, finals, bytesOf, get gone() { return [...gone]; }, get shown() { return objs.map(o => meshes.get(o.id).visible); }, partSolid, partView, markPart, separate, GALLERY, shapeOpt, shapeOutline, shapeMesh, shapeMenu, addShape, get file() { return file; }, saveAs, saveOver, saveNow, missing, tr,  get objs() { return objs; }, get sel() { return sel; }, set sel(v) { sel = new Set(v); refresh(); }, get palette() { return palette; }, get steps() { return steps; }, get at() { return at; }, get piece() { return piece; }, get cuts() { return cuts; }, get tool() { return tool; }, goTo, removeStep, set color(c) { color = c; drawPalette(); }, opt, camera, ACT, openFiles, setTool, readFile, writeSTL, write3MF, colorIndex, bed, MeshData }; // para testes no console

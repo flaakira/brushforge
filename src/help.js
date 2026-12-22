@@ -2,7 +2,7 @@ import { tr, getLang } from './i18n.js';
 import { TOPICS, find } from './helpfind.js';
 // Ajuda: o "?" liga um modo em que passar o mouse explica em poucas palavras e clicar abre a explicação completa, sem executar nada.
 const $ = s => document.querySelector(s), el = (tag, props = {}, ...ch) => { const e = Object.assign(document.createElement(tag), props); e.append(...ch); return e; };
-const byId = Object.fromEntries(TOPICS.map(t => [t.id, t])), say = s => s.replace(/\{([^}]+)\}/g, (_, n) => tr(n));
+const byId = Object.fromEntries(TOPICS.map(t => [t.topic, t])), say = s => s.replace(/\{([^}]+)\}/g, (_, n) => tr(n));
 const titleOf = t => (t.name ? tr(t.name) : t[getLang()].short);
 let on = false, notify = () => {}, stash = [], over = null, flashing;
 export const helping = () => on;
@@ -84,7 +84,7 @@ const chip = t => el('button', { type: 'button', textContent: titleOf(t), onclic
 const chips = (title, list) => (list.length ? [el('h4', { textContent: tr(title) }), el('div', { className: 'helpchips' }, ...list.map(chip))] : []);
 function show(t, others) {
   const b = t[getLang()], where = flash(t), out = $('#helpout');
-  const kin = others || TOPICS.filter(o => o !== t && o.tool && t.id === o.tool.split(':')[0] && o.id !== t.id);
+  const kin = others || TOPICS.filter(o => o !== t && o.tool && t.topic === o.tool.split(':')[0] && o.topic !== t.topic);
   const items = b.steps.map(s => el(b.steps.length > 1 ? 'li' : 'p', { textContent: say(s) }));
   out.replaceChildren(el('h3', { textContent: titleOf(t) }), ...(t.name ? [el('p', { className: 'helpshort', textContent: b.short })] : []), ...[drawing(t)].filter(Boolean), ...(b.steps.length > 1 ? [el('ol', {}, ...items)] : items),
     ...(where === 'mini' ? [el('p', { className: 'helpnote', textContent: tr('Esta opção está no painel recolhido. Clique no nome em pé, à direita, para abrir.') })] : where === 'tool' && t.sel ? [el('p', { className: 'helpnote', textContent: tr('Esta opção aparece depois que você escolhe a ferramenta que está piscando.') })] : where === 'none' ? [el('p', { className: 'helpnote', textContent: tr('Esta opção ainda não está na tela. Ela aparece quando puder ser usada, por exemplo com uma peça selecionada.') })] : []),

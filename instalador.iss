@@ -20,6 +20,15 @@ WizardStyle=modern
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+#if FileExists(CompilerPath + "Languages\French.isl")
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\Russian.isl")
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
+#endif
+#if FileExists(CompilerPath + "Languages\Arabic.isl")
+Name: "ar"; MessagesFile: "compiler:Languages\Arabic.isl"
+#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"

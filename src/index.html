@@ -38,7 +38,7 @@
 <div id="updmenu" role="dialog" aria-label="Atualizações" data-version="/*VERSAO*/" hidden>
   <b id="updtitle" role="status"></b><small id="updtext"></small>
   <button id="updgo" class="primary" hidden>Atualizar agora</button>
-</div>
+<button id="updnews">Novidades desta versão</button></div>
 <div id="savemenu" hidden>
   <button data-act="saveover" id="saveover"><b></b><small>Substitui o arquivo aberto (Ctrl+S)</small></button>
   <button data-act="saveproject"><b>Salvar projeto…</b><small>Guarda tudo editável, para continuar depois</small></button>
@@ -128,6 +128,11 @@
   <button id="byesave" class="primary"><b>Salvar e fechar</b></button>
   <button id="byeskip"><b>Fechar sem salvar</b><small id="byecopy">Uma cópia fica neste computador para continuar depois.</small></button>
   <button id="byeback"><b>Voltar ao projeto</b></button>
+</dialog>
+<dialog id="news" class="ask" aria-labelledby="newstitle">
+  <h2 id="newstitle">O que mudou no BrushForge</h2>
+  <p id="newsdone"></p><div id="newslist" tabindex="0" role="region" aria-labelledby="newstitle"></div>
+  <button id="newsok" class="primary"><b>Entendi</b></button>
 </dialog>
 <div id="helptip" role="tooltip" translate="no" hidden></div>
 <script type="module">/*JS*/</script>

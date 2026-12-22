@@ -1,0 +1,16 @@
+// O que mudou em cada versão, da mais nova para a mais antiga. Aparece uma vez depois de atualizar.
+// Os textos são em português e precisam de tradução em i18n.js, como os outros textos da tela.
+const NEWS = [
+  ['1.4', ['Seis idiomas novos: hindi, árabe, francês, bengali, russo e indonésio.', 'Depois de cada atualização, esta caixa mostra o que mudou.']],
+  ['1.3', ['Ajuda no “?”, com busca e explicação de cada função.', 'Salvar projeto guarda tudo editável, para continuar depois.', 'Ao abrir, dá para continuar o último projeto; ao fechar, para salvar.', 'O painel da direita e o histórico recolhem com ».', 'Correções em peças planas ou muito grandes, nas cores, no Ctrl+A, no resultado final e no peso.']],
+];
+const newer = (a, b) => { const p = a.split('.').map(Number), q = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((p[i] || 0) !== (q[i] || 0)) return (p[i] || 0) > (q[i] || 0); return false; };
+export const latest = version => NEWS.filter(([v]) => v === version);
+let used = false; try { used = Object.keys(localStorage).some(k => k.startsWith('paint3d')); } catch {} // visto já ao carregar: o app grava preferências logo que abre
+// Versão usada antes: a guardada aqui, a que o BrushForge.exe achou no computador, ou "1.3" se só há preferências de antes desta caixa existir
+export function changes(version) {
+  let old = null; const ok = v => /^\d+(\.\d+){1,2}$/.test(v || '') ? v : null;
+  try { old = ok(localStorage.paint3dVersion) || ok(new URLSearchParams(location.search).get('from')) || (used ? '1.3' : null); } catch {}
+  return old ? NEWS.filter(([v]) => newer(v, old) && !newer(v, version)) : [];
+}
+export const seen = version => { try { localStorage.paint3dVersion = version; } catch {} };

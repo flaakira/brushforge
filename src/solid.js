@@ -6,6 +6,7 @@ import fredoka from '../node_modules/@fontsource/fredoka/files/fredoka-latin-700
 import pacifico from '../node_modules/@fontsource/pacifico/files/pacifico-latin-400-normal.woff';
 import bebas from '../node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff';
 import nunito from '../node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff';
+import cyrillic from '../node_modules/@fontsource/nunito/files/nunito-cyrillic-700-normal.woff';
 import { MeshData, BASE } from './mesh.js';
 
 let wasm;
@@ -126,14 +127,28 @@ export async function extend(o, b, color) {
   } finally { trash.forEach(s => s.delete()); }
 }
 
+// Separa a linha em trechos: a fonte escolhida ou, para as letras russas que ela não tiver, a Nunito em cirílico
+let russian;
+const has = (font, c) => font.charToGlyphIndex(c) > 0;
+function runs(line, font) {
+  const out = [], none = new Set();
+  for (const c of line) {
+    let f = font; if (!/\s/.test(c) && !has(font, c)) { russian ||= opentype.parse(cyrillic.buffer.slice(cyrillic.byteOffset, cyrillic.byteOffset + cyrillic.byteLength)); if (has(russian, c)) f = russian; else none.add(c); }
+    if (out.at(-1)?.f === f) out.at(-1).s += c; else out.push({ f, s: c });
+  }
+  if (none.size) throw new Error(`A fonte escolhida não tem estas letras: ${[...none].slice(0, 12).join(' ')}. Em “Abrir outra fonte…”, escolha uma que tenha.`);
+  return out;
+}
 export async function textMesh(text, fontName, size, height) {
   await ready;
   if (!parsed.has(fontName)) addFont(fontName, fonts[fontName]);
   const font = parsed.get(fontName), polys = [];
+  if (/[\u0600-\u0dff\ufb50-\ufdff\ufe70-\ufeff]/.test(text)) throw new Error('A ferramenta Palavras ainda não escreve em árabe, hindi, bengali e alfabetos parecidos.'); // essas letras se juntam de um jeito que a biblioteca não faz
   text.split('\n').forEach((line, row) => {
+    let left = 0; for (const { f, s } of runs(line, font)) {
     let cur = [], x = 0, y = 0;
     const end = () => { if (cur.length > 2) polys.push(cur); cur = []; };
-    for (const c of font.getPath(line, 0, row * size * 1.25, size).commands) {
+    for (const c of f.getPath(s, left, row * size * 1.25, size).commands) {
       if (c.type === 'M') { end(); cur.push([c.x, -c.y]); }
       else if (c.type === 'L') cur.push([c.x, -c.y]);
       else if (c.type === 'Z') end();
@@ -145,7 +160,7 @@ export async function textMesh(text, fontName, size, height) {
       }
       if (c.type !== 'Z') { x = c.x; y = c.y; }
     }
-    end();
+    end(); left += f.getAdvanceWidth(s, size); }
   });
   if (!polys.length) throw new Error('Digite algum texto.');
   const cs = wasm.CrossSection.nonZero(polys), s = cs.extrude(height), d = fromSolid(s);

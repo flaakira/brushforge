@@ -10,6 +10,8 @@ using System.Linq;
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
@@ -29,6 +31,8 @@ static class Launcher {
       using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.html"))
       using (MemoryStream m = new MemoryStream()) { s.CopyTo(m); html = m.ToArray(); }
       Directory.CreateDirectory(folder);
+      // se a página guardada é de outra versão, o app foi atualizado: avisa de qual versão veio, para ele mostrar as novidades
+      string before = File.Exists(page) ? VersionOf(File.ReadAllBytes(page)) : "", from = before != "" && before != VersionOf(html) ? "&from=" + before : "";
       if (!File.Exists(page) || !File.ReadAllBytes(page).SequenceEqual(html)) File.WriteAllBytes(page, html);
 
       string[] roots = {
@@ -39,11 +43,12 @@ static class Launcher {
       string exe = browsers.SelectMany(b => roots.Where(r => !string.IsNullOrEmpty(r)).Select(r => Path.Combine(r, b))).FirstOrDefault(File.Exists);
       if (exe == null) { MessageBox.Show("Please install Google Chrome or Microsoft Edge to use BrushForge.", "BrushForge"); return; }
       bool installed = File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "unins000.exe"));
-      ProcessStartInfo info = new ProcessStartInfo(exe, "--app=\"" + new Uri(page).AbsoluteUri + "?app=" + (installed ? "installed" : "portable") + "\"");
+      ProcessStartInfo info = new ProcessStartInfo(exe, "--app=\"" + new Uri(page).AbsoluteUri + "?app=" + (installed ? "installed" : "portable") + from + "\"");
       info.UseShellExecute = false;
       Process.Start(info);
     } catch (Exception e) { MessageBox.Show("Could not open BrushForge.\n\n" + e.Message, "BrushForge"); }
   }
+  static string VersionOf(byte[] html) { return Regex.Match(Encoding.UTF8.GetString(html), "data-version=\"([0-9.]{1,12})\"").Groups[1].Value; }
 }
 
 static class Updater {
@@ -53,7 +58,13 @@ static class Updater {
     { "en", new[] { "Downloading the new version…", "You already have the latest version.", "Could not update BrushForge. Your current version was not changed.", "The downloaded file does not match the published one." } },
     { "pt", new[] { "Baixando a versão nova…", "Você já tem a versão mais atual.", "Não consegui atualizar o BrushForge. Sua versão atual não foi alterada.", "O arquivo baixado não confere com o publicado." } },
     { "es", new[] { "Descargando la versión nueva…", "Ya tienes la versión más reciente.", "No se pudo actualizar BrushForge. Tu versión actual no cambió.", "El archivo descargado no coincide con el publicado." } },
-    { "zh", new[] { "正在下载新版本…", "您已是最新版本。", "无法更新 BrushForge。当前版本未更改。", "下载的文件与发布的文件不一致。" } }
+    { "zh", new[] { "正在下载新版本…", "您已是最新版本。", "无法更新 BrushForge。当前版本未更改。", "下载的文件与发布的文件不一致。" } },
+    { "hi", new[] { "नया संस्करण डाउनलोड हो रहा है…", "आपके पास पहले से नवीनतम संस्करण है।", "BrushForge अपडेट नहीं हो सका। आपका मौजूदा संस्करण नहीं बदला गया।", "डाउनलोड की गई फ़ाइल प्रकाशित फ़ाइल से मेल नहीं खाती।" } },
+    { "ar", new[] { "جارٍ تنزيل الإصدار الجديد…", "لديك أحدث إصدار بالفعل.", "تعذّر تحديث BrushForge. لم يتغير إصدارك الحالي.", "الملف الذي تم تنزيله لا يطابق الملف المنشور." } },
+    { "fr", new[] { "Téléchargement de la nouvelle version…", "Vous avez déjà la dernière version.", "Impossible de mettre à jour BrushForge. Votre version actuelle n'a pas changé.", "Le fichier téléchargé ne correspond pas au fichier publié." } },
+    { "bn", new[] { "নতুন সংস্করণ ডাউনলোড হচ্ছে…", "আপনার কাছে সর্বশেষ সংস্করণই আছে।", "BrushForge আপডেট করা যায়নি। আপনার বর্তমান সংস্করণ বদলায়নি।", "ডাউনলোড করা ফাইলটি প্রকাশিত ফাইলের সঙ্গে মেলে না।" } },
+    { "ru", new[] { "Загрузка новой версии…", "У вас уже последняя версия.", "Не удалось обновить BrushForge. Текущая версия не изменена.", "Загруженный файл не совпадает с опубликованным." } },
+    { "id", new[] { "Mengunduh versi baru…", "Anda sudah memakai versi terbaru.", "Gagal memperbarui BrushForge. Versi Anda saat ini tidak berubah.", "File yang diunduh tidak cocok dengan yang diterbitkan." } }
   };
 
   public static void Run(string url) {

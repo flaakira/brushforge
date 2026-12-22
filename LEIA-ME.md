@@ -4,10 +4,11 @@ Abra `BrushForge.exe` com duplo clique (janela própria) ou `BrushForge.html` no
 
 - `src/main.js`: tela, ferramentas e formas
 - `src/mesh.js`: malha e balde
-- `src/i18n.js`: idiomas (tabela com português, espanhol, inglês e chinês)
+- `src/i18n.js`: idiomas (tabela com os 10 idiomas)
 - `src/solid.js`: combinar, furar, cortar e texto
 - `src/io.js`: abrir e salvar STL, 3MF e OBJ
 - `src/project.js`: arquivo de projeto (`.brushforge`), com tudo editável
+- `src/news.js`: novidades de cada versão, mostradas depois de atualizar
 - `src/keep.js`: cópia automática do último projeto, dentro do navegador
 - `src/help.js`, `src/helpfind.js` e `src/helptext.js`: ajuda do “?” (tela, busca e textos)
 - `src/launcher.cs` e `src/icon.*`: executável e ícone
@@ -17,7 +18,7 @@ Abra `BrushForge.exe` com duplo clique (janela própria) ou `BrushForge.html` no
 
 `.github/workflows/instalador.yml` gera o `BrushForge-Setup.exe` nos computadores do GitHub (com o Inno Setup, seguindo o `instalador.iss`). Enviar uma etiqueta como `v1.0` publica o instalador em "Releases"; dá também para gerar sem publicar, na aba "Actions".
 
-Para publicar uma versão nova: mude o número em `package.json` (é o único lugar), gere o app, envie e crie a etiqueta com o mesmo número. Antes de publicar, o GitHub instala o app e testa a atualização. O botão "Atualizações" do app instalado compara o número dele com a última versão em "Releases".
+Para publicar uma versão nova: escreva as novidades em `src/news.js` (com tradução em `src/i18n.js`), mude o número em `package.json` (é o único lugar), gere o app, envie e crie a etiqueta com o mesmo número. Antes de publicar, o GitHub instala o app e testa a atualização. O botão "Atualizações" do app instalado compara o número dele com a última versão em "Releases".
 
 ## Versão online
 

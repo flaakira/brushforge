@@ -13,7 +13,7 @@ A simple, Paint-like editor for 3D printing files. It opens and saves STL and 3M
 - Continue the last project when you open the app (a copy is kept on your computer only)
 - Side panels collapse to give the drawing more room
 - Built-in help: click **?** and point at or click any option, or type a question
-- English, Portuguese (Brazil), Spanish and Chinese; light and dark mode
+- 10 languages: English, Mandarin Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese (Brazil), Russian and Indonesian; light and dark mode
 
 ## Use it online
 

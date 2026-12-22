@@ -1,524 +1,538 @@
 // Idiomas. O app é escrito em português; aqui os textos da tela são traduzidos na hora de aparecer.
-// Tabela: português ¦ espanhol ¦ inglês ¦ chinês. Lacunas: {n} número, {a} eixo, {w} nome ou "N peças", {x} texto como está, {t} e {r} trechos também traduzidos ({r} pode ser vazio).
+// Tabela: português ¦ espanhol ¦ inglês ¦ mandarim ¦ hindi ¦ árabe ¦ francês ¦ bengali ¦ russo ¦ indonésio. Lacunas: {n} número, {a} eixo, {w} nome ou "N peças", {x} texto como está, {t} e {r} trechos também traduzidos ({r} pode ser vazio).
 // Os modelos com lacunas são testados na ordem: os mais específicos vêm antes.
-export const LANGS = { en: ['English', 'en'], pt: ['Português (BR)', 'pt-BR'], es: ['Español', 'es'], zh: ['中文（简体）', 'zh-CN'] };
+export const LANGS = { en: ['English', 'en'], pt: ['Português (BR)', 'pt-BR'], es: ['Español', 'es'], zh: ['中文（普通话）', 'zh-CN'], hi: ['हिन्दी', 'hi'], ar: ['العربية', 'ar-u-nu-latn'], fr: ['Français', 'fr'], bn: ['বাংলা', 'bn-u-nu-latn'], ru: ['Русский', 'ru'], id: ['Bahasa Indonesia', 'id'] }; // u-nu-latn: algarismos 0-9, os mesmos dos campos
 const TABLE = `
-Novo ¦ Nuevo ¦ New ¦ 新建
-Abrir ¦ Abrir ¦ Open ¦ 打开
-Salvar ¦ Guardar ¦ Save ¦ 保存
-Salvar (Ctrl+S) ¦ Guardar (Ctrl+S) ¦ Save (Ctrl+S) ¦ 保存 (Ctrl+S)
-Salvar por cima de “{x}” ¦ Guardar sobre “{x}” ¦ Overwrite “{x}” ¦ 覆盖保存“{x}”
-Substitui o arquivo aberto (Ctrl+S) ¦ Reemplaza el archivo abierto (Ctrl+S) ¦ Replaces the open file (Ctrl+S) ¦ 替换已打开的文件 (Ctrl+S)
-Salvar como 3MF… ¦ Guardar como 3MF… ¦ Save as 3MF… ¦ 另存为 3MF…
-Com cores e peças separadas ¦ Con colores y piezas separadas ¦ With colors and separate parts ¦ 保留颜色和独立部件
-Salvar como STL… ¦ Guardar como STL… ¦ Save as STL… ¦ 另存为 STL…
-Só a forma, sem cores ¦ Solo la forma, sin colores ¦ Shape only, no colors ¦ 仅形状，无颜色
-Salvo em “{x}”. ¦ Guardado en “{x}”. ¦ Saved to “{x}”. ¦ 已保存到“{x}”。
-Salvar por cima de “{x}”? A versão antiga será substituída. ¦ ¿Guardar sobre “{x}”? La versión anterior será reemplazada. ¦ Overwrite “{x}”? The old version will be replaced. ¦ 覆盖“{x}”？旧版本将被替换。
-O STL guarda só a forma, sem cores. ¦ El STL guarda solo la forma, sin colores. ¦ STL keeps only the shape, no colors. ¦ STL 仅保存形状，不含颜色。
-Configurações de impressão feitas no Bambu Studio não são mantidas. ¦ Los ajustes de impresión hechos en Bambu Studio no se conservan. ¦ Print settings made in Bambu Studio are not kept. ¦ 在 Bambu Studio 中所做的打印设置不会保留。
-Atenção: peças ocultas ficaram de fora. ¦ Atención: las piezas ocultas quedaron fuera. ¦ Note: hidden parts were left out. ¦ 注意：隐藏的部件未包含在内。
-Não consegui salvar. Veja se o arquivo está aberto em outro programa e tente de novo. ¦ No pude guardar. Comprueba si el archivo está abierto en otro programa e inténtalo de nuevo. ¦ Could not save. Check whether the file is open in another program and try again. ¦ 无法保存。请检查文件是否在其他程序中打开，然后重试。
-Sem permissão para alterar esse arquivo. Use “Salvar como”. ¦ Sin permiso para modificar ese archivo. Usa “Guardar como”. ¦ No permission to change that file. Use “Save as”. ¦ 没有修改该文件的权限。请使用“另存为”。
-Histórico ¦ Historial ¦ History ¦ 历史记录
-Histórico ({n}) ¦ Historial ({n}) ¦ History ({n}) ¦ 历史记录 ({n})
-Mostra ou esconde as etapas. Ctrl+Z desfaz, Ctrl+Y refaz. ¦ Muestra u oculta los pasos. Ctrl+Z deshace, Ctrl+Y rehace. ¦ Shows or hides the steps. Ctrl+Z undoes, Ctrl+Y redoes. ¦ 显示或隐藏步骤。Ctrl+Z 撤销，Ctrl+Y 重做。
-Topo ¦ Arriba ¦ Top ¦ 顶部
-Frente ¦ Frente ¦ Front ¦ 正面
-Lado ¦ Lado ¦ Side ¦ 侧面
-Enquadrar ¦ Encuadrar ¦ Fit ¦ 适应窗口
-Tecla H ¦ Tecla H ¦ H key ¦ H 键
-Claro ¦ Claro ¦ Light ¦ 浅色
-Escuro ¦ Oscuro ¦ Dark ¦ 深色
-Mudar para o modo claro ¦ Cambiar al modo claro ¦ Switch to light mode ¦ 切换到浅色模式
-Mudar para o modo escuro ¦ Cambiar al modo oscuro ¦ Switch to dark mode ¦ 切换到深色模式
-Idioma ¦ Idioma ¦ Language ¦ 语言
-Ferramentas ¦ Herramientas ¦ Tools ¦ 工具
-Opções ¦ Opciones ¦ Options ¦ 选项
-Opções: {t} ¦ Opciones: {t} ¦ Options: {t} ¦ 选项：{t}
-Formas ¦ Formas ¦ Shapes ¦ 形状
-Cor atual ¦ Color actual ¦ Current color ¦ 当前颜色
-Cores (duplo clique muda a cor) ¦ Colores (doble clic para cambiar) ¦ Colors (double-click to change) ¦ 颜色（双击可更改）
-Remover cores ¦ Quitar colores ¦ Remove colors ¦ 移除颜色
-Terminar de remover cores ¦ Terminar de quitar colores ¦ Finish removing colors ¦ 完成移除颜色
-Clique nas cores para remover ¦ Clic en los colores para quitarlos ¦ Click colors to remove them ¦ 点击要移除的颜色
-Remover a cor {x} ¦ Quitar el color {x} ¦ Remove color {x} ¦ 移除颜色 {x}
-Trazer de volta as cores removidas ¦ Recuperar los colores quitados ¦ Bring back removed colors ¦ 恢复已移除的颜色
-A paleta precisa ter pelo menos uma cor. ¦ La paleta debe tener al menos un color. ¦ The palette needs at least one color. ¦ 调色板至少需要一种颜色。
-Cor removida da paleta. ¦ Color quitado de la paleta. ¦ Color removed from the palette. ¦ 颜色已从调色板移除。
-Cor removida da paleta. As peças que já usam essa cor continuam com ela. ¦ Color quitado de la paleta. Las piezas que ya lo usan lo conservan. ¦ Color removed from the palette. Parts already using it keep it. ¦ 颜色已从调色板移除。已使用该颜色的部件保持不变。
-Nova cor ¦ Color nuevo ¦ New color ¦ 新颜色
-O limite é de 32 cores. ¦ El límite es de 32 colores. ¦ The limit is 32 colors. ¦ 最多 32 种颜色。
-Arraste um STL, 3MF ou OBJ para cá ¦ Arrastra aquí un STL, 3MF u OBJ ¦ Drag an STL, 3MF or OBJ here ¦ 将 STL、3MF 或 OBJ 文件拖到这里
-ou clique numa forma para começar do zero ¦ o haz clic en una forma para empezar de cero ¦ or click a shape to start from scratch ¦ 或点击一个形状从头开始
-Etapas aplicadas ¦ Pasos aplicados ¦ Applied steps ¦ 已应用的步骤
-Mesa ¦ Cama ¦ Bed ¦ 打印板
-Selecionar ¦ Seleccionar ¦ Select ¦ 选择
-Balde ¦ Cubeta ¦ Fill ¦ 填充
-Cortar ¦ Cortar ¦ Cut ¦ 切割
-Desenhar ¦ Dibujar ¦ Draw ¦ 绘制
-Régua ¦ Regla ¦ Ruler ¦ 标尺
-Selecionar (V) ¦ Seleccionar (V) ¦ Select (V) ¦ 选择 (V)
-Balde (G) ¦ Cubeta (G) ¦ Fill (G) ¦ 填充 (G)
-Cortar (C) ¦ Cortar (C) ¦ Cut (C) ¦ 切割 (C)
-Desenhar (D) ¦ Dibujar (D) ¦ Draw (D) ¦ 绘制 (D)
-Régua (M) ¦ Regla (M) ¦ Ruler (M) ¦ 标尺 (M)
-Clique numa peça e arraste. Shift+clique seleciona várias. Duplo clique seleciona só uma parte. ¦ Haz clic en una pieza y arrastra. Shift+clic selecciona varias. Doble clic selecciona solo una parte. ¦ Click a part and drag. Shift+click selects several. Double-click selects a single section. ¦ 点击部件并拖动。Shift+点击可多选。双击只选择其中一块。
-{n} partes ¦ {n} partes ¦ {n} sections ¦ {n} 块
-Parte {n} ¦ Parte {n} ¦ Section {n} ¦ 第 {n} 块
-Clique seleciona a parte. Shift+clique seleciona várias. ¦ Clic selecciona la parte. Shift+clic selecciona varias. ¦ Click selects the section. Shift+click selects several. ¦ 点击选择该块。Shift+点击可多选。
-Excluir a parte {n} ¦ Eliminar la parte {n} ¦ Delete section {n} ¦ 删除第 {n} 块
-Mostrando {n1} de {n2} partes. Dê duplo clique no desenho para escolher as outras. ¦ Mostrando {n1} de {n2} partes. Haz doble clic en el dibujo para elegir las demás. ¦ Showing {n1} of {n2} sections. Double-click the model to pick the others. ¦ 显示 {n1} / {n2} 块。双击模型可选择其他块。
-Mostrar só o selecionado ¦ Mostrar solo lo seleccionado ¦ Show only the selection ¦ 仅显示所选内容
-Separar tudo em peças ¦ Separar todo en piezas ¦ Split all into parts ¦ 全部拆分为部件
-Cada parte vira uma peça independente ¦ Cada parte se convierte en una pieza independiente ¦ Each section becomes its own part ¦ 每一块都变成独立部件
-parte ¦ parte ¦ section ¦ 块
-partes ¦ partes ¦ sections ¦ 块
-Clique numa face para preenchê-la com a cor atual. ¦ Haz clic en una cara para rellenarla con el color actual. ¦ Click a face to fill it with the current color. ¦ 点击一个面，用当前颜色填充。
-Escolha o diâmetro e passe por cima do que quer cortar. Shift faz linha reta; [ e ] mudam o diâmetro. ¦ Elige el diámetro y pasa por encima de lo que quieras cortar. Shift hace línea recta; [ y ] cambian el diámetro. ¦ Choose the diameter and drag over what you want to cut. Shift draws a straight line; [ and ] change the diameter. ¦ 选择直径，然后在要切除的部分上拖动。按住 Shift 画直线；[ 和 ] 调整直径。
-Comece em cima da peça e arraste para fora. A linha sai com a mesma altura da peça nesse ponto. Shift faz linha reta. ¦ Empieza sobre la pieza y arrastra hacia afuera. La línea tendrá la misma altura que la pieza en ese punto. Shift hace línea recta. ¦ Start on the part and drag outward. The line gets the part's height at that point. Shift draws a straight line. ¦ 从部件上开始向外拖动。线条高度与该点的部件高度相同。按住 Shift 画直线。
-Clique em dois pontos para medir a distância. ¦ Haz clic en dos puntos para medir la distancia. ¦ Click two points to measure the distance. ¦ 点击两个点以测量距离。
-Clique direito: Selecionar ¦ Clic derecho: Seleccionar ¦ Right-click: Select ¦ 右键：选择
-Clique direito: voltar para {t} ¦ Clic derecho: volver a {t} ¦ Right-click: back to {t} ¦ 右键：返回{t}
-Mover ¦ Mover ¦ Move ¦ 移动
-Girar ¦ Girar ¦ Rotate ¦ 旋转
-Escalar ¦ Escalar ¦ Scale ¦ 缩放
-Encaixe (1 mm / 15°) ¦ Ajuste (1 mm / 15°) ¦ Snap (1 mm / 15°) ¦ 吸附 (1 mm / 15°)
-Para em quinas de ¦ Se detiene en ángulos de ¦ Stop at corners of ¦ 遇到此角度停止
-180° preenche a peça inteira ¦ 180° rellena toda la pieza ¦ 180° fills the whole part ¦ 180° 填充整个部件
-Tesoura ¦ Tijera ¦ Scissors ¦ 剪刀
-Dividir ¦ Dividir ¦ Split ¦ 分割
-Área ¦ Área ¦ Area ¦ 区域
-Plano ¦ Plano ¦ Plane ¦ 平面
-Diâmetro ¦ Diámetro ¦ Diameter ¦ 直径
-Largura ¦ Ancho ¦ Width ¦ 宽度
-Altura ¦ Alto ¦ Height ¦ 高度
-Profundidade ¦ Profundidad ¦ Depth ¦ 深度
-Cortar também o que está atrás ¦ Cortar también lo que está detrás ¦ Also cut what is behind ¦ 同时切割后面的部分
-À mão livre ¦ A mano alzada ¦ Freehand ¦ 手绘
-Linha reta ¦ Línea recta ¦ Straight line ¦ 直线
-Usar a cor escolhida ao lado ¦ Usar el color elegido al lado ¦ Use the color picked at right ¦ 使用右侧所选颜色
-Contorno livre ¦ Contorno libre ¦ Free outline ¦ 自由轮廓
-Retângulo ¦ Rectángulo ¦ Rectangle ¦ 矩形
-Posição ¦ Posición ¦ Position ¦ 位置
-Clique no primeiro ponto ¦ Haz clic en el primer punto ¦ Click the first point ¦ 点击第一个点
-Agora clique no segundo ponto ¦ Ahora haz clic en el segundo punto ¦ Now click the second point ¦ 现在点击第二个点
-Texto ¦ Texto ¦ Text ¦ 文字
-Fonte ¦ Fuente ¦ Font ¦ 字体
-Abrir outra fonte… ¦ Abrir otra fuente… ¦ Open another font… ¦ 打开其他字体…
-Fredoka (arredondada) ¦ Fredoka (redondeada) ¦ Fredoka (rounded) ¦ Fredoka（圆体）
-Pacifico (manuscrita) ¦ Pacifico (manuscrita) ¦ Pacifico (handwritten) ¦ Pacifico（手写体）
-Bebas Neue (cartaz) ¦ Bebas Neue (cartel) ¦ Bebas Neue (poster) ¦ Bebas Neue（海报体）
-Nunito (limpa) ¦ Nunito (limpia) ¦ Nunito (clean) ¦ Nunito（简洁）
-Não consegui ler essa fonte. Use um arquivo TTF, OTF ou WOFF. ¦ No pude leer esa fuente. Usa un archivo TTF, OTF o WOFF. ¦ Could not read that font. Use a TTF, OTF or WOFF file. ¦ 无法读取该字体。请使用 TTF、OTF 或 WOFF 文件。
-Digite algum texto. ¦ Escribe algún texto. ¦ Type some text. ¦ 请输入文字。
-Cubo ¦ Cubo ¦ Cube ¦ 立方体
-Cilindro ¦ Cilindro ¦ Cylinder ¦ 圆柱体
-Esfera ¦ Esfera ¦ Sphere ¦ 球体
-Cone ¦ Cono ¦ Cone ¦ 圆锥体
-Anel ¦ Anillo ¦ Ring ¦ 圆环
-Argola ¦ Argolla ¦ Loop ¦ 挂环
-Argola para pendurar enfeites ¦ Argolla para colgar adornos ¦ Loop for hanging ornaments ¦ 用于悬挂装饰品的挂环
-Mais formas ¦ Más formas ¦ More shapes ¦ 更多形状
-Todas as formas, como no Word ¦ Todas las formas, como en Word ¦ All shapes, like in Word ¦ 所有形状，如 Word 中一样
-Forma inteira ¦ Forma completa ¦ Full shape ¦ 完整形状
-Só o contorno ¦ Solo el contorno ¦ Outline only ¦ 仅轮廓
-Traço ¦ Trazo ¦ Line ¦ 线宽
-Esta forma tem {n} partes que não se encostam. ¦ Esta forma tiene {n} partes que no se tocan. ¦ This shape has {n} parts that do not touch each other. ¦ 此形状有 {n} 个互不相连的部分。
-Linhas ¦ Líneas ¦ Lines ¦ 线条
-Retângulos ¦ Rectángulos ¦ Rectangles ¦ 矩形
-Formas básicas ¦ Formas básicas ¦ Basic shapes ¦ 基本形状
-Setas largas ¦ Flechas de bloque ¦ Block arrows ¦ 箭头总汇
-Formas de equação ¦ Formas de ecuación ¦ Equation shapes ¦ 公式形状
-Fluxograma ¦ Diagrama de flujo ¦ Flowchart ¦ 流程图
-Estrelas e faixas ¦ Cintas y estrellas ¦ Stars and banners ¦ 星与旗帜
-Balões ¦ Llamadas ¦ Callouts ¦ 标注
-Linha ¦ Línea ¦ Line ¦ 直线
-Linha com seta ¦ Línea con flecha ¦ Line with arrow ¦ 箭头线
-Linha com seta dupla ¦ Línea con doble flecha ¦ Line with double arrow ¦ 双箭头线
-Conector angulado ¦ Conector angular ¦ Elbow connector ¦ 肘形连接符
-Conector angulado com seta ¦ Conector angular con flecha ¦ Elbow connector with arrow ¦ 肘形箭头连接符
-Conector curvo ¦ Conector curvo ¦ Curved connector ¦ 曲线连接符
-Conector curvo com seta ¦ Conector curvo con flecha ¦ Curved connector with arrow ¦ 曲线箭头连接符
-Quadrado ¦ Cuadrado ¦ Square ¦ 正方形
-Retângulo arredondado ¦ Rectángulo redondeado ¦ Rounded rectangle ¦ 圆角矩形
-Retângulo com um canto recortado ¦ Rectángulo con una esquina recortada ¦ Rectangle with one snipped corner ¦ 剪去单角的矩形
-Retângulo com cantos do mesmo lado recortados ¦ Rectángulo con esquinas del mismo lado recortadas ¦ Rectangle with same-side snipped corners ¦ 剪去同侧角的矩形
-Retângulo com cantos diagonais recortados ¦ Rectángulo con esquinas diagonales recortadas ¦ Rectangle with diagonal snipped corners ¦ 剪去对角的矩形
-Retângulo com um canto recortado e outro arredondado ¦ Rectángulo con una esquina recortada y otra redondeada ¦ Rectangle with one snipped and one rounded corner ¦ 一角剪去一角圆化的矩形
-Retângulo com um canto arredondado ¦ Rectángulo con una esquina redondeada ¦ Rectangle with one rounded corner ¦ 单圆角矩形
-Retângulo com cantos do mesmo lado arredondados ¦ Rectángulo con esquinas del mismo lado redondeadas ¦ Rectangle with same-side rounded corners ¦ 同侧圆角矩形
-Retângulo com cantos diagonais arredondados ¦ Rectángulo con esquinas diagonales redondeadas ¦ Rectangle with diagonal rounded corners ¦ 对角圆角矩形
-Círculo ¦ Círculo ¦ Circle ¦ 圆形
-Elipse ¦ Elipse ¦ Ellipse ¦ 椭圆
-Triângulo ¦ Triángulo ¦ Triangle ¦ 三角形
-Triângulo retângulo ¦ Triángulo rectángulo ¦ Right triangle ¦ 直角三角形
-Paralelogramo ¦ Paralelogramo ¦ Parallelogram ¦ 平行四边形
-Trapézio ¦ Trapecio ¦ Trapezoid ¦ 梯形
-Losango ¦ Rombo ¦ Diamond ¦ 菱形
-Pentágono ¦ Pentágono ¦ Pentagon ¦ 五边形
-Hexágono ¦ Hexágono ¦ Hexagon ¦ 六边形
-Heptágono ¦ Heptágono ¦ Heptagon ¦ 七边形
-Octógono ¦ Octágono ¦ Octagon ¦ 八边形
-Decágono ¦ Decágono ¦ Decagon ¦ 十边形
-Dodecágono ¦ Dodecágono ¦ Dodecagon ¦ 十二边形
-Pizza ¦ Sector ¦ Pie ¦ 饼形
-Corda ¦ Cuerda ¦ Chord ¦ 弦形
-Lágrima ¦ Lágrima ¦ Teardrop ¦ 泪滴形
-Quadro ¦ Marco ¦ Frame ¦ 图文框
-Meio quadro ¦ Medio marco ¦ Half frame ¦ 半闭框
-Forma em L ¦ Forma en L ¦ L-shape ¦ L 形
-Listra diagonal ¦ Franja diagonal ¦ Diagonal stripe ¦ 斜纹
-Cruz ¦ Cruz ¦ Cross ¦ 十字形
-Placa ¦ Placa ¦ Plaque ¦ 缺角矩形
-Lata ¦ Lata ¦ Can ¦ 罐形
-Caixa em perspectiva ¦ Caja en perspectiva ¦ Box in perspective ¦ 透视方块
-Bisel ¦ Bisel ¦ Bevel ¦ 棱台
-Rosca ¦ Rosquilla ¦ Donut ¦ 圆环形
-Sinal de proibido ¦ Señal de prohibido ¦ "No" symbol ¦ 禁止符
-Arco em bloco ¦ Arco de bloque ¦ Block arc ¦ 空心弧
-Canto dobrado ¦ Esquina doblada ¦ Folded corner ¦ 折角形
-Rosto feliz ¦ Cara sonriente ¦ Smiley face ¦ 笑脸
-Coração ¦ Corazón ¦ Heart ¦ 心形
-Raio ¦ Rayo ¦ Lightning bolt ¦ 闪电形
-Sol ¦ Sol ¦ Sun ¦ 太阳形
-Lua ¦ Luna ¦ Moon ¦ 新月形
-Nuvem ¦ Nube ¦ Cloud ¦ 云形
-Arco ¦ Arco ¦ Arc ¦ 弧形
-Colchetes duplos ¦ Corchetes dobles ¦ Double brackets ¦ 双括号
-Chaves duplas ¦ Llaves dobles ¦ Double braces ¦ 双大括号
-Colchete esquerdo ¦ Corchete izquierdo ¦ Left bracket ¦ 左中括号
-Colchete direito ¦ Corchete derecho ¦ Right bracket ¦ 右中括号
-Chave esquerda ¦ Llave izquierda ¦ Left brace ¦ 左大括号
-Chave direita ¦ Llave derecha ¦ Right brace ¦ 右大括号
-Seta para a direita ¦ Flecha derecha ¦ Right arrow ¦ 右箭头
-Seta para a esquerda ¦ Flecha izquierda ¦ Left arrow ¦ 左箭头
-Seta para cima ¦ Flecha arriba ¦ Up arrow ¦ 上箭头
-Seta para baixo ¦ Flecha abajo ¦ Down arrow ¦ 下箭头
-Seta para a esquerda e para a direita ¦ Flecha izquierda y derecha ¦ Left-right arrow ¦ 左右箭头
-Seta para cima e para baixo ¦ Flecha arriba y abajo ¦ Up-down arrow ¦ 上下箭头
-Seta em quatro direções ¦ Flecha en cuatro direcciones ¦ Four-way arrow ¦ 十字箭头
-Seta em três direções ¦ Flecha en tres direcciones ¦ Three-way arrow ¦ 丁字箭头
-Seta dobrada ¦ Flecha doblada ¦ Bent arrow ¦ 圆角右箭头
-Seta em U ¦ Flecha en U ¦ U-turn arrow ¦ 手杖形箭头
-Seta para a esquerda e para cima ¦ Flecha izquierda y arriba ¦ Left-up arrow ¦ 直角双向箭头
-Seta dobrada para cima ¦ Flecha doblada hacia arriba ¦ Bent-up arrow ¦ 直角上箭头
-Seta curva para a direita ¦ Flecha curva hacia la derecha ¦ Curved right arrow ¦ 右弧形箭头
-Seta curva para a esquerda ¦ Flecha curva hacia la izquierda ¦ Curved left arrow ¦ 左弧形箭头
-Seta curva para cima ¦ Flecha curva hacia arriba ¦ Curved up arrow ¦ 上弧形箭头
-Seta curva para baixo ¦ Flecha curva hacia abajo ¦ Curved down arrow ¦ 下弧形箭头
-Seta listrada ¦ Flecha a rayas ¦ Striped arrow ¦ 虚尾箭头
-Seta entalhada ¦ Flecha con muesca ¦ Notched arrow ¦ 燕尾形箭头
-Seta em pentágono ¦ Flecha en pentágono ¦ Pentagon arrow ¦ 五边形箭头
-Divisa ¦ Cheurón ¦ Chevron ¦ V 形箭头
-Quadro com seta para a direita ¦ Cuadro con flecha derecha ¦ Box with right arrow ¦ 右箭头标注
-Quadro com seta para a esquerda ¦ Cuadro con flecha izquierda ¦ Box with left arrow ¦ 左箭头标注
-Quadro com seta para cima ¦ Cuadro con flecha arriba ¦ Box with up arrow ¦ 上箭头标注
-Quadro com seta para baixo ¦ Cuadro con flecha abajo ¦ Box with down arrow ¦ 下箭头标注
-Quadro com setas dos dois lados ¦ Cuadro con flechas a ambos lados ¦ Box with arrows on both sides ¦ 左右箭头标注
-Quadro com setas para cima e para baixo ¦ Cuadro con flechas arriba y abajo ¦ Box with up and down arrows ¦ 上下箭头标注
-Quadro com quatro setas ¦ Cuadro con cuatro flechas ¦ Box with four arrows ¦ 十字箭头标注
-Seta circular ¦ Flecha circular ¦ Circular arrow ¦ 环形箭头
-Sinal de mais ¦ Signo más ¦ Plus sign ¦ 加号
-Sinal de menos ¦ Signo menos ¦ Minus sign ¦ 减号
-Sinal de vezes ¦ Signo de multiplicar ¦ Multiplication sign ¦ 乘号
-Sinal de divisão ¦ Signo de dividir ¦ Division sign ¦ 除号
-Sinal de igual ¦ Signo igual ¦ Equal sign ¦ 等号
-Sinal de diferente ¦ Signo distinto ¦ Not-equal sign ¦ 不等号
-Fluxograma: {t} ¦ Diagrama de flujo: {t} ¦ Flowchart: {t} ¦ 流程图：{t}
-processo ¦ proceso ¦ process ¦ 过程
-processo alternativo ¦ proceso alternativo ¦ alternate process ¦ 可选过程
-decisão ¦ decisión ¦ decision ¦ 决策
-dados ¦ datos ¦ data ¦ 数据
-processo predefinido ¦ proceso predefinido ¦ predefined process ¦ 预定义过程
-armazenamento interno ¦ almacenamiento interno ¦ internal storage ¦ 内部贮存
-documento ¦ documento ¦ document ¦ 文档
-vários documentos ¦ multidocumento ¦ multidocument ¦ 多文档
-terminação ¦ terminador ¦ terminator ¦ 终止
-preparação ¦ preparación ¦ preparation ¦ 准备
-entrada manual ¦ entrada manual ¦ manual input ¦ 手动输入
-operação manual ¦ operación manual ¦ manual operation ¦ 手动操作
-conector ¦ conector ¦ connector ¦ 接点
-conector fora da página ¦ conector fuera de página ¦ off-page connector ¦ 离页连接符
-cartão ¦ tarjeta ¦ card ¦ 卡片
-fita perfurada ¦ cinta perforada ¦ punched tape ¦ 资料带
-junção de soma ¦ unión de suma ¦ summing junction ¦ 汇总连接
-ou ¦ o ¦ or ¦ 或者
-agrupar ¦ intercalar ¦ collate ¦ 对照
-classificar ¦ ordenar ¦ sort ¦ 排序
-extrair ¦ extraer ¦ extract ¦ 摘录
-mesclar ¦ combinar ¦ merge ¦ 合并
-dados armazenados ¦ datos almacenados ¦ stored data ¦ 存储数据
-atraso ¦ retraso ¦ delay ¦ 延期
-acesso sequencial ¦ acceso secuencial ¦ sequential access ¦ 顺序访问存储器
-disco magnético ¦ disco magnético ¦ magnetic disk ¦ 磁盘
-acesso direto ¦ acceso directo ¦ direct access ¦ 直接访问存储器
-exibir ¦ pantalla ¦ display ¦ 显示
-Explosão 1 ¦ Explosión 1 ¦ Explosion 1 ¦ 爆炸形 1
-Explosão 2 ¦ Explosión 2 ¦ Explosion 2 ¦ 爆炸形 2
-Estrela de {n} pontas ¦ Estrella de {n} puntas ¦ {n}-point star ¦ {n} 角星
-Faixa para cima ¦ Cinta hacia arriba ¦ Up ribbon ¦ 上凸带形
-Faixa para baixo ¦ Cinta hacia abajo ¦ Down ribbon ¦ 前凸带形
-Faixa curva para cima ¦ Cinta curva hacia arriba ¦ Curved up ribbon ¦ 上凸弯带形
-Faixa curva para baixo ¦ Cinta curva hacia abajo ¦ Curved down ribbon ¦ 前凸弯带形
-Pergaminho vertical ¦ Pergamino vertical ¦ Vertical scroll ¦ 竖卷形
-Pergaminho horizontal ¦ Pergamino horizontal ¦ Horizontal scroll ¦ 横卷形
-Onda ¦ Onda ¦ Wave ¦ 波形
-Onda dupla ¦ Doble onda ¦ Double wave ¦ 双波形
-Balão retangular ¦ Llamada rectangular ¦ Rectangular callout ¦ 矩形标注
-Balão retangular arredondado ¦ Llamada rectangular redondeada ¦ Rounded rectangular callout ¦ 圆角矩形标注
-Balão oval ¦ Llamada ovalada ¦ Oval callout ¦ 椭圆形标注
-Balão de pensamento ¦ Burbuja de pensamiento ¦ Thought bubble ¦ 云形标注
-Balão com linha {n} ¦ Llamada con línea {n} ¦ Line callout {n} ¦ 线形标注 {n}
-Palavras ¦ Palabras ¦ Words ¦ 文字
-Palavras (T) ¦ Palabras (T) ¦ Words (T) ¦ 文字 (T)
-Escreva, escolha o tamanho e clique no lugar do modelo onde quer a palavra. ¦ Escribe, elige el tamaño y haz clic en el lugar del modelo donde quieres la palabra. ¦ Type, choose the size and click the spot on the model where you want the word. ¦ 输入文字，选择大小，然后点击模型上要放置文字的位置。
-Tam. ¦ Tam. ¦ Size ¦ 大小
-Prof. ¦ Prof. ¦ Depth ¦ 深度
-Tamanho das letras em mm ¦ Tamaño de las letras en mm ¦ Letter size in mm ¦ 字母大小（mm）
-Profundidade em mm ¦ Profundidad en mm ¦ Depth in mm ¦ 深度（mm）
-Negativo ¦ Negativo ¦ Negative ¦ 负体积
-(negativo) ¦ (negativo) ¦ (negative) ¦ （负）
-Retira material das peças em que encosta, como o Negative Part do Bambu Studio ¦ Quita material de las piezas que toca, como Negative Part de Bambu Studio ¦ Removes material from the parts it touches, like Negative Part in Bambu Studio ¦ 从接触到的部件中去除材料，类似 Bambu Studio 的负零件
-Ver resultado final ¦ Ver resultado final ¦ Show final result ¦ 显示最终效果
-Enter aplica. Shift+Enter pula linha. ¦ Enter aplica. Shift+Enter salta de línea. ¦ Enter applies. Shift+Enter adds a line. ¦ Enter 应用，Shift+Enter 换行。
-Une as peças selecionadas e subtrai os negativos ¦ Une las piezas seleccionadas y resta los negativos ¦ Joins the selected parts and subtracts the negatives ¦ 合并所选部件并减去负体积
-Transformar em negativo: {w} ¦ Convertir en negativo: {w} ¦ Turn negative: {w} ¦ 转为负体积：{w}
-Transformar em normal: {w} ¦ Convertir en normal: {w} ¦ Turn normal: {w} ¦ 转为普通：{w}
-Editar palavra {w} ¦ Editar palabra {w} ¦ Edit word {w} ¦ 编辑文字 {w}
-Palavra negativa criada: ela retira material de onde encosta. Ligue “Ver resultado final” para conferir. ¦ Palabra negativa creada: quita material de donde toca. Activa “Ver resultado final” para comprobarlo. ¦ Negative word created: it removes material where it touches. Turn on “Show final result” to check. ¦ 已创建负文字：它会去除接触处的材料。打开“显示最终效果”查看。
-Palavra criada. Mude o texto, o tamanho e a profundidade no painel à direita. ¦ Palabra creada. Cambia el texto, el tamaño y la profundidad en el panel derecho. ¦ Word created. Change the text, size and depth in the panel on the right. ¦ 已创建文字。可在右侧面板修改文字、大小和深度。
-Atenção: há um item negativo que não encosta em nenhuma peça. ¦ Atención: hay un elemento negativo que no toca ninguna pieza. ¦ Note: a negative item does not touch any part. ¦ 注意：有负体积未接触任何部件。
-Os itens negativos apagaram tudo. Não há nada para salvar. ¦ Los elementos negativos borraron todo. No hay nada para guardar. ¦ The negative items erased everything. There is nothing to save. ¦ 负体积去除了全部内容，没有可保存的内容。
-Texto: {x} ¦ Texto: {x} ¦ Text: {x} ¦ 文字：{x}
-Tamanho do corte ¦ Tamaño del corte ¦ Cut size ¦ 切割尺寸
-Atravessar a peça inteira ¦ Atravesar toda la pieza ¦ Cut through the whole part ¦ 贯穿整个部件
-Desenhe em outro lugar para marcar mais uma área. ¦ Dibuja en otro lugar para marcar otra área. ¦ Draw somewhere else to mark another area. ¦ 在其他位置绘制可标记更多区域。
-Área {n} ¦ Área {n} ¦ Area {n} ¦ 区域 {n}
-Tirar a área {n} ¦ Quitar el área {n} ¦ Remove area {n} ¦ 移除区域 {n}
-Separar pedaço ¦ Separar trozo ¦ Separate section ¦ 分离此块
-Separar os {n} pedaços ¦ Separar los {n} trozos ¦ Separate the {n} sections ¦ 分离这 {n} 块
-Remover pedaço ¦ Eliminar trozo ¦ Remove section ¦ 移除此块
-Remover os {n} pedaços ¦ Eliminar los {n} trozos ¦ Remove the {n} sections ¦ 移除这 {n} 块
-Cancelar ¦ Cancelar ¦ Cancel ¦ 取消
-Cancelar todas ¦ Cancelar todas ¦ Cancel all ¦ 全部取消
-Espessura da peça neste ponto: {n} mm ¦ Grosor de la pieza en este punto: {n} mm ¦ Part thickness at this point: {n} mm ¦ 此处部件厚度：{n} mm
-A área está fora da peça. Aumente o tamanho ou desenhe de novo. ¦ El área está fuera de la pieza. Aumenta el tamaño o dibuja de nuevo. ¦ The area is outside the part. Make it larger or draw again. ¦ 该区域在部件之外。请增大尺寸或重新绘制。
-Peças ¦ Piezas ¦ Parts ¦ 部件
-Nenhuma peça ainda ¦ Todavía no hay piezas ¦ No parts yet ¦ 还没有部件
-Ocultar ¦ Ocultar ¦ Hide ¦ 隐藏
-Mostrar ¦ Mostrar ¦ Show ¦ 显示
-{x} (duplo clique renomeia) ¦ {x} (doble clic para renombrar) ¦ {x} (double-click to rename) ¦ {x}（双击重命名）
-Nome da peça: ¦ Nombre de la pieza: ¦ Part name: ¦ 部件名称：
-Dimensões ¦ Dimensiones ¦ Dimensions ¦ 尺寸
-Selecione uma peça para mudar as dimensões. ¦ Selecciona una pieza para cambiar las dimensiones. ¦ Select a part to change its dimensions. ¦ 选择一个部件以更改尺寸。
-Escala ¦ Escala ¦ Scale ¦ 比例
-Tamanho ¦ Tamaño ¦ Size ¦ 大小
-Escala {a} ¦ Escala {a} ¦ Scale {a} ¦ 比例 {a}
-Tamanho {a} ¦ Tamaño {a} ¦ Size {a} ¦ 大小 {a}
-Posição {a} ¦ Posición {a} ¦ Position {a} ¦ 位置 {a}
-várias ¦ varias ¦ mixed ¦ 多个
-Aumentar proporcionalmente ¦ Aumentar en proporción ¦ Scale proportionally ¦ 等比例缩放
-Voltar ao tamanho original (100%) ¦ Volver al tamaño original (100%) ¦ Back to original size (100%) ¦ 恢复原始大小 (100%)
-Posição (mm) ¦ Posición (mm) ¦ Position (mm) ¦ 位置 (mm)
-Graus ¦ Grados ¦ Degrees ¦ 度数
-Ações ¦ Acciones ¦ Actions ¦ 操作
-Duplicar ¦ Duplicar ¦ Duplicate ¦ 复制
-Excluir ¦ Eliminar ¦ Delete ¦ 删除
-Pôr na mesa ¦ A la cama ¦ Drop to bed ¦ 放到打印板
-Empilhar ¦ Apilar ¦ Stack ¦ 叠放
-Empilhar {w} ¦ Apilar {w} ¦ Stack {w} ¦ 叠放 {w}
-Leva o selecionado para o centro da mesa, sem mudar a altura ¦ Lleva lo seleccionado al centro de la cama, sin cambiar la altura ¦ Moves the selection to the center of the bed, keeping its height ¦ 将所选内容移到打印板中心，高度不变
-Encosta o selecionado na mesa (Z = 0) ¦ Apoya lo seleccionado en la cama (Z = 0) ¦ Rests the selection on the bed (Z = 0) ¦ 将所选内容贴到打印板 (Z = 0)
-Já está encostado na mesa. ¦ Ya está apoyado en la cama. ¦ Already resting on the bed. ¦ 已贴在打印板上。
-Já está no centro da mesa. ¦ Ya está en el centro de la cama. ¦ Already at the center of the bed. ¦ 已在打印板中心。
-Selecione duas peças com Shift+clique: a segunda encosta no lado da primeira que você escolher ¦ Selecciona dos piezas con Shift+clic: la segunda se apoya en el lado de la primera que elijas ¦ Select two parts with Shift+click: the second goes on the side of the first that you choose ¦ 按住 Shift 点击选择两个部件：第二个会贴到第一个的所选侧面
-O item negativo só encostou. Mova-o para dentro da peça para ele cavar. ¦ El elemento negativo solo quedó apoyado. Muévelo dentro de la pieza para que quite material. ¦ The negative item is only touching. Move it into the part so it removes material. ¦ 负体积只是接触表面。请将其移到部件内部以去除材料。
-Em que lado de {x}? ¦ ¿En qué lado de {x}? ¦ On which side of {x}? ¦ 放在 {x} 的哪一侧？
-Vai ser movida: {x} ¦ Se moverá: {x} ¦ Will be moved: {x} ¦ 将移动：{x}
-Girar para deitar na face ¦ Girar para apoyar en la cara ¦ Turn to lie flat on the side ¦ 旋转以平贴该面
-Embaixo ¦ Abajo ¦ Bottom ¦ 底部
-Atrás ¦ Atrás ¦ Back ¦ 背面
-Esquerda ¦ Izquierda ¦ Left ¦ 左侧
-Direita ¦ Derecha ¦ Right ¦ 右侧
-Face inclinada {n} ¦ Cara inclinada {n} ¦ Slanted side {n} ¦ 斜面 {n}
-Atualizações ¦ Actualizaciones ¦ Updates ¦ 更新
-Verificar se há uma versão nova ¦ Comprobar si hay una versión nueva ¦ Check for a new version ¦ 检查新版本
-Atualizar agora ¦ Actualizar ahora ¦ Update now ¦ 立即更新
-Verificando… ¦ Comprobando… ¦ Checking… ¦ 正在检查…
-Sua versão: {x}. Salve seu trabalho antes de atualizar. ¦ Tu versión: {x}. Guarda tu trabajo antes de actualizar. ¦ Your version: {x}. Save your work before updating. ¦ 您的版本：{x}。更新前请保存您的作品。
-Sua versão: {x} ¦ Tu versión: {x} ¦ Your version: {x} ¦ 您的版本：{x}
-Não consegui verificar. ¦ No se pudo comprobar. ¦ Could not check. ¦ 无法检查。
-Veja se o computador está com internet e tente de novo. ¦ Revisa la conexión a internet e inténtalo de nuevo. ¦ Check your internet connection and try again. ¦ 请检查网络连接后重试。
-Você já tem a versão mais atual. ¦ Ya tienes la versión más reciente. ¦ You have the latest version. ¦ 您已是最新版本。
-Versão {x} disponível ¦ Versión {x} disponible ¦ Version {x} available ¦ 有新版本 {x}
-Atualização iniciada ¦ Actualización iniciada ¦ Update started ¦ 已开始更新
-Se o navegador perguntar, permita abrir o BrushForge. No fim, a versão nova abre sozinha e você pode fechar esta janela. ¦ Si el navegador pregunta, permite abrir BrushForge. Al final, la versión nueva se abre sola y puedes cerrar esta ventana. ¦ If the browser asks, allow it to open BrushForge. When done, the new version opens by itself and you can close this window. ¦ 如果浏览器询问，请允许打开 BrushForge。完成后新版本会自动打开，您可以关闭此窗口。
-Baixando o instalador ¦ Descargando el instalador ¦ Downloading the installer ¦ 正在下载安装程序
-Quando terminar, abra o BrushForge-Setup.exe. Depois use o BrushForge pelo menu Iniciar. ¦ Cuando termine, abre BrushForge-Setup.exe. Después usa BrushForge desde el menú Inicio. ¦ When it finishes, open BrushForge-Setup.exe. Then use BrushForge from the Start menu. ¦ 下载完成后，请打开 BrushForge-Setup.exe。之后从开始菜单使用 BrushForge。
-Centralizar ¦ Centrar ¦ Center ¦ 居中
-Espelhar ¦ Reflejar ¦ Mirror ¦ 镜像
-Cor da peça ¦ Color de pieza ¦ Part color ¦ 部件颜色
-Combinar ¦ Combinar ¦ Combine ¦ 合并
-Pinta o que está selecionado com a cor atual ¦ Pinta lo seleccionado con el color actual ¦ Paints the selection with the current color ¦ 用当前颜色为所选内容上色
-Peso maciço em PLA: {n} g ¦ Peso macizo en PLA: {n} g ¦ Solid weight in PLA: {n} g ¦ PLA 实心重量：{n} g
-Cores usadas: {n} ¦ Colores usados: {n} ¦ Colors used: {n} ¦ 已用颜色：{n}
-Triângulos: {n} ¦ Triángulos: {n} ¦ Triangles: {n} ¦ 三角面：{n}
-Há peças fora da mesa de impressão. ¦ Hay piezas fuera de la cama de impresión. ¦ Some parts are outside the print bed. ¦ 有部件超出打印板。
-Há peças abaixo da mesa. Use “Pôr na mesa”. ¦ Hay piezas por debajo de la cama. Usa “A la cama”. ¦ Some parts are below the bed. Use “Drop to bed”. ¦ 有部件低于打印板。请使用“放到打印板”。
-{n} etapas repetidas apagadas.{r} ¦ {n} pasos repetidos eliminados.{r} ¦ {n} repeated steps deleted.{r} ¦ 已删除 {n} 个重复步骤。{r}
-Etapa “{t}” apagada.{r} ¦ Paso “{t}” eliminado.{r} ¦ Step “{t}” deleted.{r} ¦ 已删除步骤“{t}”。{r}
-Uma etapa seguinte dependia disso e ficou sem efeito. ¦ Un paso posterior dependía de eso y quedó sin efecto. ¦ A later step depended on this and no longer has any effect. ¦ 有一个后续步骤依赖于此，已失效。
-{n} etapas seguintes dependiam disso e ficaram sem efeito. ¦ {n} pasos posteriores dependían de eso y quedaron sin efecto. ¦ {n} later steps depended on this and no longer have any effect. ¦ 有 {n} 个后续步骤依赖于此，已失效。
-Restaurar ¦ Restaurar ¦ Restore ¦ 恢复
-sem efeito ¦ sin efecto ¦ no effect ¦ 无效
-{n} sem efeito ¦ {n} sin efecto ¦ {n} no effect ¦ {n} 个无效
-{t} (sem efeito: a peça que ela alterava não existe mais ou não foi atingida) ¦ {t} (sin efecto: la pieza que modificaba ya no existe o no fue alcanzada) ¦ {t} (no effect: the part it changed no longer exists or was not reached) ¦ {t}（无效：所修改的部件已不存在或未被触及）
-Apagar a etapa {t} ¦ Eliminar el paso {t} ¦ Delete step {t} ¦ 删除步骤 {t}
-Apagar as {n} etapas: {t} ¦ Eliminar los {n} pasos: {t} ¦ Delete the {n} steps: {t} ¦ 删除这 {n} 个步骤：{t}
-{t}: {n} etapas repetidas. Clique para abrir. ¦ {t}: {n} pasos repetidos. Haz clic para abrir. ¦ {t}: {n} repeated steps. Click to open. ¦ {t}：{n} 个重复步骤。点击展开。
-{t}: {n} etapas repetidas. Clique para fechar. ¦ {t}: {n} pasos repetidos. Haz clic para cerrar. ¦ {t}: {n} repeated steps. Click to close. ¦ {t}：{n} 个重复步骤。点击收起。
-{n} de {n2} ¦ {n} de {n2} ¦ {n} of {n2} ¦ {n} / {n2}
-Você voltou a uma etapa anterior. O que fizer agora entra neste ponto, e as etapas seguintes continuam valendo. ¦ Volviste a un paso anterior. Lo que hagas ahora se inserta en este punto, y los pasos siguientes siguen valiendo. ¦ You went back to an earlier step. What you do now is inserted here, and the later steps still apply. ¦ 您已返回较早的步骤。现在的操作会插入到此处，后续步骤仍然有效。
-Você desfez uma etapa. Se fizer algo novo agora, ela será descartada. ¦ Deshiciste un paso. Si haces algo nuevo ahora, se descartará. ¦ You undid one step. If you do something new now, it will be discarded. ¦ 您撤销了一个步骤。如果现在进行新操作，该步骤将被丢弃。
-Você desfez {n} etapas. Se fizer algo novo agora, elas serão descartadas. ¦ Deshiciste {n} pasos. Si haces algo nuevo ahora, se descartarán. ¦ You undid {n} steps. If you do something new now, they will be discarded. ¦ 您撤销了 {n} 个步骤。如果现在进行新操作，这些步骤将被丢弃。
-Ir para a última etapa ¦ Ir al último paso ¦ Go to the last step ¦ 转到最后一步
-Início ¦ Inicio ¦ Start ¦ 开始
-{n} peças ¦ {n} piezas ¦ {n} parts ¦ {n} 个部件
-Abrir {n} arquivos ¦ Abrir {n} archivos ¦ Open {n} files ¦ 打开 {n} 个文件
-Abrir {x} ¦ Abrir {x} ¦ Open {x} ¦ 打开 {x}
-Adicionar {x} ¦ Añadir {x} ¦ Add {x} ¦ 添加 {x}
-Mover {w} ¦ Mover {w} ¦ Move {w} ¦ 移动 {w}
-Girar {n}° em {a}: {w} ¦ Girar {n}° en {a}: {w} ¦ Rotate {n}° around {a}: {w} ¦ 绕 {a} 旋转 {n}°：{w}
-Girar {w} ¦ Girar {w} ¦ Rotate {w} ¦ 旋转 {w}
-Escala proporcional, {x}: {w} ¦ Escala proporcional, {x}: {w} ¦ Proportional scale, {x}: {w} ¦ 等比缩放，{x}：{w}
-Tamanho proporcional, {x}: {w} ¦ Tamaño proporcional, {x}: {w} ¦ Proportional size, {x}: {w} ¦ 等比大小，{x}：{w}
-Escala {x}: {w} ¦ Escala {x}: {w} ¦ Scale {x}: {w} ¦ 比例 {x}：{w}
-Tamanho {x}: {w} ¦ Tamaño {x}: {w} ¦ Size {x}: {w} ¦ 大小 {x}：{w}
-Posição {x}: {w} ¦ Posición {x}: {w} ¦ Position {x}: {w} ¦ 位置 {x}：{w}
-Voltar ao tamanho original: {w} ¦ Volver al tamaño original: {w} ¦ Back to original size: {w} ¦ 恢复原始大小：{w}
-Escalar {w} ¦ Escalar {w} ¦ Scale {w} ¦ 缩放 {w}
-Preencher {w} ¦ Rellenar {w} ¦ Fill {w} ¦ 填充 {w}
-Desenhar {n} mm em {w} ¦ Dibujar {n} mm en {w} ¦ Draw {n} mm on {w} ¦ 在 {w} 上绘制 {n} mm
-Cortar {n} pedaços de {w} ¦ Cortar {n} trozos de {w} ¦ Cut {n} sections from {w} ¦ 从 {w} 切下 {n} 块
-Cortar pedaço de {w} ¦ Cortar trozo de {w} ¦ Cut section from {w} ¦ 从 {w} 切下一块
-Remover {n} pedaços de {w} ¦ Eliminar {n} trozos de {w} ¦ Remove {n} sections from {w} ¦ 从 {w} 移除 {n} 块
-Remover pedaço de {w} ¦ Eliminar trozo de {w} ¦ Remove section from {w} ¦ 从 {w} 移除一块
-Cortar {w} (tesoura) ¦ Cortar {w} (tijera) ¦ Cut {w} (scissors) ¦ 切割 {w}（剪刀）
-Cortar {w} (plano {a}) ¦ Cortar {w} (plano {a}) ¦ Cut {w} (plane {a}) ¦ 切割 {w}（平面 {a}）
-Cortar {w} ({n} mm) ¦ Cortar {w} ({n} mm) ¦ Cut {w} ({n} mm) ¦ 切割 {w}（{n} mm）
-Duplicar {w} ¦ Duplicar {w} ¦ Duplicate {w} ¦ 复制 {w}
-Separar as partes de {w} ¦ Separar las partes de {w} ¦ Split {w} into sections ¦ 拆分 {w}
-Excluir {w} ¦ Eliminar {w} ¦ Delete {w} ¦ 删除 {w}
-Pôr na mesa {w} ¦ A la cama {w} ¦ Drop to bed {w} ¦ 放到打印板 {w}
-Centralizar {w} ¦ Centrar {w} ¦ Center {w} ¦ 居中 {w}
-Espelhar {w} ¦ Reflejar {w} ¦ Mirror {w} ¦ 镜像 {w}
-Combinar {w} ¦ Combinar {w} ¦ Combine {w} ¦ 合并 {w}
-Renomear {w} ¦ Renombrar {w} ¦ Rename {w} ¦ 重命名 {w}
-Ocultar {w} ¦ Ocultar {w} ¦ Hide {w} ¦ 隐藏 {w}
-Mostrar {w} ¦ Mostrar {w} ¦ Show {w} ¦ 显示 {w}
-Mudar a cor de {w} ¦ Cambiar el color de {w} ¦ Change color of {w} ¦ 更改 {w} 的颜色
-Mudar cor da paleta ¦ Cambiar color de la paleta ¦ Change palette color ¦ 更改调色板颜色
-cópia ¦ copia ¦ copy ¦ 副本
-pedaço ¦ trozo ¦ section ¦ 切块
-parte solta ¦ parte suelta ¦ loose part ¦ 脱落部分
-A linha não passou por cima de nenhuma peça. ¦ La línea no pasó por encima de ninguna pieza. ¦ The line did not cross any part. ¦ 线条没有经过任何部件。
-A linha não chegou a dividir a peça. Passe por cima dela de um lado ao outro. ¦ La línea no llegó a dividir la pieza. Crúzala de un lado al otro. ¦ The line did not split the part. Draw across it from one side to the other. ¦ 线条未能分割部件。请从一侧画到另一侧。
-Cortado! A parte menor está selecionada: arraste para separar ou tecle Delete para excluir. ¦ ¡Cortado! La parte menor está seleccionada: arrástrala para separarla o pulsa Supr para eliminarla. ¦ Cut! The smaller part is selected: drag to separate it or press Delete to remove it. ¦ 已切割！较小的部分已选中：拖动可分离，按 Delete 可删除。
-O contorno não está em cima de nenhuma peça. ¦ El contorno no está sobre ninguna pieza. ¦ The outline is not over any part. ¦ 轮廓不在任何部件上。
-O corte não separou nada: a área cobre a peça inteira ou não encosta nela. ¦ El corte no separó nada: el área cubre toda la pieza o no la toca. ¦ The cut separated nothing: the area covers the whole part or does not touch it. ¦ 没有切下任何内容：区域覆盖了整个部件或未接触到它。
-Removido. Você pode continuar cortando. ¦ Eliminado. Puedes seguir cortando. ¦ Removed. You can keep cutting. ¦ 已移除。您可以继续切割。
-uma parte se soltou ¦ una parte se soltó ¦ one part came loose ¦ 有 1 个部分脱落
-{n} partes se soltaram ¦ {n} partes se soltaron ¦ {n} parts came loose ¦ 有 {n} 个部分脱落
-Removido, e {t} da peça. O que se soltou está selecionado: tecle Delete para excluir ou arraste para mover. ¦ Eliminado, y {t} de la pieza. Lo que se soltó está seleccionado: pulsa Supr para eliminarlo o arrástralo para moverlo. ¦ Removed, and {t}. What came loose is selected: press Delete to remove it or drag to move it. ¦ 已移除，{t}。脱落的部分已选中：按 Delete 删除，或拖动以移动。
-Cortado, e {t} da peça. O que se soltou está selecionado: tecle Delete para excluir ou arraste para mover. ¦ Cortado, y {t} de la pieza. Lo que se soltó está seleccionado: pulsa Supr para eliminarlo o arrástralo para moverlo. ¦ Cut, and {t}. What came loose is selected: press Delete to remove it or drag to move it. ¦ 已切割，{t}。脱落的部分已选中：按 Delete 删除，或拖动以移动。
-Separado e selecionado: arraste para mover ou tecle Delete para excluir.{r} ¦ Separado y seleccionado: arrastra para mover o pulsa Supr para eliminar.{r} ¦ Separated and selected: drag to move or press Delete to remove.{r} ¦ 已分离并选中：拖动以移动，或按 Delete 删除。{r}
-Além disso, {t} da peça; veja na lista de peças. ¦ Además, {t} de la pieza; mira la lista de piezas. ¦ Also, {t}; see the parts list. ¦ 另外，{t}；请查看部件列表。
-Arraste para desenhar a linha. ¦ Arrastra para dibujar la línea. ¦ Drag to draw the line. ¦ 拖动以绘制线条。
-O traço ficou todo dentro da peça. Puxe a linha para fora dela. ¦ El trazo quedó todo dentro de la pieza. Lleva la línea hacia afuera. ¦ The stroke is entirely inside the part. Pull the line out of it. ¦ 线条完全在部件内部。请将线条拉到部件外。
-Desenhado com {n} mm de altura, igual à peça. ¦ Dibujado con {n} mm de altura, igual que la pieza. ¦ Drawn {n} mm high, same as the part. ¦ 已绘制，高度 {n} mm，与部件相同。
-Comece a linha em cima de uma peça. ¦ Empieza la línea sobre una pieza. ¦ Start the line on a part. ¦ 请从部件上开始画线。
-Não há nada para cortar. ¦ No hay nada que cortar. ¦ There is nothing to cut. ¦ 没有可切割的内容。
-O traço não passou por cima de nenhuma peça. ¦ El trazo no pasó por encima de ninguna pieza. ¦ The stroke did not cross any part. ¦ 笔画没有经过任何部件。
-O corte não atingiu a peça. Tente um diâmetro maior. ¦ El corte no alcanzó la pieza. Prueba un diámetro mayor. ¦ The cut did not reach the part. Try a larger diameter. ¦ 切割未触及部件。请尝试更大的直径。
-O corte não passa por nenhuma peça. ¦ El corte no pasa por ninguna pieza. ¦ The cut does not cross any part. ¦ 切割未经过任何部件。
-Cortado em duas partes. A parte A está selecionada: arraste para separar. ¦ Cortado en dos partes. La parte A está seleccionada: arrástrala para separarla. ¦ Cut into two parts. Part A is selected: drag to separate it. ¦ 已切成两部分。A 部分已选中：拖动以分离。
-Algo deu errado. ¦ Algo salió mal. ¦ Something went wrong. ¦ 出了点问题。
-Descartar o projeto atual? ¦ ¿Descartar el proyecto actual? ¦ Discard the current project? ¦ 放弃当前项目？
-Selecione pelo menos duas peças com Shift+clique, sendo uma delas sólida. ¦ Selecciona al menos dos piezas con Shift+clic, una de ellas sólida. ¦ Select at least two parts with Shift+click, one of them solid. ¦ 请用 Shift+点击至少选择两个部件，其中一个须为实体。
-O furo apagou a peça inteira. ¦ El agujero borró toda la pieza. ¦ The hole erased the whole part. ¦ 孔把整个部件都去除了。
-Não há peças visíveis para salvar. ¦ No hay piezas visibles para guardar. ¦ There are no visible parts to save. ¦ 没有可保存的可见部件。
-STL salvo (só a forma, sem cores).{r} ¦ STL guardado (solo la forma, sin colores).{r} ¦ STL saved (shape only, no colors).{r} ¦ STL 已保存（仅形状，无颜色）。{r}
-3MF salvo com {n} cor(es).{r} ¦ 3MF guardado con {n} color(es).{r} ¦ 3MF saved with {n} color(s).{r} ¦ 3MF 已保存，含 {n} 种颜色。{r}
-Aberto. A malha tem falhas: dá para colorir, mas Combinar e Cortar podem não funcionar. ¦ Abierto. La malla tiene fallos: se puede colorear, pero Combinar y Cortar pueden no funcionar. ¦ Opened. The mesh has flaws: you can color it, but Combine and Cut may not work. ¦ 已打开。网格有缺陷：可以上色，但“合并”和“切割”可能无法使用。
-Aberto. As bordas da pintura feita no Bambu Studio foram simplificadas. ¦ Abierto. Los bordes de la pintura hecha en Bambu Studio se simplificaron. ¦ Opened. The edges of the painting done in Bambu Studio were simplified. ¦ 已打开。在 Bambu Studio 中绘制的颜色边缘已被简化。
-Aberto: {n} peça(s). ¦ Abierto: {n} pieza(s). ¦ Opened: {n} part(s). ¦ 已打开：{n} 个部件。
-Formato .{x} não suportado. Use STL, OBJ ou 3MF. ¦ Formato .{x} no compatible. Usa STL, OBJ o 3MF. ¦ Format .{x} is not supported. Use STL, OBJ or 3MF. ¦ 不支持 .{x} 格式。请使用 STL、OBJ 或 3MF。
-"{x}" não tem triângulos. ¦ "{x}" no tiene triángulos. ¦ "{x}" has no triangles. ¦ “{x}”没有三角面。
-Este 3MF não tem modelo 3D dentro. ¦ Este 3MF no contiene un modelo 3D. ¦ This 3MF has no 3D model inside. ¦ 此 3MF 中没有 3D 模型。
-Não encontrei nenhuma peça neste 3MF. ¦ No encontré ninguna pieza en este 3MF. ¦ No parts were found in this 3MF. ¦ 在此 3MF 中未找到任何部件。
-"{x}" tem a malha aberta ou com defeito. Repare no Bambu Studio (botão direito → Reparar) e abra de novo. ¦ "{x}" tiene la malla abierta o dañada. Repárala en Bambu Studio (clic derecho → Reparar) y ábrela de nuevo. ¦ "{x}" has an open or damaged mesh. Repair it in Bambu Studio (right-click → Repair) and open it again. ¦ “{x}”的网格未闭合或已损坏。请在 Bambu Studio 中修复（右键 → 修复）后重新打开。
-{t} em mm ¦ {t} en mm ¦ {t} in mm ¦ {t} (mm)
-Ajuda ¦ Ayuda ¦ Help ¦ 帮助
-Fechar a ajuda (Esc) ¦ Cerrar la ayuda (Esc) ¦ Close help (Esc) ¦ 关闭帮助 (Esc)
-Fechar a ajuda ¦ Cerrar la ayuda ¦ Close help ¦ 关闭帮助
-Escreva sua dúvida ¦ Escribe tu duda ¦ Type your question ¦ 输入您的问题
-Perguntar ¦ Preguntar ¦ Ask ¦ 提问
-Desenho de exemplo ¦ Dibujo de ejemplo ¦ Example drawing ¦ 示例图
-Veja também ¦ Ver también ¦ See also ¦ 另请参阅
-Perguntas comuns ¦ Preguntas frecuentes ¦ Common questions ¦ 常见问题
-Passe o mouse em qualquer opção para ver uma explicação curta. Clique nela para ver a explicação completa aqui. ¦ Pasa el ratón por cualquier opción para ver una explicación corta. Haz clic en ella para ver la explicación completa aquí. ¦ Point at any option to see a short explanation. Click it to see the full explanation here. ¦ 将鼠标移到任意选项上可查看简短说明，点击则在此显示完整说明。
-Com a ajuda aberta, os botões só explicam: nada é alterado na sua peça. ¦ Con la ayuda abierta, los botones solo explican: nada cambia en tu pieza. ¦ While help is open, buttons only explain: nothing changes in your part. ¦ 帮助打开时，按钮只做说明，不会更改您的部件。
-Esta opção aparece depois que você escolhe a ferramenta que está piscando. ¦ Esta opción aparece después de elegir la herramienta que parpadea. ¦ This option appears after you choose the flashing tool. ¦ 选择正在闪烁的工具后，才会出现此选项。
-Esta opção ainda não está na tela. Ela aparece quando puder ser usada, por exemplo com uma peça selecionada. ¦ Esta opción aún no está en pantalla. Aparece cuando se pueda usar, por ejemplo con una pieza seleccionada. ¦ This option is not on screen yet. It appears when it can be used, for example with a part selected. ¦ 此选项尚未显示。可以使用时才会出现，例如选中部件后。
-Não encontrei esse assunto. Tente com outras palavras, como "furar", "pintar" ou "salvar", ou escolha abaixo. ¦ No encontré ese tema. Prueba con otras palabras, como "agujero", "pintar" o "guardar", o elige abajo. ¦ I could not find that. Try other words, such as "hole", "paint" or "save", or choose below. ¦ 没有找到相关内容。请换个说法，例如"打孔"、"上色"或"保存"，或从下面选择。
-Bem-vindo de volta ¦ Hola de nuevo ¦ Welcome back ¦ 欢迎回来
-Continuar o último projeto ¦ Continuar el último proyecto ¦ Continue the last project ¦ 继续上次的项目
-Começar um projeto novo ¦ Empezar un proyecto nuevo ¦ Start a new project ¦ 开始新项目
-O último continua guardado até você criar algo novo. ¦ El último sigue guardado hasta que crees algo nuevo. ¦ The last one stays stored until you create something new. ¦ 在您创建新内容之前，上次的项目会一直保留。
-1 peça ¦ 1 pieza ¦ 1 part ¦ 1 个部件
-Projeto recuperado ¦ Proyecto recuperado ¦ Project restored ¦ 已恢复项目
-Projeto recuperado. Pode continuar de onde parou. ¦ Proyecto recuperado. Puedes seguir donde lo dejaste. ¦ Project restored. You can pick up where you left off. ¦ 项目已恢复，您可以继续之前的工作。
-Não consegui recuperar o último projeto. ¦ No pude recuperar el último proyecto. ¦ Could not restore the last project. ¦ 无法恢复上次的项目。
-Não consegui guardar a cópia automática. Salve o projeto num arquivo. ¦ No pude guardar la copia automática. Guarda el proyecto en un archivo. ¦ Could not store the automatic copy. Save the project to a file. ¦ 无法保存自动副本，请将项目保存为文件。
-Deseja fechar sem salvar? ¦ ¿Quieres cerrar sin guardar? ¦ Close without saving? ¦ 要不保存就关闭吗？
-Este projeto tem mudanças que ainda não foram salvas num arquivo. ¦ Este proyecto tiene cambios que aún no se guardaron en un archivo. ¦ This project has changes that are not saved to a file yet. ¦ 此项目有尚未保存到文件的更改。
-Salvar e fechar ¦ Guardar y cerrar ¦ Save and close ¦ 保存并关闭
-Fechar sem salvar ¦ Cerrar sin guardar ¦ Close without saving ¦ 不保存并关闭
-Uma cópia fica neste computador para continuar depois. ¦ Una copia queda en esta computadora para continuar después. ¦ A copy stays on this computer so you can continue later. ¦ 此电脑上会保留一份副本，方便以后继续。
-Voltar ao projeto ¦ Volver al proyecto ¦ Back to the project ¦ 返回项目
-Salvo. Agora pode fechar esta janela. ¦ Guardado. Ya puedes cerrar esta ventana. ¦ Saved. You can close this window now. ¦ 已保存，现在可以关闭此窗口。
-Pode fechar esta janela. Não vou perguntar de novo. ¦ Puedes cerrar esta ventana. No volveré a preguntar. ¦ You can close this window. I will not ask again. ¦ 您可以关闭此窗口，不会再次询问。
-Salvar projeto… ¦ Guardar proyecto… ¦ Save project… ¦ 保存项目…
-Guarda tudo editável, para continuar depois ¦ Guarda todo editable, para continuar después ¦ Keeps everything editable, to continue later ¦ 保留全部可编辑内容，方便以后继续
-Para imprimir, com cores e peças separadas ¦ Para imprimir, con colores y piezas separadas ¦ For printing, with colors and separate parts ¦ 用于打印，保留颜色和独立部件
-Para imprimir, só a forma, sem cores ¦ Para imprimir, solo la forma, sin colores ¦ For printing, shape only, no colors ¦ 用于打印，仅形状，无颜色
-Projeto salvo. ¦ Proyecto guardado. ¦ Project saved. ¦ 项目已保存。
-Não há nada para salvar. ¦ No hay nada para guardar. ¦ There is nothing to save. ¦ 没有可保存的内容。
-Peças ocultas: {n} ¦ Piezas ocultas: {n} ¦ Hidden parts: {n} ¦ 隐藏的部件：{n}
-Negativos: {n} ¦ Negativos: {n} ¦ Negatives: {n} ¦ 负体积：{n}
-Palavras editáveis: {n} ¦ Palabras editables: {n} ¦ Editable words: {n} ¦ 可编辑文字：{n}
-Para guardar tudo editável, use “Salvar projeto”. ¦ Para guardar todo editable, usa “Guardar proyecto”. ¦ To keep everything editable, use “Save project”. ¦ 要保留全部可编辑内容，请使用“保存项目”。
-O Bambu Studio aceita até 32 cores: as outras podem não aparecer. ¦ Bambu Studio admite hasta 32 colores: los demás pueden no aparecer. ¦ Bambu Studio supports up to 32 colors: the others may not show. ¦ Bambu Studio 最多支持 32 种颜色，其余颜色可能无法显示。
-São mais de 16 cores: versões antigas do Bambu Studio podem não reconhecer todas. ¦ Son más de 16 colores: las versiones antiguas de Bambu Studio pueden no reconocerlos todos. ¦ That is more than 16 colors: older Bambu Studio versions may not recognize them all. ¦ 颜色超过 16 种：旧版 Bambu Studio 可能无法全部识别。
-Essa mudança deixaria a peça com medidas inválidas. Nada foi alterado. ¦ Ese cambio dejaría la pieza con medidas no válidas. No se cambió nada. ¦ That change would give the part invalid measures. Nothing was changed. ¦ 此更改会使部件尺寸无效，未做任何修改。
-Esta peça não tem espessura em {a}, por isso não dá para mudar essa medida. ¦ Esta pieza no tiene espesor en {a}, por eso no se puede cambiar esa medida. ¦ This part has no thickness in {a}, so that measure cannot be changed. ¦ 此部件在 {a} 方向没有厚度，因此无法更改该尺寸。
-Este arquivo de projeto está danificado. ¦ Este archivo de proyecto está dañado. ¦ This project file is damaged. ¦ 此项目文件已损坏。
-Este projeto foi feito numa versão mais nova do BrushForge. Atualize o app para abrir. ¦ Este proyecto se hizo con una versión más nueva de BrushForge. Actualiza la app para abrirlo. ¦ This project was made in a newer version of BrushForge. Update the app to open it. ¦ 此项目由更新版本的 BrushForge 创建，请更新应用后再打开。
-Abra o arquivo de projeto sozinho, sem outros arquivos junto. ¦ Abre el archivo de proyecto solo, sin otros archivos. ¦ Open the project file by itself, without other files. ¦ 请单独打开项目文件，不要同时打开其他文件。
-O arquivo foi salvo, mas ele não guarda estes itens como editáveis: ¦ El archivo se guardó, pero no conserva estos elementos como editables: ¦ The file was saved, but it does not keep these items editable: ¦ 文件已保存，但以下内容在其中无法继续编辑：
-Deseja fechar sem salvar o projeto? ¦ ¿Quieres cerrar sin guardar el proyecto? ¦ Close without saving the project? ¦ 要不保存项目就关闭吗？
-Salvar projeto e fechar ¦ Guardar proyecto y cerrar ¦ Save project and close ¦ 保存项目并关闭
-Abrir o painel ¦ Abrir el panel ¦ Open the panel ¦ 展开面板
-Recolher o painel ¦ Contraer el panel ¦ Collapse the panel ¦ 收起面板
-O peso não desconta os itens negativos. ¦ El peso no descuenta los elementos negativos. ¦ The weight does not subtract the negative items. ¦ 重量未扣除负体积。
-O peso não desconta os itens negativos. Marque “Ver resultado final” para descontar. ¦ El peso no descuenta los elementos negativos. Marca “Ver resultado final” para descontarlos. ¦ The weight does not subtract the negative items. Check “Show final result” to subtract them. ¦ 重量未扣除负体积。勾选“显示最终效果”即可扣除。
-Esta opção está no painel recolhido. Clique no nome em pé, à direita, para abrir. ¦ Esta opción está en el panel contraído. Haz clic en el nombre vertical, a la derecha, para abrirlo. ¦ This option is in the collapsed panel. Click the vertical name at the right to open it. ¦ 此选项位于已收起的面板中，点击右侧竖排名称即可展开。
+Novo ¦ Nuevo ¦ New ¦ 新建 ¦ नया ¦ جديد ¦ Nouveau ¦ নতুন ¦ Новый ¦ Baru
+Abrir ¦ Abrir ¦ Open ¦ 打开 ¦ खोलें ¦ فتح ¦ Ouvrir ¦ খুলুন ¦ Открыть ¦ Buka
+Salvar ¦ Guardar ¦ Save ¦ 保存 ¦ सहेजें ¦ حفظ ¦ Enregistrer ¦ সেভ ¦ Сохранить ¦ Simpan
+Salvar (Ctrl+S) ¦ Guardar (Ctrl+S) ¦ Save (Ctrl+S) ¦ 保存 (Ctrl+S) ¦ सहेजें (Ctrl+S) ¦ حفظ (Ctrl+S) ¦ Enregistrer (Ctrl+S) ¦ সেভ (Ctrl+S) ¦ Сохранить (Ctrl+S) ¦ Simpan (Ctrl+S)
+Salvar por cima de “{x}” ¦ Guardar sobre “{x}” ¦ Overwrite “{x}” ¦ 覆盖保存“{x}” ¦ “{x}” को बदलें ¦ استبدال «{x}» ¦ Remplacer « {x} » ¦ “{x}” প্রতিস্থাপন করুন ¦ Перезаписать «{x}» ¦ Timpa “{x}”
+Substitui o arquivo aberto (Ctrl+S) ¦ Reemplaza el archivo abierto (Ctrl+S) ¦ Replaces the open file (Ctrl+S) ¦ 替换已打开的文件 (Ctrl+S) ¦ खुली फ़ाइल को बदल देता है (Ctrl+S) ¦ يستبدل الملف المفتوح (Ctrl+S) ¦ Remplace le fichier ouvert (Ctrl+S) ¦ খোলা ফাইলটি প্রতিস্থাপন করে (Ctrl+S) ¦ Заменяет открытый файл (Ctrl+S) ¦ Mengganti file yang terbuka (Ctrl+S)
+Salvar como 3MF… ¦ Guardar como 3MF… ¦ Save as 3MF… ¦ 另存为 3MF… ¦ 3MF में सहेजें… ¦ حفظ بصيغة 3MF… ¦ Enregistrer en 3MF… ¦ 3MF হিসেবে সেভ… ¦ Сохранить как 3MF… ¦ Simpan sebagai 3MF…
+Com cores e peças separadas ¦ Con colores y piezas separadas ¦ With colors and separate parts ¦ 保留颜色和独立部件 ¦ रंगों और अलग-अलग पार्ट के साथ ¦ مع الألوان والقطع المنفصلة ¦ Avec couleurs et pièces séparées ¦ রং ও আলাদা পার্টসহ ¦ С цветами и отдельными деталями ¦ Dengan warna dan part terpisah
+Salvar como STL… ¦ Guardar como STL… ¦ Save as STL… ¦ 另存为 STL… ¦ STL में सहेजें… ¦ حفظ بصيغة STL… ¦ Enregistrer en STL… ¦ STL হিসেবে সেভ… ¦ Сохранить как STL… ¦ Simpan sebagai STL…
+Só a forma, sem cores ¦ Solo la forma, sin colores ¦ Shape only, no colors ¦ 仅形状，无颜色 ¦ केवल आकृति, बिना रंग ¦ الشكل فقط، بدون ألوان ¦ Forme seule, sans couleurs ¦ শুধু আকৃতি, রং ছাড়া ¦ Только форма, без цветов ¦ Hanya bentuk, tanpa warna
+Salvo em “{x}”. ¦ Guardado en “{x}”. ¦ Saved to “{x}”. ¦ 已保存到“{x}”。 ¦ “{x}” में सहेजा गया। ¦ تم الحفظ في «{x}». ¦ Enregistré dans « {x} ». ¦ “{x}”-এ সেভ হয়েছে। ¦ Сохранено в «{x}». ¦ Disimpan ke “{x}”.
+Salvar por cima de “{x}”? A versão antiga será substituída. ¦ ¿Guardar sobre “{x}”? La versión anterior será reemplazada. ¦ Overwrite “{x}”? The old version will be replaced. ¦ 覆盖“{x}”？旧版本将被替换。 ¦ “{x}” को बदलें? पुराना संस्करण हट जाएगा। ¦ هل تريد استبدال «{x}»؟ ستُستبدل النسخة القديمة. ¦ Remplacer « {x} » ? L'ancienne version sera écrasée. ¦ “{x}” প্রতিস্থাপন করবেন? পুরোনো সংস্করণটি মুছে যাবে। ¦ Перезаписать «{x}»? Старая версия будет заменена. ¦ Timpa “{x}”? Versi lama akan diganti.
+O STL guarda só a forma, sem cores. ¦ El STL guarda solo la forma, sin colores. ¦ STL keeps only the shape, no colors. ¦ STL 仅保存形状，不含颜色。 ¦ STL में केवल आकृति रहती है, रंग नहीं। ¦ يحفظ STL الشكل فقط، بدون ألوان. ¦ Le STL ne garde que la forme, sans couleurs. ¦ STL শুধু আকৃতি রাখে, রং নয়। ¦ STL хранит только форму, без цветов. ¦ STL hanya menyimpan bentuk, tanpa warna.
+Configurações de impressão feitas no Bambu Studio não são mantidas. ¦ Los ajustes de impresión hechos en Bambu Studio no se conservan. ¦ Print settings made in Bambu Studio are not kept. ¦ 在 Bambu Studio 中所做的打印设置不会保留。 ¦ Bambu Studio की प्रिंट सेटिंग नहीं रखी जातीं। ¦ لا تُحفظ إعدادات الطباعة المضبوطة في Bambu Studio. ¦ Les réglages d'impression faits dans Bambu Studio ne sont pas conservés. ¦ Bambu Studio-তে করা প্রিন্ট সেটিংস রাখা হয় না। ¦ Настройки печати из Bambu Studio не сохраняются. ¦ Pengaturan cetak dari Bambu Studio tidak disimpan.
+Atenção: peças ocultas ficaram de fora. ¦ Atención: las piezas ocultas quedaron fuera. ¦ Note: hidden parts were left out. ¦ 注意：隐藏的部件未包含在内。 ¦ ध्यान दें: छिपे हुए पार्ट शामिल नहीं हुए। ¦ تنبيه: لم تُضمَّن القطع المخفية. ¦ Attention : les pièces masquées n'ont pas été incluses. ¦ লক্ষ করুন: লুকানো পার্ট বাদ পড়েছে। ¦ Внимание: скрытые детали не вошли в файл. ¦ Catatan: part yang disembunyikan tidak disertakan.
+Não consegui salvar. Veja se o arquivo está aberto em outro programa e tente de novo. ¦ No pude guardar. Comprueba si el archivo está abierto en otro programa e inténtalo de nuevo. ¦ Could not save. Check whether the file is open in another program and try again. ¦ 无法保存。请检查文件是否在其他程序中打开，然后重试。 ¦ सहेजा नहीं जा सका। देखें कि फ़ाइल किसी और प्रोग्राम में खुली तो नहीं है और फिर कोशिश करें। ¦ تعذّر الحفظ. تحقق مما إذا كان الملف مفتوحًا في برنامج آخر ثم أعد المحاولة. ¦ Enregistrement impossible. Vérifiez si le fichier est ouvert dans un autre programme et réessayez. ¦ সেভ করা যায়নি। ফাইলটি অন্য প্রোগ্রামে খোলা আছে কি না দেখে আবার চেষ্টা করুন। ¦ Не удалось сохранить. Проверьте, не открыт ли файл в другой программе, и повторите. ¦ Gagal menyimpan. Periksa apakah file sedang dibuka di program lain, lalu coba lagi.
+Sem permissão para alterar esse arquivo. Use “Salvar como”. ¦ Sin permiso para modificar ese archivo. Usa “Guardar como”. ¦ No permission to change that file. Use “Save as”. ¦ 没有修改该文件的权限。请使用“另存为”。 ¦ इस फ़ाइल को बदलने की अनुमति नहीं है। “… में सहेजें” का उपयोग करें। ¦ لا يوجد إذن لتغيير هذا الملف. استخدم «حفظ بصيغة». ¦ Pas d'autorisation pour modifier ce fichier. Utilisez « Enregistrer en ». ¦ ফাইলটি বদলানোর অনুমতি নেই। “হিসেবে সেভ” ব্যবহার করুন। ¦ Нет разрешения на изменение этого файла. Используйте «Сохранить как». ¦ Tidak ada izin untuk mengubah file itu. Gunakan “Simpan sebagai”.
+Histórico ¦ Historial ¦ History ¦ 历史记录 ¦ इतिहास ¦ السجل ¦ Historique ¦ ইতিহাস ¦ История ¦ Riwayat
+Histórico ({n}) ¦ Historial ({n}) ¦ History ({n}) ¦ 历史记录 ({n}) ¦ इतिहास ({n}) ¦ السجل ({n}) ¦ Historique ({n}) ¦ ইতিহাস ({n}) ¦ История ({n}) ¦ Riwayat ({n})
+Mostra ou esconde as etapas. Ctrl+Z desfaz, Ctrl+Y refaz. ¦ Muestra u oculta los pasos. Ctrl+Z deshace, Ctrl+Y rehace. ¦ Shows or hides the steps. Ctrl+Z undoes, Ctrl+Y redoes. ¦ 显示或隐藏步骤。Ctrl+Z 撤销，Ctrl+Y 重做。 ¦ चरण दिखाता या छिपाता है। Ctrl+Z पूर्ववत करता है, Ctrl+Y फिर से करता है। ¦ يُظهر الخطوات أو يخفيها. Ctrl+Z للتراجع وCtrl+Y للإعادة. ¦ Affiche ou masque les étapes. Ctrl+Z annule, Ctrl+Y rétablit. ¦ ধাপগুলো দেখায় বা লুকায়। Ctrl+Z বাতিল করে, Ctrl+Y আবার করে। ¦ Показывает или скрывает шаги. Ctrl+Z отменяет, Ctrl+Y повторяет. ¦ Menampilkan atau menyembunyikan langkah. Ctrl+Z membatalkan, Ctrl+Y mengulangi.
+Topo ¦ Arriba ¦ Top ¦ 顶部 ¦ ऊपर ¦ أعلى ¦ Dessus ¦ উপর ¦ Сверху ¦ Atas
+Frente ¦ Frente ¦ Front ¦ 正面 ¦ सामने ¦ أمام ¦ Face ¦ সামনে ¦ Спереди ¦ Depan
+Lado ¦ Lado ¦ Side ¦ 侧面 ¦ बगल ¦ جانب ¦ Côté ¦ পাশ ¦ Сбоку ¦ Samping
+Enquadrar ¦ Encuadrar ¦ Fit ¦ 适应窗口 ¦ फ़िट करें ¦ ملاءمة ¦ Cadrer ¦ ফিট করুন ¦ Вписать ¦ Paskan
+Tecla H ¦ Tecla H ¦ H key ¦ H 键 ¦ H कुंजी ¦ المفتاح H ¦ Touche H ¦ H কী ¦ Клавиша H ¦ Tombol H
+Claro ¦ Claro ¦ Light ¦ 浅色 ¦ हल्का ¦ فاتح ¦ Clair ¦ হালকা ¦ Светлая ¦ Terang
+Escuro ¦ Oscuro ¦ Dark ¦ 深色 ¦ गहरा ¦ داكن ¦ Sombre ¦ গাঢ় ¦ Тёмная ¦ Gelap
+Mudar para o modo claro ¦ Cambiar al modo claro ¦ Switch to light mode ¦ 切换到浅色模式 ¦ हल्के मोड पर जाएँ ¦ التبديل إلى الوضع الفاتح ¦ Passer au mode clair ¦ হালকা মোডে যান ¦ Включить светлую тему ¦ Ganti ke mode terang
+Mudar para o modo escuro ¦ Cambiar al modo oscuro ¦ Switch to dark mode ¦ 切换到深色模式 ¦ गहरे मोड पर जाएँ ¦ التبديل إلى الوضع الداكن ¦ Passer au mode sombre ¦ গাঢ় মোডে যান ¦ Включить тёмную тему ¦ Ganti ke mode gelap
+Idioma ¦ Idioma ¦ Language ¦ 语言 ¦ भाषा ¦ اللغة ¦ Langue ¦ ভাষা ¦ Язык ¦ Bahasa
+Ferramentas ¦ Herramientas ¦ Tools ¦ 工具 ¦ टूल ¦ الأدوات ¦ Outils ¦ টুল ¦ Инструменты ¦ Alat
+Opções ¦ Opciones ¦ Options ¦ 选项 ¦ विकल्प ¦ الخيارات ¦ Options ¦ বিকল্প ¦ Параметры ¦ Opsi
+Opções: {t} ¦ Opciones: {t} ¦ Options: {t} ¦ 选项：{t} ¦ विकल्प: {t} ¦ الخيارات: {t} ¦ Options : {t} ¦ বিকল্প: {t} ¦ Параметры: {t} ¦ Opsi: {t}
+Formas ¦ Formas ¦ Shapes ¦ 形状 ¦ आकृतियाँ ¦ الأشكال ¦ Formes ¦ আকৃতি ¦ Фигуры ¦ Bentuk
+Cor atual ¦ Color actual ¦ Current color ¦ 当前颜色 ¦ मौजूदा रंग ¦ اللون الحالي ¦ Couleur actuelle ¦ বর্তমান রং ¦ Текущий цвет ¦ Warna saat ini
+Cores (duplo clique muda a cor) ¦ Colores (doble clic para cambiar) ¦ Colors (double-click to change) ¦ 颜色（双击可更改） ¦ रंग (बदलने के लिए डबल-क्लिक करें) ¦ الألوان (انقر مرتين للتغيير) ¦ Couleurs (double-clic pour modifier) ¦ রং (বদলাতে ডাবল-ক্লিক করুন) ¦ Цвета (двойной щелчок — изменить) ¦ Warna (klik dua kali untuk mengubah)
+Remover cores ¦ Quitar colores ¦ Remove colors ¦ 移除颜色 ¦ रंग हटाएँ ¦ إزالة ألوان ¦ Retirer des couleurs ¦ রং সরান ¦ Удалить цвета ¦ Hapus warna
+Terminar de remover cores ¦ Terminar de quitar colores ¦ Finish removing colors ¦ 完成移除颜色 ¦ रंग हटाना समाप्त करें ¦ إنهاء إزالة الألوان ¦ Terminer le retrait des couleurs ¦ রং সরানো শেষ করুন ¦ Закончить удаление цветов ¦ Selesai menghapus warna
+Clique nas cores para remover ¦ Clic en los colores para quitarlos ¦ Click colors to remove them ¦ 点击要移除的颜色 ¦ जिन रंगों को हटाना है उन पर क्लिक करें ¦ انقر الألوان التي تريد إزالتها ¦ Cliquez sur les couleurs à retirer ¦ যে রং সরাতে চান তাতে ক্লিক করুন ¦ Щёлкайте цвета, чтобы удалить их ¦ Klik warna yang ingin dihapus
+Remover a cor {x} ¦ Quitar el color {x} ¦ Remove color {x} ¦ 移除颜色 {x} ¦ रंग {x} हटाएँ ¦ إزالة اللون {x} ¦ Retirer la couleur {x} ¦ {x} রং সরান ¦ Удалить цвет {x} ¦ Hapus warna {x}
+Trazer de volta as cores removidas ¦ Recuperar los colores quitados ¦ Bring back removed colors ¦ 恢复已移除的颜色 ¦ हटाए गए रंग वापस लाएँ ¦ استعادة الألوان المُزالة ¦ Rétablir les couleurs retirées ¦ সরানো রং ফিরিয়ে আনুন ¦ Вернуть удалённые цвета ¦ Kembalikan warna yang dihapus
+A paleta precisa ter pelo menos uma cor. ¦ La paleta debe tener al menos un color. ¦ The palette needs at least one color. ¦ 调色板至少需要一种颜色。 ¦ पैलेट में कम से कम एक रंग चाहिए। ¦ تحتاج لوحة الألوان إلى لون واحد على الأقل. ¦ La palette doit garder au moins une couleur. ¦ প্যালেটে অন্তত একটি রং থাকতে হবে। ¦ В палитре должен остаться хотя бы один цвет. ¦ Palet memerlukan minimal satu warna.
+Cor removida da paleta. ¦ Color quitado de la paleta. ¦ Color removed from the palette. ¦ 颜色已从调色板移除。 ¦ रंग पैलेट से हटाया गया। ¦ أُزيل اللون من اللوحة. ¦ Couleur retirée de la palette. ¦ প্যালেট থেকে রং সরানো হয়েছে। ¦ Цвет удалён из палитры. ¦ Warna dihapus dari palet.
+Cor removida da paleta. As peças que já usam essa cor continuam com ela. ¦ Color quitado de la paleta. Las piezas que ya lo usan lo conservan. ¦ Color removed from the palette. Parts already using it keep it. ¦ 颜色已从调色板移除。已使用该颜色的部件保持不变。 ¦ रंग पैलेट से हटाया गया। जिन पार्ट में यह है, उनमें बना रहेगा। ¦ أُزيل اللون من اللوحة. القطع التي تستخدمه تحتفظ به. ¦ Couleur retirée de la palette. Les pièces qui l'utilisent la gardent. ¦ প্যালেট থেকে রং সরানো হয়েছে। যেসব পার্টে আছে সেগুলোতে থেকে যাবে। ¦ Цвет удалён из палитры. Детали с этим цветом его сохранят. ¦ Warna dihapus dari palet. Part yang memakainya tetap berwarna sama.
+Nova cor ¦ Color nuevo ¦ New color ¦ 新颜色 ¦ नया रंग ¦ لون جديد ¦ Nouvelle couleur ¦ নতুন রং ¦ Новый цвет ¦ Warna baru
+O limite é de 32 cores. ¦ El límite es de 32 colores. ¦ The limit is 32 colors. ¦ 最多 32 种颜色。 ¦ सीमा 32 रंग है। ¦ الحد الأقصى 32 لونًا. ¦ La limite est de 32 couleurs. ¦ সর্বোচ্চ সীমা 32টি রং। ¦ Можно не более 32 цветов. ¦ Batasnya 32 warna.
+Arraste um STL, 3MF ou OBJ para cá ¦ Arrastra aquí un STL, 3MF u OBJ ¦ Drag an STL, 3MF or OBJ here ¦ 将 STL、3MF 或 OBJ 文件拖到这里 ¦ STL, 3MF या OBJ यहाँ खींचकर लाएँ ¦ اسحب ملف STL أو 3MF أو OBJ إلى هنا ¦ Déposez un STL, 3MF ou OBJ ici ¦ STL, 3MF বা OBJ এখানে টেনে আনুন ¦ Перетащите сюда STL, 3MF или OBJ ¦ Seret file STL, 3MF, atau OBJ ke sini
+ou clique numa forma para começar do zero ¦ o haz clic en una forma para empezar de cero ¦ or click a shape to start from scratch ¦ 或点击一个形状从头开始 ¦ या शुरुआत से बनाने के लिए किसी आकृति पर क्लिक करें ¦ أو انقر شكلًا للبدء من الصفر ¦ ou cliquez sur une forme pour partir de zéro ¦ অথবা শুরু থেকে বানাতে একটি আকৃতিতে ক্লিক করুন ¦ или щёлкните фигуру, чтобы начать с нуля ¦ atau klik sebuah bentuk untuk mulai dari nol
+Etapas aplicadas ¦ Pasos aplicados ¦ Applied steps ¦ 已应用的步骤 ¦ किए गए चरण ¦ الخطوات المطبقة ¦ Étapes appliquées ¦ প্রয়োগ করা ধাপ ¦ Выполненные шаги ¦ Langkah yang diterapkan
+Mesa ¦ Cama ¦ Bed ¦ 打印板 ¦ बेड ¦ اللوح ¦ Plateau ¦ বেড ¦ Стол ¦ Meja
+Selecionar ¦ Seleccionar ¦ Select ¦ 选择 ¦ चुनें ¦ تحديد ¦ Sélectionner ¦ নির্বাচন ¦ Выбор ¦ Pilih
+Balde ¦ Cubeta ¦ Fill ¦ 填充 ¦ भरें ¦ تعبئة ¦ Remplir ¦ ভরাট ¦ Заливка ¦ Isi
+Cortar ¦ Cortar ¦ Cut ¦ 切割 ¦ काटें ¦ قص ¦ Couper ¦ কাটুন ¦ Резка ¦ Potong
+Desenhar ¦ Dibujar ¦ Draw ¦ 绘制 ¦ बनाएँ ¦ رسم ¦ Dessiner ¦ আঁকুন ¦ Рисование ¦ Gambar
+Régua ¦ Regla ¦ Ruler ¦ 标尺 ¦ रूलर ¦ مسطرة ¦ Règle ¦ রুলার ¦ Линейка ¦ Penggaris
+Selecionar (V) ¦ Seleccionar (V) ¦ Select (V) ¦ 选择 (V) ¦ चुनें (V) ¦ تحديد (V) ¦ Sélectionner (V) ¦ নির্বাচন (V) ¦ Выбор (V) ¦ Pilih (V)
+Balde (G) ¦ Cubeta (G) ¦ Fill (G) ¦ 填充 (G) ¦ भरें (G) ¦ تعبئة (G) ¦ Remplir (G) ¦ ভরাট (G) ¦ Заливка (G) ¦ Isi (G)
+Cortar (C) ¦ Cortar (C) ¦ Cut (C) ¦ 切割 (C) ¦ काटें (C) ¦ قص (C) ¦ Couper (C) ¦ কাটুন (C) ¦ Резка (C) ¦ Potong (C)
+Desenhar (D) ¦ Dibujar (D) ¦ Draw (D) ¦ 绘制 (D) ¦ बनाएँ (D) ¦ رسم (D) ¦ Dessiner (D) ¦ আঁকুন (D) ¦ Рисование (D) ¦ Gambar (D)
+Régua (M) ¦ Regla (M) ¦ Ruler (M) ¦ 标尺 (M) ¦ रूलर (M) ¦ مسطرة (M) ¦ Règle (M) ¦ রুলার (M) ¦ Линейка (M) ¦ Penggaris (M)
+Clique numa peça e arraste. Shift+clique seleciona várias. Duplo clique seleciona só uma parte. ¦ Haz clic en una pieza y arrastra. Shift+clic selecciona varias. Doble clic selecciona solo una parte. ¦ Click a part and drag. Shift+click selects several. Double-click selects a single section. ¦ 点击部件并拖动。Shift+点击可多选。双击只选择其中一块。 ¦ पार्ट पर क्लिक करके खींचें। Shift+क्लिक से कई चुनें। डबल-क्लिक से केवल एक हिस्सा चुनें। ¦ انقر قطعة واسحبها. Shift+نقرة لتحديد عدة قطع. النقر المزدوج يحدد جزءًا واحدًا فقط. ¦ Cliquez sur une pièce et faites-la glisser. Maj+clic en sélectionne plusieurs. Double-clic sélectionne une seule partie. ¦ পার্টে ক্লিক করে টানুন। Shift+ক্লিকে একাধিক নির্বাচন হয়। ডাবল-ক্লিকে শুধু একটি অংশ নির্বাচন হয়। ¦ Щёлкните деталь и перетащите. Shift+щелчок выбирает несколько. Двойной щелчок выбирает только одну часть. ¦ Klik sebuah part lalu seret. Shift+klik memilih beberapa. Klik dua kali memilih satu bagian saja.
+{n} partes ¦ {n} partes ¦ {n} sections ¦ {n} 块 ¦ {n} हिस्से ¦ الأجزاء: {n} ¦ {n} parties ¦ {n}টি অংশ ¦ Частей: {n} ¦ {n} bagian
+Parte {n} ¦ Parte {n} ¦ Section {n} ¦ 第 {n} 块 ¦ हिस्सा {n} ¦ الجزء {n} ¦ Partie {n} ¦ অংশ {n} ¦ Часть {n} ¦ Bagian {n}
+Clique seleciona a parte. Shift+clique seleciona várias. ¦ Clic selecciona la parte. Shift+clic selecciona varias. ¦ Click selects the section. Shift+click selects several. ¦ 点击选择该块。Shift+点击可多选。 ¦ क्लिक से हिस्सा चुना जाता है। Shift+क्लिक से कई चुने जाते हैं। ¦ النقرة تحدد الجزء. Shift+نقرة لتحديد عدة أجزاء. ¦ Un clic sélectionne la partie. Maj+clic en sélectionne plusieurs. ¦ ক্লিকে অংশ নির্বাচন হয়। Shift+ক্লিকে একাধিক নির্বাচন হয়। ¦ Щелчок выбирает часть. Shift+щелчок выбирает несколько. ¦ Klik memilih bagian. Shift+klik memilih beberapa.
+Excluir a parte {n} ¦ Eliminar la parte {n} ¦ Delete section {n} ¦ 删除第 {n} 块 ¦ हिस्सा {n} मिटाएँ ¦ حذف الجزء {n} ¦ Supprimer la partie {n} ¦ অংশ {n} মুছুন ¦ Удалить часть {n} ¦ Hapus bagian {n}
+Mostrando {n1} de {n2} partes. Dê duplo clique no desenho para escolher as outras. ¦ Mostrando {n1} de {n2} partes. Haz doble clic en el dibujo para elegir las demás. ¦ Showing {n1} of {n2} sections. Double-click the model to pick the others. ¦ 显示 {n1} / {n2} 块。双击模型可选择其他块。 ¦ {n2} में से {n1} हिस्से दिख रहे हैं। बाकी चुनने के लिए मॉडल पर डबल-क्लिक करें। ¦ تظهر {n1} من أصل {n2} من الأجزاء. انقر النموذج مرتين لاختيار البقية. ¦ {n1} parties affichées sur {n2}. Double-cliquez sur le modèle pour choisir les autres. ¦ {n2}টির মধ্যে {n1}টি অংশ দেখানো হচ্ছে। বাকিগুলো বাছতে মডেলে ডাবল-ক্লিক করুন। ¦ Показано частей: {n1} из {n2}. Дважды щёлкните модель, чтобы выбрать остальные. ¦ Menampilkan {n1} dari {n2} bagian. Klik dua kali pada model untuk memilih yang lain.
+Mostrar só o selecionado ¦ Mostrar solo lo seleccionado ¦ Show only the selection ¦ 仅显示所选内容 ¦ केवल चुना हुआ दिखाएँ ¦ إظهار المحدد فقط ¦ Afficher seulement la sélection ¦ শুধু নির্বাচিতটি দেখান ¦ Показывать только выбранное ¦ Tampilkan hanya yang dipilih
+Separar tudo em peças ¦ Separar todo en piezas ¦ Split all into parts ¦ 全部拆分为部件 ¦ सबको अलग पार्ट बनाएँ ¦ فصل الكل إلى قطع ¦ Tout séparer en pièces ¦ সব আলাদা পার্ট করুন ¦ Разделить всё на детали ¦ Pisahkan semua menjadi part
+Cada parte vira uma peça independente ¦ Cada parte se convierte en una pieza independiente ¦ Each section becomes its own part ¦ 每一块都变成独立部件 ¦ हर हिस्सा एक अलग पार्ट बन जाता है ¦ يصبح كل جزء قطعة مستقلة ¦ Chaque partie devient une pièce indépendante ¦ প্রতিটি অংশ একটি আলাদা পার্ট হয় ¦ Каждая часть станет отдельной деталью ¦ Setiap bagian menjadi part tersendiri
+parte ¦ parte ¦ section ¦ 块 ¦ हिस्सा ¦ جزء ¦ partie ¦ অংশ ¦ часть ¦ bagian
+partes ¦ partes ¦ sections ¦ 块 ¦ हिस्से ¦ أجزاء ¦ parties ¦ অংশ ¦ части ¦ bagian
+Clique numa face para preenchê-la com a cor atual. ¦ Haz clic en una cara para rellenarla con el color actual. ¦ Click a face to fill it with the current color. ¦ 点击一个面，用当前颜色填充。 ¦ किसी सतह को मौजूदा रंग से भरने के लिए उस पर क्लिक करें। ¦ انقر وجهًا لتعبئته باللون الحالي. ¦ Cliquez sur une face pour la remplir avec la couleur actuelle. ¦ বর্তমান রং দিয়ে ভরাট করতে একটি তলে ক্লিক করুন। ¦ Щёлкните грань, чтобы залить её текущим цветом. ¦ Klik sebuah sisi untuk mengisinya dengan warna saat ini.
+Escolha o diâmetro e passe por cima do que quer cortar. Shift faz linha reta; [ e ] mudam o diâmetro. ¦ Elige el diámetro y pasa por encima de lo que quieras cortar. Shift hace línea recta; [ y ] cambian el diámetro. ¦ Choose the diameter and drag over what you want to cut. Shift draws a straight line; [ and ] change the diameter. ¦ 选择直径，然后在要切除的部分上拖动。按住 Shift 画直线；[ 和 ] 调整直径。 ¦ व्यास चुनें और जो काटना है उस पर खींचें। Shift सीधी रेखा बनाता है; [ और ] व्यास बदलते हैं। ¦ اختر القطر واسحب فوق ما تريد قصه. Shift يرسم خطًا مستقيمًا، و[ و] يغيّران القطر. ¦ Choisissez le diamètre et passez sur ce que vous voulez couper. Maj trace une ligne droite ; [ et ] changent le diamètre. ¦ ব্যাস বেছে নিন এবং যা কাটতে চান তার উপর টানুন। Shift সোজা রেখা আঁকে; [ ও ] ব্যাস বদলায়। ¦ Выберите диаметр и проведите по тому, что нужно вырезать. Shift рисует прямую; [ и ] меняют диаметр. ¦ Pilih diameter lalu seret di atas yang ingin dipotong. Shift membuat garis lurus; [ dan ] mengubah diameter.
+Comece em cima da peça e arraste para fora. A linha sai com a mesma altura da peça nesse ponto. Shift faz linha reta. ¦ Empieza sobre la pieza y arrastra hacia afuera. La línea tendrá la misma altura que la pieza en ese punto. Shift hace línea recta. ¦ Start on the part and drag outward. The line gets the part's height at that point. Shift draws a straight line. ¦ 从部件上开始向外拖动。线条高度与该点的部件高度相同。按住 Shift 画直线。 ¦ पार्ट पर शुरू करें और बाहर की ओर खींचें। रेखा को उस जगह पार्ट की ऊँचाई मिलती है। Shift सीधी रेखा बनाता है। ¦ ابدأ فوق القطعة واسحب إلى الخارج. يأخذ الخط ارتفاع القطعة عند تلك النقطة. Shift يرسم خطًا مستقيمًا. ¦ Commencez sur la pièce et tirez vers l'extérieur. Le trait prend la hauteur de la pièce à cet endroit. Maj trace une ligne droite. ¦ পার্টের উপর শুরু করে বাইরের দিকে টানুন। রেখাটি সেখানে পার্টের উচ্চতা পায়। Shift সোজা রেখা আঁকে। ¦ Начните на детали и ведите наружу. Линия получит высоту детали в этой точке. Shift рисует прямую. ¦ Mulai di atas part lalu seret ke luar. Garis mengikuti tinggi part di titik itu. Shift membuat garis lurus.
+Clique em dois pontos para medir a distância. ¦ Haz clic en dos puntos para medir la distancia. ¦ Click two points to measure the distance. ¦ 点击两个点以测量距离。 ¦ दूरी मापने के लिए दो बिंदुओं पर क्लिक करें। ¦ انقر نقطتين لقياس المسافة. ¦ Cliquez sur deux points pour mesurer la distance. ¦ দূরত্ব মাপতে দুটি বিন্দুতে ক্লিক করুন। ¦ Щёлкните две точки, чтобы измерить расстояние. ¦ Klik dua titik untuk mengukur jarak.
+Clique direito: Selecionar ¦ Clic derecho: Seleccionar ¦ Right-click: Select ¦ 右键：选择 ¦ राइट-क्लिक: चुनें ¦ النقر الأيمن: تحديد ¦ Clic droit : Sélectionner ¦ রাইট-ক্লিক: নির্বাচন ¦ Правая кнопка: Выбор ¦ Klik kanan: Pilih
+Clique direito: voltar para {t} ¦ Clic derecho: volver a {t} ¦ Right-click: back to {t} ¦ 右键：返回{t} ¦ राइट-क्लिक: {t} पर वापस ¦ النقر الأيمن: العودة إلى {t} ¦ Clic droit : revenir à {t} ¦ রাইট-ক্লিক: {t}-এ ফিরুন ¦ Правая кнопка: вернуться к «{t}» ¦ Klik kanan: kembali ke {t}
+Mover ¦ Mover ¦ Move ¦ 移动 ¦ खिसकाएँ ¦ تحريك ¦ Déplacer ¦ সরান ¦ Двигать ¦ Pindah
+Girar ¦ Girar ¦ Rotate ¦ 旋转 ¦ घुमाएँ ¦ تدوير ¦ Pivoter ¦ ঘোরান ¦ Вращать ¦ Putar
+Escalar ¦ Escalar ¦ Scale ¦ 缩放 ¦ आकार बदलें ¦ تحجيم ¦ Redimensionner ¦ মাপ বদল ¦ Масштаб ¦ Skala
+Encaixe (1 mm / 15°) ¦ Ajuste (1 mm / 15°) ¦ Snap (1 mm / 15°) ¦ 吸附 (1 mm / 15°) ¦ स्नैप (1 मिमी / 15°) ¦ التقاط (1 مم / 15°) ¦ Aimantation (1 mm / 15°) ¦ স্ন্যাপ (1 মিমি / 15°) ¦ Привязка (1 мм / 15°) ¦ Snap (1 mm / 15°)
+Para em quinas de ¦ Se detiene en ángulos de ¦ Stop at corners of ¦ 遇到此角度停止 ¦ इस कोण के किनारों पर रुकें ¦ التوقف عند حواف ¦ S'arrêter aux arêtes de ¦ এই কোণের কিনারায় থামুন ¦ Стоп на рёбрах от ¦ Berhenti di sudut
+180° preenche a peça inteira ¦ 180° rellena toda la pieza ¦ 180° fills the whole part ¦ 180° 填充整个部件 ¦ 180° पूरा पार्ट भर देता है ¦ 180° تعبئ القطعة كلها ¦ 180° remplit toute la pièce ¦ 180° পুরো পার্ট ভরাট করে ¦ 180° заливает всю деталь ¦ 180° mengisi seluruh part
+Tesoura ¦ Tijera ¦ Scissors ¦ 剪刀 ¦ कैंची ¦ مقص ¦ Ciseaux ¦ কাঁচি ¦ Ножницы ¦ Gunting
+Dividir ¦ Dividir ¦ Split ¦ 分割 ¦ बाँटें ¦ تقسيم ¦ Diviser ¦ ভাগ করুন ¦ Делить ¦ Belah
+Área ¦ Área ¦ Area ¦ 区域 ¦ क्षेत्र ¦ منطقة ¦ Zone ¦ এলাকা ¦ Область ¦ Area
+Plano ¦ Plano ¦ Plane ¦ 平面 ¦ तल ¦ مستوى ¦ Plan ¦ তল ¦ Срез ¦ Bidang
+Diâmetro ¦ Diámetro ¦ Diameter ¦ 直径 ¦ व्यास ¦ القطر ¦ Diamètre ¦ ব্যাস ¦ Диаметр ¦ Diameter
+Largura ¦ Ancho ¦ Width ¦ 宽度 ¦ चौड़ाई ¦ العرض ¦ Largeur ¦ প্রস্থ ¦ Ширина ¦ Lebar
+Altura ¦ Alto ¦ Height ¦ 高度 ¦ ऊँचाई ¦ الارتفاع ¦ Hauteur ¦ উচ্চতা ¦ Высота ¦ Tinggi
+Profundidade ¦ Profundidad ¦ Depth ¦ 深度 ¦ गहराई ¦ العمق ¦ Profondeur ¦ গভীরতা ¦ Глубина ¦ Kedalaman
+Cortar também o que está atrás ¦ Cortar también lo que está detrás ¦ Also cut what is behind ¦ 同时切割后面的部分 ¦ पीछे की चीज़ें भी काटें ¦ قص ما في الخلف أيضًا ¦ Couper aussi ce qui est derrière ¦ পেছনের জিনিসও কাটুন ¦ Резать и то, что позади ¦ Potong juga yang ada di belakang
+À mão livre ¦ A mano alzada ¦ Freehand ¦ 手绘 ¦ मुक्त हस्त ¦ رسم حر ¦ Main levée ¦ মুক্ত হাতে ¦ От руки ¦ Bebas
+Linha reta ¦ Línea recta ¦ Straight line ¦ 直线 ¦ सीधी रेखा ¦ خط مستقيم ¦ Ligne droite ¦ সোজা রেখা ¦ Прямая линия ¦ Garis lurus
+Usar a cor escolhida ao lado ¦ Usar el color elegido al lado ¦ Use the color picked at right ¦ 使用右侧所选颜色 ¦ बगल में चुना गया रंग उपयोग करें ¦ استخدام اللون المختار بجانبه ¦ Utiliser la couleur choisie à côté ¦ পাশে বাছা রংটি ব্যবহার করুন ¦ Использовать цвет, выбранный рядом ¦ Pakai warna yang dipilih di samping
+Contorno livre ¦ Contorno libre ¦ Free outline ¦ 自由轮廓 ¦ मुक्त रूपरेखा ¦ محيط حر ¦ Contour libre ¦ মুক্ত রূপরেখা ¦ Свободный контур ¦ Kontur bebas
+Retângulo ¦ Rectángulo ¦ Rectangle ¦ 矩形 ¦ आयत ¦ مستطيل ¦ Rectangle ¦ আয়তক্ষেত্র ¦ Прямоугольник ¦ Persegi panjang
+Posição ¦ Posición ¦ Position ¦ 位置 ¦ स्थिति ¦ الموضع ¦ Position ¦ অবস্থান ¦ Положение ¦ Posisi
+Clique no primeiro ponto ¦ Haz clic en el primer punto ¦ Click the first point ¦ 点击第一个点 ¦ पहले बिंदु पर क्लिक करें ¦ انقر النقطة الأولى ¦ Cliquez sur le premier point ¦ প্রথম বিন্দুতে ক্লিক করুন ¦ Щёлкните первую точку ¦ Klik titik pertama
+Agora clique no segundo ponto ¦ Ahora haz clic en el segundo punto ¦ Now click the second point ¦ 现在点击第二个点 ¦ अब दूसरे बिंदु पर क्लिक करें ¦ انقر الآن النقطة الثانية ¦ Cliquez maintenant sur le deuxième point ¦ এবার দ্বিতীয় বিন্দুতে ক্লিক করুন ¦ Теперь щёлкните вторую точку ¦ Sekarang klik titik kedua
+Texto ¦ Texto ¦ Text ¦ 文字 ¦ पाठ ¦ النص ¦ Texte ¦ লেখা ¦ Текст ¦ Teks
+Fonte ¦ Fuente ¦ Font ¦ 字体 ¦ फ़ॉन्ट ¦ الخط ¦ Police ¦ ফন্ট ¦ Шрифт ¦ Font
+Abrir outra fonte… ¦ Abrir otra fuente… ¦ Open another font… ¦ 打开其他字体… ¦ दूसरा फ़ॉन्ट खोलें… ¦ فتح خط آخر… ¦ Ouvrir une autre police… ¦ অন্য ফন্ট খুলুন… ¦ Открыть другой шрифт… ¦ Buka font lain…
+Fredoka (arredondada) ¦ Fredoka (redondeada) ¦ Fredoka (rounded) ¦ Fredoka（圆体） ¦ Fredoka (गोल) ¦ Fredoka (مستدير) ¦ Fredoka (arrondie) ¦ Fredoka (গোলাকার) ¦ Fredoka (округлый) ¦ Fredoka (bulat)
+Pacifico (manuscrita) ¦ Pacifico (manuscrita) ¦ Pacifico (handwritten) ¦ Pacifico（手写体） ¦ Pacifico (हस्तलिखित) ¦ Pacifico (بخط اليد) ¦ Pacifico (manuscrite) ¦ Pacifico (হাতের লেখা) ¦ Pacifico (рукописный) ¦ Pacifico (tulisan tangan)
+Bebas Neue (cartaz) ¦ Bebas Neue (cartel) ¦ Bebas Neue (poster) ¦ Bebas Neue（海报体） ¦ Bebas Neue (पोस्टर) ¦ Bebas Neue (ملصقات) ¦ Bebas Neue (affiche) ¦ Bebas Neue (পোস্টার) ¦ Bebas Neue (плакатный) ¦ Bebas Neue (poster)
+Nunito (limpa) ¦ Nunito (limpia) ¦ Nunito (clean) ¦ Nunito（简洁） ¦ Nunito (सादा) ¦ Nunito (بسيط) ¦ Nunito (sobre) ¦ Nunito (সাদামাটা) ¦ Nunito (простой) ¦ Nunito (sederhana)
+Não consegui ler essa fonte. Use um arquivo TTF, OTF ou WOFF. ¦ No pude leer esa fuente. Usa un archivo TTF, OTF o WOFF. ¦ Could not read that font. Use a TTF, OTF or WOFF file. ¦ 无法读取该字体。请使用 TTF、OTF 或 WOFF 文件。 ¦ यह फ़ॉन्ट पढ़ा नहीं जा सका। TTF, OTF या WOFF फ़ाइल का उपयोग करें। ¦ تعذّرت قراءة هذا الخط. استخدم ملف TTF أو OTF أو WOFF. ¦ Impossible de lire cette police. Utilisez un fichier TTF, OTF ou WOFF. ¦ ফন্টটি পড়া যায়নি। TTF, OTF বা WOFF ফাইল ব্যবহার করুন। ¦ Не удалось прочитать этот шрифт. Используйте файл TTF, OTF или WOFF. ¦ Font itu tidak dapat dibaca. Gunakan file TTF, OTF, atau WOFF.
+Digite algum texto. ¦ Escribe algún texto. ¦ Type some text. ¦ 请输入文字。 ¦ कुछ पाठ लिखें। ¦ اكتب نصًا. ¦ Saisissez un texte. ¦ কিছু লিখুন। ¦ Введите текст. ¦ Ketik suatu teks.
+Cubo ¦ Cubo ¦ Cube ¦ 立方体 ¦ घन ¦ مكعب ¦ Cube ¦ ঘনক ¦ Куб ¦ Kubus
+Cilindro ¦ Cilindro ¦ Cylinder ¦ 圆柱体 ¦ बेलन ¦ أسطوانة ¦ Cylindre ¦ সিলিন্ডার ¦ Цилиндр ¦ Silinder
+Esfera ¦ Esfera ¦ Sphere ¦ 球体 ¦ गोला ¦ كرة ¦ Sphère ¦ গোলক ¦ Сфера ¦ Bola
+Cone ¦ Cono ¦ Cone ¦ 圆锥体 ¦ शंकु ¦ مخروط ¦ Cône ¦ শঙ্কু ¦ Конус ¦ Kerucut
+Anel ¦ Anillo ¦ Ring ¦ 圆环 ¦ छल्ला ¦ حلقة ¦ Anneau ¦ রিং ¦ Кольцо ¦ Cincin
+Argola ¦ Argolla ¦ Loop ¦ 挂环 ¦ कुंडा ¦ علّاقة ¦ Attache ¦ আংটা ¦ Петля ¦ Gantungan
+Argola para pendurar enfeites ¦ Argolla para colgar adornos ¦ Loop for hanging ornaments ¦ 用于悬挂装饰品的挂环 ¦ सजावट लटकाने का कुंडा ¦ علّاقة لتعليق الزينة ¦ Attache pour suspendre des décorations ¦ সাজসজ্জা ঝোলানোর আংটা ¦ Петля для подвешивания украшений ¦ Lubang gantungan untuk menggantung hiasan
+Mais formas ¦ Más formas ¦ More shapes ¦ 更多形状 ¦ और आकृतियाँ ¦ أشكال أخرى ¦ Plus de formes ¦ আরও আকৃতি ¦ Ещё фигуры ¦ Bentuk lainnya
+Todas as formas, como no Word ¦ Todas las formas, como en Word ¦ All shapes, like in Word ¦ 所有形状，如 Word 中一样 ¦ सभी आकृतियाँ, Word की तरह ¦ كل الأشكال، كما في Word ¦ Toutes les formes, comme dans Word ¦ সব আকৃতি, Word-এর মতো ¦ Все фигуры, как в Word ¦ Semua bentuk, seperti di Word
+Forma inteira ¦ Forma completa ¦ Full shape ¦ 完整形状 ¦ पूरी आकृति ¦ شكل كامل ¦ Forme pleine ¦ পূর্ণ আকৃতি ¦ Фигура целиком ¦ Bentuk penuh
+Só o contorno ¦ Solo el contorno ¦ Outline only ¦ 仅轮廓 ¦ केवल रूपरेखा ¦ المحيط فقط ¦ Contour seul ¦ শুধু রূপরেখা ¦ Только контур ¦ Hanya kontur
+Traço ¦ Trazo ¦ Line ¦ 线宽 ¦ रेखा ¦ الخط ¦ Trait ¦ রেখা ¦ Линия ¦ Garis
+Esta forma tem {n} partes que não se encostam. ¦ Esta forma tiene {n} partes que no se tocan. ¦ This shape has {n} parts that do not touch each other. ¦ 此形状有 {n} 个互不相连的部分。 ¦ इस आकृति में {n} हिस्से हैं जो एक-दूसरे को नहीं छूते। ¦ يتكون هذا الشكل من أجزاء لا يلامس بعضها بعضًا، وعددها {n}. ¦ Cette forme a {n} parties qui ne se touchent pas. ¦ এই আকৃতিতে {n}টি অংশ আছে যেগুলো একে অপরকে ছোঁয় না। ¦ В этой фигуре несколько несвязанных частей: {n}. ¦ Bentuk ini punya {n} bagian yang tidak saling bersentuhan.
+Linhas ¦ Líneas ¦ Lines ¦ 线条 ¦ रेखाएँ ¦ خطوط ¦ Lignes ¦ রেখা ¦ Линии ¦ Garis
+Retângulos ¦ Rectángulos ¦ Rectangles ¦ 矩形 ¦ आयत ¦ مستطيلات ¦ Rectangles ¦ আয়তক্ষেত্র ¦ Прямоугольники ¦ Persegi panjang
+Formas básicas ¦ Formas básicas ¦ Basic shapes ¦ 基本形状 ¦ मूल आकृतियाँ ¦ أشكال أساسية ¦ Formes de base ¦ মৌলিক আকৃতি ¦ Основные фигуры ¦ Bentuk dasar
+Setas largas ¦ Flechas de bloque ¦ Block arrows ¦ 箭头总汇 ¦ चौड़े तीर ¦ أسهم عريضة ¦ Flèches pleines ¦ চওড়া তীর ¦ Фигурные стрелки ¦ Panah tebal
+Formas de equação ¦ Formas de ecuación ¦ Equation shapes ¦ 公式形状 ¦ समीकरण चिह्न ¦ أشكال المعادلات ¦ Formes d'équation ¦ সমীকরণ চিহ্ন ¦ Знаки формул ¦ Bentuk persamaan
+Fluxograma ¦ Diagrama de flujo ¦ Flowchart ¦ 流程图 ¦ फ़्लोचार्ट ¦ مخطط انسيابي ¦ Organigramme ¦ ফ্লোচার্ট ¦ Блок-схема ¦ Diagram alur
+Estrelas e faixas ¦ Cintas y estrellas ¦ Stars and banners ¦ 星与旗帜 ¦ तारे और बैनर ¦ نجوم ولافتات ¦ Étoiles et bannières ¦ তারা ও ব্যানার ¦ Звёзды и ленты ¦ Bintang dan spanduk
+Balões ¦ Llamadas ¦ Callouts ¦ 标注 ¦ कॉलआउट ¦ فقاعات ¦ Bulles ¦ কলআউট ¦ Выноски ¦ Balon teks
+Linha ¦ Línea ¦ Line ¦ 直线 ¦ रेखा ¦ خط ¦ Ligne ¦ রেখা ¦ Линия ¦ Garis
+Linha com seta ¦ Línea con flecha ¦ Line with arrow ¦ 箭头线 ¦ तीर वाली रेखा ¦ خط بسهم ¦ Ligne avec flèche ¦ তীরসহ রেখা ¦ Линия со стрелкой ¦ Garis dengan panah
+Linha com seta dupla ¦ Línea con doble flecha ¦ Line with double arrow ¦ 双箭头线 ¦ दोनों ओर तीर वाली रेखा ¦ خط بسهمين ¦ Ligne à double flèche ¦ দুই দিকে তীরসহ রেখা ¦ Линия с двумя стрелками ¦ Garis dengan dua panah
+Conector angulado ¦ Conector angular ¦ Elbow connector ¦ 肘形连接符 ¦ कोहनी कनेक्टर ¦ موصل بزاوية ¦ Connecteur en angle ¦ কোণাকার সংযোগ ¦ Угловой соединитель ¦ Konektor siku
+Conector angulado com seta ¦ Conector angular con flecha ¦ Elbow connector with arrow ¦ 肘形箭头连接符 ¦ तीर वाला कोहनी कनेक्टर ¦ موصل بزاوية وسهم ¦ Connecteur en angle avec flèche ¦ তীরসহ কোণাকার সংযোগ ¦ Угловой соединитель со стрелкой ¦ Konektor siku dengan panah
+Conector curvo ¦ Conector curvo ¦ Curved connector ¦ 曲线连接符 ¦ घुमावदार कनेक्टर ¦ موصل منحنٍ ¦ Connecteur courbe ¦ বাঁকা সংযোগ ¦ Изогнутый соединитель ¦ Konektor lengkung
+Conector curvo com seta ¦ Conector curvo con flecha ¦ Curved connector with arrow ¦ 曲线箭头连接符 ¦ तीर वाला घुमावदार कनेक्टर ¦ موصل منحنٍ بسهم ¦ Connecteur courbe avec flèche ¦ তীরসহ বাঁকা সংযোগ ¦ Изогнутый соединитель со стрелкой ¦ Konektor lengkung dengan panah
+Quadrado ¦ Cuadrado ¦ Square ¦ 正方形 ¦ वर्ग ¦ مربع ¦ Carré ¦ বর্গক্ষেত্র ¦ Квадрат ¦ Persegi
+Retângulo arredondado ¦ Rectángulo redondeado ¦ Rounded rectangle ¦ 圆角矩形 ¦ गोल कोनों वाला आयत ¦ مستطيل مستدير الزوايا ¦ Rectangle arrondi ¦ গোল কোণার আয়তক্ষেত্র ¦ Скруглённый прямоугольник ¦ Persegi panjang bersudut bulat
+Retângulo com um canto recortado ¦ Rectángulo con una esquina recortada ¦ Rectangle with one snipped corner ¦ 剪去单角的矩形 ¦ एक कटे कोने वाला आयत ¦ مستطيل بزاوية مقصوصة واحدة ¦ Rectangle à un coin coupé ¦ এক কোণা কাটা আয়তক্ষেত্র ¦ Прямоугольник с одним срезанным углом ¦ Persegi panjang dengan satu sudut terpotong
+Retângulo com cantos do mesmo lado recortados ¦ Rectángulo con esquinas del mismo lado recortadas ¦ Rectangle with same-side snipped corners ¦ 剪去同侧角的矩形 ¦ एक ओर कटे कोनों वाला आयत ¦ مستطيل بزاويتين مقصوصتين في جانب واحد ¦ Rectangle à coins coupés du même côté ¦ এক পাশের কোণা কাটা আয়তক্ষেত্র ¦ Прямоугольник со срезанными углами с одной стороны ¦ Persegi panjang dengan sudut terpotong satu sisi
+Retângulo com cantos diagonais recortados ¦ Rectángulo con esquinas diagonales recortadas ¦ Rectangle with diagonal snipped corners ¦ 剪去对角的矩形 ¦ तिरछे कटे कोनों वाला आयत ¦ مستطيل بزاويتين مقصوصتين قطريًا ¦ Rectangle à coins coupés en diagonale ¦ কোনাকুনি কোণা কাটা আয়তক্ষেত্র ¦ Прямоугольник со срезанными углами по диагонали ¦ Persegi panjang dengan sudut terpotong diagonal
+Retângulo com um canto recortado e outro arredondado ¦ Rectángulo con una esquina recortada y otra redondeada ¦ Rectangle with one snipped and one rounded corner ¦ 一角剪去一角圆化的矩形 ¦ एक कटे और एक गोल कोने वाला आयत ¦ مستطيل بزاوية مقصوصة وأخرى مستديرة ¦ Rectangle à un coin coupé et un coin arrondi ¦ এক কোণা কাটা ও এক কোণা গোল আয়তক্ষেত্র ¦ Прямоугольник со срезанным и скруглённым углом ¦ Persegi panjang dengan satu sudut terpotong dan satu bulat
+Retângulo com um canto arredondado ¦ Rectángulo con una esquina redondeada ¦ Rectangle with one rounded corner ¦ 单圆角矩形 ¦ एक गोल कोने वाला आयत ¦ مستطيل بزاوية مستديرة واحدة ¦ Rectangle à un coin arrondi ¦ এক কোণা গোল আয়তক্ষেত্র ¦ Прямоугольник с одним скруглённым углом ¦ Persegi panjang dengan satu sudut bulat
+Retângulo com cantos do mesmo lado arredondados ¦ Rectángulo con esquinas del mismo lado redondeadas ¦ Rectangle with same-side rounded corners ¦ 同侧圆角矩形 ¦ एक ओर गोल कोनों वाला आयत ¦ مستطيل بزاويتين مستديرتين في جانب واحد ¦ Rectangle à coins arrondis du même côté ¦ এক পাশের কোণা গোল আয়তক্ষেত্র ¦ Прямоугольник со скруглёнными углами с одной стороны ¦ Persegi panjang dengan sudut bulat satu sisi
+Retângulo com cantos diagonais arredondados ¦ Rectángulo con esquinas diagonales redondeadas ¦ Rectangle with diagonal rounded corners ¦ 对角圆角矩形 ¦ तिरछे गोल कोनों वाला आयत ¦ مستطيل بزاويتين مستديرتين قطريًا ¦ Rectangle à coins arrondis en diagonale ¦ কোনাকুনি কোণা গোল আয়তক্ষেত্র ¦ Прямоугольник со скруглёнными углами по диагонали ¦ Persegi panjang dengan sudut bulat diagonal
+Círculo ¦ Círculo ¦ Circle ¦ 圆形 ¦ वृत्त ¦ دائرة ¦ Cercle ¦ বৃত্ত ¦ Круг ¦ Lingkaran
+Elipse ¦ Elipse ¦ Ellipse ¦ 椭圆 ¦ दीर्घवृत्त ¦ قطع ناقص ¦ Ellipse ¦ উপবৃত্ত ¦ Эллипс ¦ Elips
+Triângulo ¦ Triángulo ¦ Triangle ¦ 三角形 ¦ त्रिभुज ¦ مثلث ¦ Triangle ¦ ত্রিভুজ ¦ Треугольник ¦ Segitiga
+Triângulo retângulo ¦ Triángulo rectángulo ¦ Right triangle ¦ 直角三角形 ¦ समकोण त्रिभुज ¦ مثلث قائم الزاوية ¦ Triangle rectangle ¦ সমকোণী ত্রিভুজ ¦ Прямоугольный треугольник ¦ Segitiga siku-siku
+Paralelogramo ¦ Paralelogramo ¦ Parallelogram ¦ 平行四边形 ¦ समांतर चतुर्भुज ¦ متوازي أضلاع ¦ Parallélogramme ¦ সামান্তরিক ¦ Параллелограмм ¦ Jajar genjang
+Trapézio ¦ Trapecio ¦ Trapezoid ¦ 梯形 ¦ समलंब ¦ شبه منحرف ¦ Trapèze ¦ ট্রাপিজিয়াম ¦ Трапеция ¦ Trapesium
+Losango ¦ Rombo ¦ Diamond ¦ 菱形 ¦ समचतुर्भुज ¦ معيّن ¦ Losange ¦ রম্বস ¦ Ромб ¦ Belah ketupat
+Pentágono ¦ Pentágono ¦ Pentagon ¦ 五边形 ¦ पंचभुज ¦ مخمس ¦ Pentagone ¦ পঞ্চভুজ ¦ Пятиугольник ¦ Segi lima
+Hexágono ¦ Hexágono ¦ Hexagon ¦ 六边形 ¦ षट्भुज ¦ مسدس ¦ Hexagone ¦ ষড়ভুজ ¦ Шестиугольник ¦ Segi enam
+Heptágono ¦ Heptágono ¦ Heptagon ¦ 七边形 ¦ सप्तभुज ¦ مسبع ¦ Heptagone ¦ সপ্তভুজ ¦ Семиугольник ¦ Segi tujuh
+Octógono ¦ Octágono ¦ Octagon ¦ 八边形 ¦ अष्टभुज ¦ مثمن ¦ Octogone ¦ অষ্টভুজ ¦ Восьмиугольник ¦ Segi delapan
+Decágono ¦ Decágono ¦ Decagon ¦ 十边形 ¦ दशभुज ¦ معشر ¦ Décagone ¦ দশভুজ ¦ Десятиугольник ¦ Segi sepuluh
+Dodecágono ¦ Dodecágono ¦ Dodecagon ¦ 十二边形 ¦ द्वादशभुज ¦ ذو اثني عشر ضلعًا ¦ Dodécagone ¦ দ্বাদশভুজ ¦ Двенадцатиугольник ¦ Segi dua belas
+Pizza ¦ Sector ¦ Pie ¦ 饼形 ¦ वृत्तखंड (पाई) ¦ قطاع دائري ¦ Secteur ¦ বৃত্তকলা ¦ Сектор ¦ Potongan pai
+Corda ¦ Cuerda ¦ Chord ¦ 弦形 ¦ जीवा ¦ وتر ¦ Corde ¦ জ্যা ¦ Сегмент круга ¦ Tali busur
+Lágrima ¦ Lágrima ¦ Teardrop ¦ 泪滴形 ¦ आँसू की बूँद ¦ قطرة ¦ Larme ¦ অশ্রুবিন্দু ¦ Капля ¦ Tetesan
+Quadro ¦ Marco ¦ Frame ¦ 图文框 ¦ फ़्रेम ¦ إطار ¦ Cadre ¦ ফ্রেম ¦ Рамка ¦ Bingkai
+Meio quadro ¦ Medio marco ¦ Half frame ¦ 半闭框 ¦ आधा फ़्रेम ¦ نصف إطار ¦ Demi-cadre ¦ অর্ধেক ফ্রেম ¦ Половина рамки ¦ Setengah bingkai
+Forma em L ¦ Forma en L ¦ L-shape ¦ L 形 ¦ L आकृति ¦ شكل L ¦ Forme en L ¦ L আকৃতি ¦ Г-образная фигура ¦ Bentuk L
+Listra diagonal ¦ Franja diagonal ¦ Diagonal stripe ¦ 斜纹 ¦ तिरछी पट्टी ¦ شريط قطري ¦ Bande diagonale ¦ কোনাকুনি ফিতা ¦ Диагональная полоса ¦ Garis diagonal
+Cruz ¦ Cruz ¦ Cross ¦ 十字形 ¦ क्रॉस ¦ صليب ¦ Croix ¦ ক্রস ¦ Крест ¦ Palang
+Placa ¦ Placa ¦ Plaque ¦ 缺角矩形 ¦ पट्टिका ¦ لوحة ¦ Plaque ¦ ফলক ¦ Табличка ¦ Plakat
+Lata ¦ Lata ¦ Can ¦ 罐形 ¦ डिब्बा ¦ علبة أسطوانية ¦ Boîte de conserve ¦ ক্যান ¦ Банка ¦ Kaleng
+Caixa em perspectiva ¦ Caja en perspectiva ¦ Box in perspective ¦ 透视方块 ¦ परिप्रेक्ष्य बॉक्स ¦ صندوق منظوري ¦ Boîte en perspective ¦ পরিপ্রেক্ষিত বাক্স ¦ Коробка в перспективе ¦ Kotak perspektif
+Bisel ¦ Bisel ¦ Bevel ¦ 棱台 ¦ बेवल ¦ حافة مشطوفة ¦ Biseau ¦ বেভেল ¦ Фаска ¦ Bevel
+Rosca ¦ Rosquilla ¦ Donut ¦ 圆环形 ¦ डोनट ¦ دونات ¦ Couronne ¦ ডোনাট ¦ Кольцо плоское ¦ Donat
+Sinal de proibido ¦ Señal de prohibido ¦ "No" symbol ¦ 禁止符 ¦ “मना है” चिह्न ¦ رمز «ممنوع» ¦ Symbole « interdit » ¦ “নিষেধ” চিহ্ন ¦ Знак «запрещено» ¦ Simbol “dilarang”
+Arco em bloco ¦ Arco de bloque ¦ Block arc ¦ 空心弧 ¦ चौड़ा चाप ¦ قوس عريض ¦ Arc plein ¦ চওড়া চাপ ¦ Арка ¦ Busur tebal
+Canto dobrado ¦ Esquina doblada ¦ Folded corner ¦ 折角形 ¦ मुड़ा कोना ¦ زاوية مطوية ¦ Coin plié ¦ ভাঁজ করা কোণা ¦ Загнутый угол ¦ Sudut terlipat
+Rosto feliz ¦ Cara sonriente ¦ Smiley face ¦ 笑脸 ¦ मुस्कुराता चेहरा ¦ وجه مبتسم ¦ Visage souriant ¦ হাসিমুখ ¦ Улыбающееся лицо ¦ Wajah tersenyum
+Coração ¦ Corazón ¦ Heart ¦ 心形 ¦ दिल ¦ قلب ¦ Cœur ¦ হৃদয় ¦ Сердце ¦ Hati
+Raio ¦ Rayo ¦ Lightning bolt ¦ 闪电形 ¦ बिजली ¦ صاعقة ¦ Éclair ¦ বজ্র ¦ Молния ¦ Petir
+Sol ¦ Sol ¦ Sun ¦ 太阳形 ¦ सूरज ¦ شمس ¦ Soleil ¦ সূর্য ¦ Солнце ¦ Matahari
+Lua ¦ Luna ¦ Moon ¦ 新月形 ¦ चाँद ¦ قمر ¦ Lune ¦ চাঁদ ¦ Луна ¦ Bulan
+Nuvem ¦ Nube ¦ Cloud ¦ 云形 ¦ बादल ¦ سحابة ¦ Nuage ¦ মেঘ ¦ Облако ¦ Awan
+Arco ¦ Arco ¦ Arc ¦ 弧形 ¦ चाप ¦ قوس ¦ Arc ¦ চাপ ¦ Дуга ¦ Busur
+Colchetes duplos ¦ Corchetes dobles ¦ Double brackets ¦ 双括号 ¦ दोहरे कोष्ठक ¦ أقواس معقوفة مزدوجة ¦ Doubles crochets ¦ জোড়া বন্ধনী ¦ Двойные квадратные скобки ¦ Kurung siku ganda
+Chaves duplas ¦ Llaves dobles ¦ Double braces ¦ 双大括号 ¦ दोहरे मझले कोष्ठक ¦ أقواس متعرجة مزدوجة ¦ Doubles accolades ¦ জোড়া দ্বিতীয় বন্ধনী ¦ Двойные фигурные скобки ¦ Kurung kurawal ganda
+Colchete esquerdo ¦ Corchete izquierdo ¦ Left bracket ¦ 左中括号 ¦ बायाँ कोष्ठक ¦ قوس معقوف أيسر ¦ Crochet gauche ¦ বাম বন্ধনী ¦ Левая квадратная скобка ¦ Kurung siku kiri
+Colchete direito ¦ Corchete derecho ¦ Right bracket ¦ 右中括号 ¦ दायाँ कोष्ठक ¦ قوس معقوف أيمن ¦ Crochet droit ¦ ডান বন্ধনী ¦ Правая квадратная скобка ¦ Kurung siku kanan
+Chave esquerda ¦ Llave izquierda ¦ Left brace ¦ 左大括号 ¦ बायाँ मझला कोष्ठक ¦ قوس متعرج أيسر ¦ Accolade gauche ¦ বাম দ্বিতীয় বন্ধনী ¦ Левая фигурная скобка ¦ Kurung kurawal kiri
+Chave direita ¦ Llave derecha ¦ Right brace ¦ 右大括号 ¦ दायाँ मझला कोष्ठक ¦ قوس متعرج أيمن ¦ Accolade droite ¦ ডান দ্বিতীয় বন্ধনী ¦ Правая фигурная скобка ¦ Kurung kurawal kanan
+Seta para a direita ¦ Flecha derecha ¦ Right arrow ¦ 右箭头 ¦ दायाँ तीर ¦ سهم لليمين ¦ Flèche droite ¦ ডান তীর ¦ Стрелка вправо ¦ Panah kanan
+Seta para a esquerda ¦ Flecha izquierda ¦ Left arrow ¦ 左箭头 ¦ बायाँ तीर ¦ سهم لليسار ¦ Flèche gauche ¦ বাম তীর ¦ Стрелка влево ¦ Panah kiri
+Seta para cima ¦ Flecha arriba ¦ Up arrow ¦ 上箭头 ¦ ऊपर तीर ¦ سهم لأعلى ¦ Flèche vers le haut ¦ উপর তীর ¦ Стрелка вверх ¦ Panah atas
+Seta para baixo ¦ Flecha abajo ¦ Down arrow ¦ 下箭头 ¦ नीचे तीर ¦ سهم لأسفل ¦ Flèche vers le bas ¦ নিচ তীর ¦ Стрелка вниз ¦ Panah bawah
+Seta para a esquerda e para a direita ¦ Flecha izquierda y derecha ¦ Left-right arrow ¦ 左右箭头 ¦ बाएँ-दाएँ तीर ¦ سهم لليسار واليمين ¦ Flèche gauche-droite ¦ বাম-ডান তীর ¦ Стрелка влево-вправо ¦ Panah kiri-kanan
+Seta para cima e para baixo ¦ Flecha arriba y abajo ¦ Up-down arrow ¦ 上下箭头 ¦ ऊपर-नीचे तीर ¦ سهم لأعلى وأسفل ¦ Flèche haut-bas ¦ উপর-নিচ তীর ¦ Стрелка вверх-вниз ¦ Panah atas-bawah
+Seta em quatro direções ¦ Flecha en cuatro direcciones ¦ Four-way arrow ¦ 十字箭头 ¦ चार दिशाओं का तीर ¦ سهم بأربعة اتجاهات ¦ Flèche à quatre directions ¦ চার দিকের তীর ¦ Стрелка в четыре стороны ¦ Panah empat arah
+Seta em três direções ¦ Flecha en tres direcciones ¦ Three-way arrow ¦ 丁字箭头 ¦ तीन दिशाओं का तीर ¦ سهم بثلاثة اتجاهات ¦ Flèche à trois directions ¦ তিন দিকের তীর ¦ Стрелка в три стороны ¦ Panah tiga arah
+Seta dobrada ¦ Flecha doblada ¦ Bent arrow ¦ 圆角右箭头 ¦ मुड़ा तीर ¦ سهم منثنٍ ¦ Flèche coudée ¦ বাঁকানো তীর ¦ Согнутая стрелка ¦ Panah tekuk
+Seta em U ¦ Flecha en U ¦ U-turn arrow ¦ 手杖形箭头 ¦ यू-टर्न तीर ¦ سهم دوران للخلف ¦ Flèche demi-tour ¦ ইউ-টার্ন তীর ¦ Стрелка разворота ¦ Panah putar balik
+Seta para a esquerda e para cima ¦ Flecha izquierda y arriba ¦ Left-up arrow ¦ 直角双向箭头 ¦ बाएँ-ऊपर तीर ¦ سهم لليسار وأعلى ¦ Flèche gauche-haut ¦ বাম-উপর তীর ¦ Стрелка влево-вверх ¦ Panah kiri-atas
+Seta dobrada para cima ¦ Flecha doblada hacia arriba ¦ Bent-up arrow ¦ 直角上箭头 ¦ ऊपर मुड़ा तीर ¦ سهم منثنٍ لأعلى ¦ Flèche coudée vers le haut ¦ উপরে বাঁকানো তীর ¦ Стрелка с изгибом вверх ¦ Panah tekuk ke atas
+Seta curva para a direita ¦ Flecha curva hacia la derecha ¦ Curved right arrow ¦ 右弧形箭头 ¦ घुमावदार दायाँ तीर ¦ سهم منحنٍ لليمين ¦ Flèche courbe droite ¦ বক্র ডান তীর ¦ Изогнутая стрелка вправо ¦ Panah lengkung kanan
+Seta curva para a esquerda ¦ Flecha curva hacia la izquierda ¦ Curved left arrow ¦ 左弧形箭头 ¦ घुमावदार बायाँ तीर ¦ سهم منحنٍ لليسار ¦ Flèche courbe gauche ¦ বক্র বাম তীর ¦ Изогнутая стрелка влево ¦ Panah lengkung kiri
+Seta curva para cima ¦ Flecha curva hacia arriba ¦ Curved up arrow ¦ 上弧形箭头 ¦ घुमावदार ऊपर तीर ¦ سهم منحنٍ لأعلى ¦ Flèche courbe vers le haut ¦ বক্র উপর তীর ¦ Изогнутая стрелка вверх ¦ Panah lengkung atas
+Seta curva para baixo ¦ Flecha curva hacia abajo ¦ Curved down arrow ¦ 下弧形箭头 ¦ घुमावदार नीचे तीर ¦ سهم منحنٍ لأسفل ¦ Flèche courbe vers le bas ¦ বক্র নিচ তীর ¦ Изогнутая стрелка вниз ¦ Panah lengkung bawah
+Seta listrada ¦ Flecha a rayas ¦ Striped arrow ¦ 虚尾箭头 ¦ धारीदार तीर ¦ سهم مخطط ¦ Flèche rayée ¦ ডোরাকাটা তীর ¦ Полосатая стрелка ¦ Panah bergaris
+Seta entalhada ¦ Flecha con muesca ¦ Notched arrow ¦ 燕尾形箭头 ¦ खाँचेदार तीर ¦ سهم مثلوم ¦ Flèche à encoche ¦ খাঁজকাটা তীর ¦ Стрелка с вырезом ¦ Panah bertakik
+Seta em pentágono ¦ Flecha en pentágono ¦ Pentagon arrow ¦ 五边形箭头 ¦ पंचभुज तीर ¦ سهم خماسي ¦ Flèche pentagone ¦ পঞ্চভুজ তীর ¦ Стрелка-пятиугольник ¦ Panah segi lima
+Divisa ¦ Cheurón ¦ Chevron ¦ V 形箭头 ¦ शेवरॉन ¦ شارة سهمية ¦ Chevron ¦ শেভরন ¦ Шеврон ¦ Chevron
+Quadro com seta para a direita ¦ Cuadro con flecha derecha ¦ Box with right arrow ¦ 右箭头标注 ¦ दाएँ तीर वाला बॉक्स ¦ مربع بسهم لليمين ¦ Cadre avec flèche droite ¦ ডান তীরসহ বাক্স ¦ Блок со стрелкой вправо ¦ Kotak dengan panah kanan
+Quadro com seta para a esquerda ¦ Cuadro con flecha izquierda ¦ Box with left arrow ¦ 左箭头标注 ¦ बाएँ तीर वाला बॉक्स ¦ مربع بسهم لليسار ¦ Cadre avec flèche gauche ¦ বাম তীরসহ বাক্স ¦ Блок со стрелкой влево ¦ Kotak dengan panah kiri
+Quadro com seta para cima ¦ Cuadro con flecha arriba ¦ Box with up arrow ¦ 上箭头标注 ¦ ऊपर तीर वाला बॉक्स ¦ مربع بسهم لأعلى ¦ Cadre avec flèche vers le haut ¦ উপর তীরসহ বাক্স ¦ Блок со стрелкой вверх ¦ Kotak dengan panah atas
+Quadro com seta para baixo ¦ Cuadro con flecha abajo ¦ Box with down arrow ¦ 下箭头标注 ¦ नीचे तीर वाला बॉक्स ¦ مربع بسهم لأسفل ¦ Cadre avec flèche vers le bas ¦ নিচ তীরসহ বাক্স ¦ Блок со стрелкой вниз ¦ Kotak dengan panah bawah
+Quadro com setas dos dois lados ¦ Cuadro con flechas a ambos lados ¦ Box with arrows on both sides ¦ 左右箭头标注 ¦ दोनों ओर तीर वाला बॉक्स ¦ مربع بسهمين على الجانبين ¦ Cadre avec flèches des deux côtés ¦ দুই পাশে তীরসহ বাক্স ¦ Блок со стрелками в обе стороны ¦ Kotak dengan panah di kedua sisi
+Quadro com setas para cima e para baixo ¦ Cuadro con flechas arriba y abajo ¦ Box with up and down arrows ¦ 上下箭头标注 ¦ ऊपर-नीचे तीर वाला बॉक्स ¦ مربع بسهمين لأعلى وأسفل ¦ Cadre avec flèches haut et bas ¦ উপর-নিচ তীরসহ বাক্স ¦ Блок со стрелками вверх и вниз ¦ Kotak dengan panah atas dan bawah
+Quadro com quatro setas ¦ Cuadro con cuatro flechas ¦ Box with four arrows ¦ 十字箭头标注 ¦ चार तीर वाला बॉक्स ¦ مربع بأربعة أسهم ¦ Cadre avec quatre flèches ¦ চার তীরসহ বাক্স ¦ Блок с четырьмя стрелками ¦ Kotak dengan empat panah
+Seta circular ¦ Flecha circular ¦ Circular arrow ¦ 环形箭头 ¦ गोलाकार तीर ¦ سهم دائري ¦ Flèche circulaire ¦ বৃত্তাকার তীর ¦ Круговая стрелка ¦ Panah melingkar
+Sinal de mais ¦ Signo más ¦ Plus sign ¦ 加号 ¦ जोड़ का चिह्न ¦ علامة الجمع ¦ Signe plus ¦ যোগ চিহ্ন ¦ Знак плюс ¦ Tanda tambah
+Sinal de menos ¦ Signo menos ¦ Minus sign ¦ 减号 ¦ घटाव का चिह्न ¦ علامة الطرح ¦ Signe moins ¦ বিয়োগ চিহ্ন ¦ Знак минус ¦ Tanda kurang
+Sinal de vezes ¦ Signo de multiplicar ¦ Multiplication sign ¦ 乘号 ¦ गुणा का चिह्न ¦ علامة الضرب ¦ Signe multiplié ¦ গুণ চিহ্ন ¦ Знак умножения ¦ Tanda kali
+Sinal de divisão ¦ Signo de dividir ¦ Division sign ¦ 除号 ¦ भाग का चिह्न ¦ علامة القسمة ¦ Signe divisé ¦ ভাগ চিহ্ন ¦ Знак деления ¦ Tanda bagi
+Sinal de igual ¦ Signo igual ¦ Equal sign ¦ 等号 ¦ बराबर का चिह्न ¦ علامة يساوي ¦ Signe égal ¦ সমান চিহ্ন ¦ Знак равенства ¦ Tanda sama dengan
+Sinal de diferente ¦ Signo distinto ¦ Not-equal sign ¦ 不等号 ¦ असमान का चिह्न ¦ علامة لا يساوي ¦ Signe différent ¦ অসমান চিহ্ন ¦ Знак неравенства ¦ Tanda tidak sama dengan
+Fluxograma: {t} ¦ Diagrama de flujo: {t} ¦ Flowchart: {t} ¦ 流程图：{t} ¦ फ़्लोचार्ट: {t} ¦ مخطط انسيابي: {t} ¦ Organigramme : {t} ¦ ফ্লোচার্ট: {t} ¦ Блок-схема: {t} ¦ Diagram alur: {t}
+processo ¦ proceso ¦ process ¦ 过程 ¦ प्रक्रिया ¦ عملية ¦ processus ¦ প্রক্রিয়া ¦ процесс ¦ proses
+processo alternativo ¦ proceso alternativo ¦ alternate process ¦ 可选过程 ¦ वैकल्पिक प्रक्रिया ¦ عملية بديلة ¦ autre processus ¦ বিকল্প প্রক্রিয়া ¦ альтернативный процесс ¦ proses alternatif
+decisão ¦ decisión ¦ decision ¦ 决策 ¦ निर्णय ¦ قرار ¦ décision ¦ সিদ্ধান্ত ¦ решение ¦ keputusan
+dados ¦ datos ¦ data ¦ 数据 ¦ डेटा ¦ بيانات ¦ données ¦ ডেটা ¦ данные ¦ data
+processo predefinido ¦ proceso predefinido ¦ predefined process ¦ 预定义过程 ¦ पूर्वनिर्धारित प्रक्रिया ¦ عملية معرّفة مسبقًا ¦ processus prédéfini ¦ পূর্বনির্ধারিত প্রক্রিয়া ¦ типовой процесс ¦ proses standar
+armazenamento interno ¦ almacenamiento interno ¦ internal storage ¦ 内部贮存 ¦ आंतरिक भंडारण ¦ تخزين داخلي ¦ stockage interne ¦ অভ্যন্তরীণ সংরক্ষণ ¦ внутренняя память ¦ penyimpanan internal
+documento ¦ documento ¦ document ¦ 文档 ¦ दस्तावेज़ ¦ مستند ¦ document ¦ নথি ¦ документ ¦ dokumen
+vários documentos ¦ multidocumento ¦ multidocument ¦ 多文档 ¦ कई दस्तावेज़ ¦ عدة مستندات ¦ plusieurs documents ¦ একাধিক নথি ¦ несколько документов ¦ multidokumen
+terminação ¦ terminador ¦ terminator ¦ 终止 ¦ समापन ¦ نهاية ¦ terminaison ¦ সমাপ্তি ¦ завершение ¦ terminator
+preparação ¦ preparación ¦ preparation ¦ 准备 ¦ तैयारी ¦ تحضير ¦ préparation ¦ প্রস্তুতি ¦ подготовка ¦ persiapan
+entrada manual ¦ entrada manual ¦ manual input ¦ 手动输入 ¦ मैन्युअल इनपुट ¦ إدخال يدوي ¦ saisie manuelle ¦ হাতে ইনপুট ¦ ручной ввод ¦ input manual
+operação manual ¦ operación manual ¦ manual operation ¦ 手动操作 ¦ मैन्युअल कार्य ¦ عملية يدوية ¦ opération manuelle ¦ হাতে করা কাজ ¦ ручная операция ¦ operasi manual
+conector ¦ conector ¦ connector ¦ 接点 ¦ कनेक्टर ¦ موصل ¦ connecteur ¦ সংযোগকারী ¦ соединитель ¦ konektor
+conector fora da página ¦ conector fuera de página ¦ off-page connector ¦ 离页连接符 ¦ दूसरे पेज का कनेक्टर ¦ موصل خارج الصفحة ¦ renvoi de page ¦ অন্য পৃষ্ঠার সংযোগকারী ¦ ссылка на другую страницу ¦ konektor luar halaman
+cartão ¦ tarjeta ¦ card ¦ 卡片 ¦ कार्ड ¦ بطاقة ¦ carte ¦ কার্ড ¦ карточка ¦ kartu
+fita perfurada ¦ cinta perforada ¦ punched tape ¦ 资料带 ¦ छिद्रित टेप ¦ شريط مثقوب ¦ bande perforée ¦ ছিদ্রযুক্ত টেপ ¦ перфолента ¦ pita berlubang
+junção de soma ¦ unión de suma ¦ summing junction ¦ 汇总连接 ¦ योग जंक्शन ¦ نقطة جمع ¦ jonction de somme ¦ যোগফল সংযোগ ¦ узел суммирования ¦ titik penjumlahan
+ou ¦ o ¦ or ¦ 或者 ¦ या ¦ أو ¦ ou ¦ অথবা ¦ или ¦ atau
+agrupar ¦ intercalar ¦ collate ¦ 对照 ¦ मिलान ¦ ترتيب ¦ assembler ¦ মেলানো ¦ сопоставление ¦ susun
+classificar ¦ ordenar ¦ sort ¦ 排序 ¦ क्रमबद्ध करना ¦ فرز ¦ trier ¦ সাজানো ¦ сортировка ¦ urutkan
+extrair ¦ extraer ¦ extract ¦ 摘录 ¦ निकालना ¦ استخراج ¦ extraire ¦ বের করা ¦ извлечение ¦ ekstrak
+mesclar ¦ combinar ¦ merge ¦ 合并 ¦ विलय ¦ دمج ¦ fusionner ¦ একীভূত ¦ слияние ¦ gabung
+dados armazenados ¦ datos almacenados ¦ stored data ¦ 存储数据 ¦ संग्रहीत डेटा ¦ بيانات مخزنة ¦ données stockées ¦ সংরক্ষিত ডেটা ¦ хранимые данные ¦ data tersimpan
+atraso ¦ retraso ¦ delay ¦ 延期 ¦ विलंब ¦ تأخير ¦ délai ¦ বিলম্ব ¦ задержка ¦ tunda
+acesso sequencial ¦ acceso secuencial ¦ sequential access ¦ 顺序访问存储器 ¦ क्रमिक पहुँच ¦ وصول تسلسلي ¦ accès séquentiel ¦ ক্রমিক প্রবেশ ¦ последовательный доступ ¦ akses berurutan
+disco magnético ¦ disco magnético ¦ magnetic disk ¦ 磁盘 ¦ चुंबकीय डिस्क ¦ قرص مغناطيسي ¦ disque magnétique ¦ চৌম্বক ডিস্ক ¦ магнитный диск ¦ disk magnetik
+acesso direto ¦ acceso directo ¦ direct access ¦ 直接访问存储器 ¦ सीधी पहुँच ¦ وصول مباشر ¦ accès direct ¦ সরাসরি প্রবেশ ¦ прямой доступ ¦ akses langsung
+exibir ¦ pantalla ¦ display ¦ 显示 ¦ प्रदर्शन ¦ عرض ¦ affichage ¦ প্রদর্শন ¦ дисплей ¦ tampilan
+Explosão 1 ¦ Explosión 1 ¦ Explosion 1 ¦ 爆炸形 1 ¦ विस्फोट 1 ¦ انفجار 1 ¦ Explosion 1 ¦ বিস্ফোরণ 1 ¦ Взрыв 1 ¦ Ledakan 1
+Explosão 2 ¦ Explosión 2 ¦ Explosion 2 ¦ 爆炸形 2 ¦ विस्फोट 2 ¦ انفجار 2 ¦ Explosion 2 ¦ বিস্ফোরণ 2 ¦ Взрыв 2 ¦ Ledakan 2
+Estrela de {n} pontas ¦ Estrella de {n} puntas ¦ {n}-point star ¦ {n} 角星 ¦ {n} नोक वाला तारा ¦ نجمة ذات {n} رؤوس ¦ Étoile à {n} branches ¦ {n} কোণার তারা ¦ Звезда, лучей: {n} ¦ Bintang {n} titik
+Faixa para cima ¦ Cinta hacia arriba ¦ Up ribbon ¦ 上凸带形 ¦ ऊपर रिबन ¦ شريط لأعلى ¦ Ruban vers le haut ¦ উপর রিবন ¦ Лента вверх ¦ Pita atas
+Faixa para baixo ¦ Cinta hacia abajo ¦ Down ribbon ¦ 前凸带形 ¦ नीचे रिबन ¦ شريط لأسفل ¦ Ruban vers le bas ¦ নিচ রিবন ¦ Лента вниз ¦ Pita bawah
+Faixa curva para cima ¦ Cinta curva hacia arriba ¦ Curved up ribbon ¦ 上凸弯带形 ¦ घुमावदार ऊपर रिबन ¦ شريط منحنٍ لأعلى ¦ Ruban courbe vers le haut ¦ বক্র উপর রিবন ¦ Изогнутая лента вверх ¦ Pita lengkung atas
+Faixa curva para baixo ¦ Cinta curva hacia abajo ¦ Curved down ribbon ¦ 前凸弯带形 ¦ घुमावदार नीचे रिबन ¦ شريط منحنٍ لأسفل ¦ Ruban courbe vers le bas ¦ বক্র নিচ রিবন ¦ Изогнутая лента вниз ¦ Pita lengkung bawah
+Pergaminho vertical ¦ Pergamino vertical ¦ Vertical scroll ¦ 竖卷形 ¦ खड़ा स्क्रॉल ¦ لفافة عمودية ¦ Parchemin vertical ¦ খাড়া স্ক্রল ¦ Вертикальный свиток ¦ Gulungan vertikal
+Pergaminho horizontal ¦ Pergamino horizontal ¦ Horizontal scroll ¦ 横卷形 ¦ आड़ा स्क्रॉल ¦ لفافة أفقية ¦ Parchemin horizontal ¦ আড়াআড়ি স্ক্রল ¦ Горизонтальный свиток ¦ Gulungan horizontal
+Onda ¦ Onda ¦ Wave ¦ 波形 ¦ लहर ¦ موجة ¦ Vague ¦ ঢেউ ¦ Волна ¦ Gelombang
+Onda dupla ¦ Doble onda ¦ Double wave ¦ 双波形 ¦ दोहरी लहर ¦ موجة مزدوجة ¦ Double vague ¦ জোড়া ঢেউ ¦ Двойная волна ¦ Gelombang ganda
+Balão retangular ¦ Llamada rectangular ¦ Rectangular callout ¦ 矩形标注 ¦ आयताकार कॉलआउट ¦ فقاعة مستطيلة ¦ Bulle rectangulaire ¦ আয়তাকার কলআউট ¦ Прямоугольная выноска ¦ Balon teks persegi panjang
+Balão retangular arredondado ¦ Llamada rectangular redondeada ¦ Rounded rectangular callout ¦ 圆角矩形标注 ¦ गोल कोनों वाला कॉलआउट ¦ فقاعة مستديرة الزوايا ¦ Bulle rectangulaire arrondie ¦ গোল কোণার কলআউট ¦ Скруглённая выноска ¦ Balon teks bersudut bulat
+Balão oval ¦ Llamada ovalada ¦ Oval callout ¦ 椭圆形标注 ¦ अंडाकार कॉलआउट ¦ فقاعة بيضوية ¦ Bulle ovale ¦ ডিম্বাকার কলআউট ¦ Овальная выноска ¦ Balon teks oval
+Balão de pensamento ¦ Burbuja de pensamiento ¦ Thought bubble ¦ 云形标注 ¦ विचार बुलबुला ¦ فقاعة تفكير ¦ Bulle de pensée ¦ ভাবনার বুদ্‌বুদ ¦ Облачко мыслей ¦ Balon pikiran
+Balão com linha {n} ¦ Llamada con línea {n} ¦ Line callout {n} ¦ 线形标注 {n} ¦ रेखा कॉलआउट {n} ¦ وسيلة شرح بخط {n} ¦ Légende avec trait {n} ¦ রেখাযুক্ত কলআউট {n} ¦ Выноска с линией {n} ¦ Keterangan bergaris {n}
+Palavras ¦ Palabras ¦ Words ¦ 文字 ¦ शब्द ¦ كلمات ¦ Mots ¦ শব্দ ¦ Слова ¦ Kata
+Palavras (T) ¦ Palabras (T) ¦ Words (T) ¦ 文字 (T) ¦ शब्द (T) ¦ كلمات (T) ¦ Mots (T) ¦ শব্দ (T) ¦ Слова (T) ¦ Kata (T)
+Escreva, escolha o tamanho e clique no lugar do modelo onde quer a palavra. ¦ Escribe, elige el tamaño y haz clic en el lugar del modelo donde quieres la palabra. ¦ Type, choose the size and click the spot on the model where you want the word. ¦ 输入文字，选择大小，然后点击模型上要放置文字的位置。 ¦ लिखें, आकार चुनें और मॉडल पर उस जगह क्लिक करें जहाँ शब्द चाहिए। ¦ اكتب النص واختر الحجم وانقر المكان الذي تريد وضع الكلمة فيه على النموذج. ¦ Écrivez, choisissez la taille et cliquez sur le modèle à l'endroit voulu. ¦ লিখুন, মাপ বাছুন এবং মডেলের যেখানে শব্দটি চান সেখানে ক্লিক করুন। ¦ Введите текст, выберите размер и щёлкните место на модели, где нужно слово. ¦ Ketik, pilih ukuran, lalu klik tempat pada model untuk meletakkan kata.
+Tam. ¦ Tam. ¦ Size ¦ 大小 ¦ आकार ¦ الحجم ¦ Taille ¦ মাপ ¦ Разм. ¦ Uk.
+Prof. ¦ Prof. ¦ Depth ¦ 深度 ¦ गहरा ¦ العمق ¦ Prof. ¦ গভীর ¦ Глуб. ¦ Dalam
+Tamanho das letras em mm ¦ Tamaño de las letras en mm ¦ Letter size in mm ¦ 字母大小（mm） ¦ अक्षरों का आकार, मिमी में ¦ حجم الحروف بالمليمتر ¦ Taille des lettres en mm ¦ অক্ষরের মাপ, মিমি ¦ Размер букв в мм ¦ Ukuran huruf dalam mm
+Profundidade em mm ¦ Profundidad en mm ¦ Depth in mm ¦ 深度（mm） ¦ गहराई, मिमी में ¦ العمق بالمليمتر ¦ Profondeur en mm ¦ গভীরতা, মিমি ¦ Глубина в мм ¦ Kedalaman dalam mm
+Negativo ¦ Negativo ¦ Negative ¦ 负体积 ¦ नेगेटिव ¦ سالب ¦ Négatif ¦ নেগেটিভ ¦ Негатив ¦ Negatif
+(negativo) ¦ (negativo) ¦ (negative) ¦ （负） ¦ (नेगेटिव) ¦ (سالب) ¦ (négatif) ¦ (নেগেটিভ) ¦ (негатив) ¦ (negatif)
+Retira material das peças em que encosta, como o Negative Part do Bambu Studio ¦ Quita material de las piezas que toca, como Negative Part de Bambu Studio ¦ Removes material from the parts it touches, like Negative Part in Bambu Studio ¦ 从接触到的部件中去除材料，类似 Bambu Studio 的负零件 ¦ जिन पार्ट को छूता है उनसे सामग्री हटाता है, Bambu Studio के Negative Part की तरह ¦ يزيل المادة من القطع التي يلمسها، مثل القطعة السالبة في Bambu Studio ¦ Retire de la matière aux pièces qu'il touche, comme la pièce négative de Bambu Studio ¦ যে পার্ট ছোঁয় তা থেকে উপাদান সরায়, Bambu Studio-র Negative Part-এর মতো ¦ Убирает материал из деталей, которых касается, как негативная деталь в Bambu Studio ¦ Membuang material dari part yang disentuhnya, seperti Negative Part di Bambu Studio
+Ver resultado final ¦ Ver resultado final ¦ Show final result ¦ 显示最终效果 ¦ अंतिम परिणाम देखें ¦ عرض النتيجة النهائية ¦ Voir le résultat final ¦ চূড়ান্ত ফল দেখুন ¦ Показать итог ¦ Lihat hasil akhir
+Enter aplica. Shift+Enter pula linha. ¦ Enter aplica. Shift+Enter salta de línea. ¦ Enter applies. Shift+Enter adds a line. ¦ Enter 应用，Shift+Enter 换行。 ¦ Enter लागू करता है। Shift+Enter नई पंक्ति जोड़ता है। ¦ Enter للتطبيق. Shift+Enter لإضافة سطر. ¦ Entrée applique. Maj+Entrée ajoute une ligne. ¦ Enter প্রয়োগ করে। Shift+Enter নতুন লাইন যোগ করে। ¦ Enter применяет. Shift+Enter добавляет строку. ¦ Enter menerapkan. Shift+Enter menambah baris.
+Une as peças selecionadas e subtrai os negativos ¦ Une las piezas seleccionadas y resta los negativos ¦ Joins the selected parts and subtracts the negatives ¦ 合并所选部件并减去负体积 ¦ चुने हुए पार्ट जोड़ता है और नेगेटिव घटाता है ¦ يجمع القطع المحددة ويطرح العناصر السالبة ¦ Réunit les pièces sélectionnées et soustrait les négatifs ¦ নির্বাচিত পার্ট জোড়ে এবং নেগেটিভ বাদ দেয় ¦ Соединяет выбранные детали и вычитает негативы ¦ Menyatukan part yang dipilih dan mengurangi yang negatif
+Transformar em negativo: {w} ¦ Convertir en negativo: {w} ¦ Turn negative: {w} ¦ 转为负体积：{w} ¦ नेगेटिव बनाएँ: {w} ¦ تحويل إلى سالب: {w} ¦ Rendre négatif : {w} ¦ নেগেটিভ করুন: {w} ¦ Сделать негативом: {w} ¦ Jadikan negatif: {w}
+Transformar em normal: {w} ¦ Convertir en normal: {w} ¦ Turn normal: {w} ¦ 转为普通：{w} ¦ सामान्य बनाएँ: {w} ¦ تحويل إلى عادي: {w} ¦ Rendre normal : {w} ¦ সাধারণ করুন: {w} ¦ Сделать обычным: {w} ¦ Jadikan normal: {w}
+Editar palavra {w} ¦ Editar palabra {w} ¦ Edit word {w} ¦ 编辑文字 {w} ¦ शब्द {w} बदलें ¦ تعديل الكلمة {w} ¦ Modifier le mot {w} ¦ {w} শব্দটি বদলান ¦ Изменить слово {w} ¦ Ubah kata {w}
+Palavra negativa criada: ela retira material de onde encosta. Ligue “Ver resultado final” para conferir. ¦ Palabra negativa creada: quita material de donde toca. Activa “Ver resultado final” para comprobarlo. ¦ Negative word created: it removes material where it touches. Turn on “Show final result” to check. ¦ 已创建负文字：它会去除接触处的材料。打开“显示最终效果”查看。 ¦ नेगेटिव शब्द बना: जहाँ छूता है वहाँ से सामग्री हटाता है। जाँचने के लिए “अंतिम परिणाम देखें” चालू करें। ¦ أُنشئت كلمة سالبة: تزيل المادة حيث تلمس. فعّل «عرض النتيجة النهائية» للتحقق. ¦ Mot négatif créé : il retire de la matière là où il touche. Cochez « Voir le résultat final » pour vérifier. ¦ নেগেটিভ শব্দ তৈরি হয়েছে: যেখানে ছোঁয় সেখান থেকে উপাদান সরায়। যাচাই করতে “চূড়ান্ত ফল দেখুন” চালু করুন। ¦ Создано негативное слово: оно убирает материал там, где касается. Включите «Показать итог», чтобы проверить. ¦ Kata negatif dibuat: ia membuang material yang disentuhnya. Centang “Lihat hasil akhir” untuk memeriksa.
+Palavra criada. Mude o texto, o tamanho e a profundidade no painel à direita. ¦ Palabra creada. Cambia el texto, el tamaño y la profundidad en el panel derecho. ¦ Word created. Change the text, size and depth in the panel on the right. ¦ 已创建文字。可在右侧面板修改文字、大小和深度。 ¦ शब्द बन गया। दाएँ पैनल में पाठ, आकार और गहराई बदलें। ¦ أُنشئت الكلمة. غيّر النص والحجم والعمق في اللوحة اليمنى. ¦ Mot créé. Changez le texte, la taille et la profondeur dans le panneau de droite. ¦ শব্দ তৈরি হয়েছে। ডান প্যানেলে লেখা, মাপ ও গভীরতা বদলান। ¦ Слово создано. Меняйте текст, размер и глубину на панели справа. ¦ Kata dibuat. Ubah teks, ukuran, dan kedalaman di panel kanan.
+Atenção: há um item negativo que não encosta em nenhuma peça. ¦ Atención: hay un elemento negativo que no toca ninguna pieza. ¦ Note: a negative item does not touch any part. ¦ 注意：有负体积未接触任何部件。 ¦ ध्यान दें: एक नेगेटिव आइटम किसी पार्ट को नहीं छू रहा। ¦ تنبيه: يوجد عنصر سالب لا يلمس أي قطعة. ¦ Attention : un élément négatif ne touche aucune pièce. ¦ লক্ষ করুন: একটি নেগেটিভ আইটেম কোনো পার্ট ছুঁচ্ছে না। ¦ Внимание: один из негативов не касается ни одной детали. ¦ Catatan: ada item negatif yang tidak menyentuh part mana pun.
+Os itens negativos apagaram tudo. Não há nada para salvar. ¦ Los elementos negativos borraron todo. No hay nada para guardar. ¦ The negative items erased everything. There is nothing to save. ¦ 负体积去除了全部内容，没有可保存的内容。 ¦ नेगेटिव आइटम ने सब कुछ मिटा दिया। सहेजने को कुछ नहीं है। ¦ أزالت العناصر السالبة كل شيء. لا يوجد ما يُحفظ. ¦ Les éléments négatifs ont tout effacé. Il n'y a rien à enregistrer. ¦ নেগেটিভ আইটেম সব মুছে দিয়েছে। সেভ করার কিছু নেই। ¦ Негативы удалили всё. Сохранять нечего. ¦ Item negatif menghapus semuanya. Tidak ada yang bisa disimpan.
+Texto: {x} ¦ Texto: {x} ¦ Text: {x} ¦ 文字：{x} ¦ पाठ: {x} ¦ نص: {x} ¦ Texte : {x} ¦ লেখা: {x} ¦ Текст: {x} ¦ Teks: {x}
+Tamanho do corte ¦ Tamaño del corte ¦ Cut size ¦ 切割尺寸 ¦ कटाई का आकार ¦ حجم القص ¦ Taille de la coupe ¦ কাটার মাপ ¦ Размер выреза ¦ Ukuran potongan
+Atravessar a peça inteira ¦ Atravesar toda la pieza ¦ Cut through the whole part ¦ 贯穿整个部件 ¦ पूरे पार्ट के आर-पार काटें ¦ اختراق القطعة كلها ¦ Traverser toute la pièce ¦ পুরো পার্ট ভেদ করে কাটুন ¦ Насквозь через всю деталь ¦ Tembus seluruh part
+Desenhe em outro lugar para marcar mais uma área. ¦ Dibuja en otro lugar para marcar otra área. ¦ Draw somewhere else to mark another area. ¦ 在其他位置绘制可标记更多区域。 ¦ दूसरा क्षेत्र चुनने के लिए कहीं और बनाएँ। ¦ ارسم في مكان آخر لتحديد منطقة أخرى. ¦ Dessinez ailleurs pour marquer une autre zone. ¦ আরেকটি এলাকা চিহ্নিত করতে অন্য জায়গায় আঁকুন। ¦ Рисуйте в другом месте, чтобы отметить ещё одну область. ¦ Gambar di tempat lain untuk menandai area lain.
+Área {n} ¦ Área {n} ¦ Area {n} ¦ 区域 {n} ¦ क्षेत्र {n} ¦ المنطقة {n} ¦ Zone {n} ¦ এলাকা {n} ¦ Область {n} ¦ Area {n}
+Tirar a área {n} ¦ Quitar el área {n} ¦ Remove area {n} ¦ 移除区域 {n} ¦ क्षेत्र {n} हटाएँ ¦ إزالة المنطقة {n} ¦ Retirer la zone {n} ¦ এলাকা {n} সরান ¦ Убрать область {n} ¦ Hapus area {n}
+Separar pedaço ¦ Separar trozo ¦ Separate section ¦ 分离此块 ¦ टुकड़ा अलग करें ¦ فصل الجزء ¦ Séparer le morceau ¦ টুকরো আলাদা করুন ¦ Отделить кусок ¦ Pisahkan potongan
+Separar os {n} pedaços ¦ Separar los {n} trozos ¦ Separate the {n} sections ¦ 分离这 {n} 块 ¦ {n} टुकड़े अलग करें ¦ فصل الأجزاء ({n}) ¦ Séparer les {n} morceaux ¦ {n}টি টুকরো আলাদা করুন ¦ Отделить куски: {n} ¦ Pisahkan {n} potongan
+Remover pedaço ¦ Eliminar trozo ¦ Remove section ¦ 移除此块 ¦ टुकड़ा हटाएँ ¦ إزالة الجزء ¦ Supprimer le morceau ¦ টুকরো সরান ¦ Удалить кусок ¦ Buang potongan
+Remover os {n} pedaços ¦ Eliminar los {n} trozos ¦ Remove the {n} sections ¦ 移除这 {n} 块 ¦ {n} टुकड़े हटाएँ ¦ إزالة الأجزاء ({n}) ¦ Supprimer les {n} morceaux ¦ {n}টি টুকরো সরান ¦ Удалить куски: {n} ¦ Buang {n} potongan
+Cancelar ¦ Cancelar ¦ Cancel ¦ 取消 ¦ रद्द करें ¦ إلغاء ¦ Annuler ¦ বাতিল ¦ Отмена ¦ Batal
+Cancelar todas ¦ Cancelar todas ¦ Cancel all ¦ 全部取消 ¦ सब रद्द करें ¦ إلغاء الكل ¦ Tout annuler ¦ সব বাতিল ¦ Отменить все ¦ Batalkan semua
+Espessura da peça neste ponto: {n} mm ¦ Grosor de la pieza en este punto: {n} mm ¦ Part thickness at this point: {n} mm ¦ 此处部件厚度：{n} mm ¦ इस जगह पार्ट की मोटाई: {n} मिमी ¦ سُمك القطعة عند هذه النقطة: {n} مم ¦ Épaisseur de la pièce à cet endroit : {n} mm ¦ এখানে পার্টের পুরুত্ব: {n} মিমি ¦ Толщина детали в этой точке: {n} мм ¦ Ketebalan part di titik ini: {n} mm
+A área está fora da peça. Aumente o tamanho ou desenhe de novo. ¦ El área está fuera de la pieza. Aumenta el tamaño o dibuja de nuevo. ¦ The area is outside the part. Make it larger or draw again. ¦ 该区域在部件之外。请增大尺寸或重新绘制。 ¦ क्षेत्र पार्ट के बाहर है। इसे बड़ा करें या फिर से बनाएँ। ¦ المنطقة خارج القطعة. كبّرها أو ارسمها من جديد. ¦ La zone est hors de la pièce. Agrandissez-la ou redessinez-la. ¦ এলাকাটি পার্টের বাইরে। বড় করুন বা আবার আঁকুন। ¦ Область вне детали. Увеличьте её или нарисуйте заново. ¦ Area berada di luar part. Perbesar atau gambar ulang.
+Peças ¦ Piezas ¦ Parts ¦ 部件 ¦ पार्ट ¦ القطع ¦ Pièces ¦ পার্ট ¦ Детали ¦ Part
+Nenhuma peça ainda ¦ Todavía no hay piezas ¦ No parts yet ¦ 还没有部件 ¦ अभी कोई पार्ट नहीं है ¦ لا توجد قطع بعد ¦ Aucune pièce pour l'instant ¦ এখনও কোনো পার্ট নেই ¦ Пока нет деталей ¦ Belum ada part
+Ocultar ¦ Ocultar ¦ Hide ¦ 隐藏 ¦ छिपाएँ ¦ إخفاء ¦ Masquer ¦ লুকান ¦ Скрыть ¦ Sembunyikan
+Mostrar ¦ Mostrar ¦ Show ¦ 显示 ¦ दिखाएँ ¦ إظهار ¦ Afficher ¦ দেখান ¦ Показать ¦ Tampilkan
+{x} (duplo clique renomeia) ¦ {x} (doble clic para renombrar) ¦ {x} (double-click to rename) ¦ {x}（双击重命名） ¦ {x} (नाम बदलने के लिए डबल-क्लिक करें) ¦ {x} (انقر مرتين لإعادة التسمية) ¦ {x} (double-clic pour renommer) ¦ {x} (নাম বদলাতে ডাবল-ক্লিক করুন) ¦ {x} (двойной щелчок — переименовать) ¦ {x} (klik dua kali untuk mengganti nama)
+Nome da peça: ¦ Nombre de la pieza: ¦ Part name: ¦ 部件名称： ¦ पार्ट का नाम: ¦ اسم القطعة: ¦ Nom de la pièce : ¦ পার্টের নাম: ¦ Название детали: ¦ Nama part:
+Dimensões ¦ Dimensiones ¦ Dimensions ¦ 尺寸 ¦ माप ¦ الأبعاد ¦ Dimensions ¦ পরিমাপ ¦ Размеры ¦ Dimensi
+Selecione uma peça para mudar as dimensões. ¦ Selecciona una pieza para cambiar las dimensiones. ¦ Select a part to change its dimensions. ¦ 选择一个部件以更改尺寸。 ¦ माप बदलने के लिए कोई पार्ट चुनें। ¦ حدد قطعة لتغيير أبعادها. ¦ Sélectionnez une pièce pour changer ses dimensions. ¦ পরিমাপ বদলাতে একটি পার্ট নির্বাচন করুন। ¦ Выберите деталь, чтобы изменить её размеры. ¦ Pilih sebuah part untuk mengubah dimensinya.
+Escala ¦ Escala ¦ Scale ¦ 比例 ¦ अनुपात ¦ المقياس ¦ Échelle ¦ স্কেল ¦ Масштаб ¦ Skala
+Tamanho ¦ Tamaño ¦ Size ¦ 大小 ¦ आकार ¦ الحجم ¦ Taille ¦ মাপ ¦ Размер ¦ Ukuran
+Escala {a} ¦ Escala {a} ¦ Scale {a} ¦ 比例 {a} ¦ अनुपात {a} ¦ المقياس {a} ¦ Échelle {a} ¦ স্কেল {a} ¦ Масштаб {a} ¦ Skala {a}
+Tamanho {a} ¦ Tamaño {a} ¦ Size {a} ¦ 大小 {a} ¦ आकार {a} ¦ الحجم {a} ¦ Taille {a} ¦ মাপ {a} ¦ Размер {a} ¦ Ukuran {a}
+Posição {a} ¦ Posición {a} ¦ Position {a} ¦ 位置 {a} ¦ स्थिति {a} ¦ الموضع {a} ¦ Position {a} ¦ অবস্থান {a} ¦ Положение {a} ¦ Posisi {a}
+várias ¦ varias ¦ mixed ¦ 多个 ¦ अलग-अलग ¦ متعددة ¦ variées ¦ বিভিন্ন ¦ разные ¦ beragam
+Aumentar proporcionalmente ¦ Aumentar en proporción ¦ Scale proportionally ¦ 等比例缩放 ¦ समानुपात में बदलें ¦ تحجيم متناسب ¦ Garder les proportions ¦ অনুপাত ঠিক রেখে বদলান ¦ Сохранять пропорции ¦ Skala proporsional
+Voltar ao tamanho original (100%) ¦ Volver al tamaño original (100%) ¦ Back to original size (100%) ¦ 恢复原始大小 (100%) ¦ मूल आकार पर लौटें (100%) ¦ العودة إلى الحجم الأصلي (100%) ¦ Revenir à la taille d'origine (100 %) ¦ মূল মাপে ফিরুন (100%) ¦ Вернуть исходный размер (100%) ¦ Kembali ke ukuran asli (100%)
+Posição (mm) ¦ Posición (mm) ¦ Position (mm) ¦ 位置 (mm) ¦ स्थिति (मिमी) ¦ الموضع (مم) ¦ Position (mm) ¦ অবস্থান (মিমি) ¦ Положение (мм) ¦ Posisi (mm)
+Graus ¦ Grados ¦ Degrees ¦ 度数 ¦ डिग्री ¦ الدرجات ¦ Degrés ¦ ডিগ্রি ¦ Градусы ¦ Derajat
+Ações ¦ Acciones ¦ Actions ¦ 操作 ¦ कार्य ¦ الإجراءات ¦ Actions ¦ কাজ ¦ Действия ¦ Tindakan
+Duplicar ¦ Duplicar ¦ Duplicate ¦ 复制 ¦ कॉपी बनाएँ ¦ تكرار ¦ Dupliquer ¦ কপি করুন ¦ Дублировать ¦ Duplikat
+Excluir ¦ Eliminar ¦ Delete ¦ 删除 ¦ मिटाएँ ¦ حذف ¦ Supprimer ¦ মুছুন ¦ Удалить ¦ Hapus
+Pôr na mesa ¦ A la cama ¦ Drop to bed ¦ 放到打印板 ¦ बेड पर रखें ¦ وضع على اللوح ¦ Poser sur le plateau ¦ বেডে রাখুন ¦ На стол ¦ Taruh di meja
+Empilhar ¦ Apilar ¦ Stack ¦ 叠放 ¦ ऊपर रखें ¦ تكديس ¦ Empiler ¦ উপরে রাখুন ¦ Поставить сверху ¦ Tumpuk
+Empilhar {w} ¦ Apilar {w} ¦ Stack {w} ¦ 叠放 {w} ¦ {w} को सटाकर रखें ¦ تكديس {w} ¦ Empiler {w} ¦ {w} গায়ে লাগিয়ে রাখুন ¦ Приставить {w} ¦ Tumpuk {w}
+Leva o selecionado para o centro da mesa, sem mudar a altura ¦ Lleva lo seleccionado al centro de la cama, sin cambiar la altura ¦ Moves the selection to the center of the bed, keeping its height ¦ 将所选内容移到打印板中心，高度不变 ¦ चुने हुए को ऊँचाई बदले बिना बेड के बीच में ले जाता है ¦ ينقل المحدد إلى وسط اللوح دون تغيير ارتفاعه ¦ Déplace la sélection au centre du plateau, sans changer la hauteur ¦ উচ্চতা না বদলে নির্বাচিতটিকে বেডের মাঝখানে নেয় ¦ Перемещает выбранное в центр стола, не меняя высоту ¦ Memindahkan pilihan ke tengah meja tanpa mengubah tingginya
+Encosta o selecionado na mesa (Z = 0) ¦ Apoya lo seleccionado en la cama (Z = 0) ¦ Rests the selection on the bed (Z = 0) ¦ 将所选内容贴到打印板 (Z = 0) ¦ चुने हुए को बेड पर रखता है (Z = 0) ¦ يضع المحدد على اللوح (Z = 0) ¦ Pose la sélection sur le plateau (Z = 0) ¦ নির্বাচিতটিকে বেডের উপর রাখে (Z = 0) ¦ Ставит выбранное на стол (Z = 0) ¦ Meletakkan pilihan di atas meja (Z = 0)
+Já está encostado na mesa. ¦ Ya está apoyado en la cama. ¦ Already resting on the bed. ¦ 已贴在打印板上。 ¦ पहले से बेड पर है। ¦ موضوع على اللوح بالفعل. ¦ Déjà posé sur le plateau. ¦ আগে থেকেই বেডের উপর আছে। ¦ Уже стоит на столе. ¦ Sudah berada di atas meja.
+Já está no centro da mesa. ¦ Ya está en el centro de la cama. ¦ Already at the center of the bed. ¦ 已在打印板中心。 ¦ पहले से बेड के बीच में है। ¦ في وسط اللوح بالفعل. ¦ Déjà au centre du plateau. ¦ আগে থেকেই বেডের মাঝখানে আছে। ¦ Уже в центре стола. ¦ Sudah berada di tengah meja.
+Selecione duas peças com Shift+clique: a segunda encosta no lado da primeira que você escolher ¦ Selecciona dos piezas con Shift+clic: la segunda se apoya en el lado de la primera que elijas ¦ Select two parts with Shift+click: the second goes on the side of the first that you choose ¦ 按住 Shift 点击选择两个部件：第二个会贴到第一个的所选侧面 ¦ Shift+क्लिक से दो पार्ट चुनें: दूसरा, पहले की उस तरफ़ जाएगा जिसे आप चुनेंगे ¦ حدد قطعتين بواسطة Shift+نقرة: توضع الثانية على الجانب الذي تختاره من الأولى ¦ Sélectionnez deux pièces avec Maj+clic : la deuxième va sur le côté de la première que vous choisissez ¦ Shift+ক্লিকে দুটি পার্ট নির্বাচন করুন: দ্বিতীয়টি প্রথমটির আপনার বাছা পাশে বসবে ¦ Выберите две детали через Shift+щелчок: вторая встанет на выбранную вами сторону первой ¦ Pilih dua part dengan Shift+klik: yang kedua ditempatkan di sisi part pertama yang Anda pilih
+O item negativo só encostou. Mova-o para dentro da peça para ele cavar. ¦ El elemento negativo solo quedó apoyado. Muévelo dentro de la pieza para que quite material. ¦ The negative item is only touching. Move it into the part so it removes material. ¦ 负体积只是接触表面。请将其移到部件内部以去除材料。 ¦ नेगेटिव आइटम बस छू रहा है। सामग्री हटाने के लिए उसे पार्ट के अंदर ले जाएँ। ¦ العنصر السالب ملامس فقط. أدخله في القطعة كي يزيل المادة. ¦ L'élément négatif ne fait que toucher. Enfoncez-le dans la pièce pour qu'il retire de la matière. ¦ নেগেটিভ আইটেমটি শুধু ছুঁয়ে আছে। উপাদান সরাতে এটি পার্টের ভেতরে ঢোকান। ¦ Негатив только касается детали. Вдвиньте его внутрь, чтобы он убрал материал. ¦ Item negatif hanya menyentuh. Masukkan ke dalam part agar membuang material.
+Em que lado de {x}? ¦ ¿En qué lado de {x}? ¦ On which side of {x}? ¦ 放在 {x} 的哪一侧？ ¦ {x} की किस तरफ़? ¦ على أي جانب من {x}؟ ¦ De quel côté de {x} ? ¦ {x}-এর কোন পাশে? ¦ С какой стороны от {x}? ¦ Di sisi mana dari {x}?
+Vai ser movida: {x} ¦ Se moverá: {x} ¦ Will be moved: {x} ¦ 将移动：{x} ¦ खिसकाया जाएगा: {x} ¦ سيُنقل: {x} ¦ Sera déplacé : {x} ¦ সরানো হবে: {x} ¦ Будет перемещено: {x} ¦ Akan dipindahkan: {x}
+Girar para deitar na face ¦ Girar para apoyar en la cara ¦ Turn to lie flat on the side ¦ 旋转以平贴该面 ¦ उस तरफ़ सपाट टिकाने के लिए घुमाएँ ¦ التدوير ليستوي على هذا الجانب ¦ Tourner pour poser à plat sur ce côté ¦ ওই পাশে সমান হয়ে বসতে ঘোরান ¦ Повернуть, чтобы легло на эту сторону ¦ Putar agar rata pada sisi itu
+Embaixo ¦ Abajo ¦ Bottom ¦ 底部 ¦ नीचे ¦ أسفل ¦ Dessous ¦ নিচে ¦ Снизу ¦ Bawah
+Atrás ¦ Atrás ¦ Back ¦ 背面 ¦ पीछे ¦ خلف ¦ Arrière ¦ পেছনে ¦ Сзади ¦ Belakang
+Esquerda ¦ Izquierda ¦ Left ¦ 左侧 ¦ बाएँ ¦ يسار ¦ Gauche ¦ বামে ¦ Слева ¦ Kiri
+Direita ¦ Derecha ¦ Right ¦ 右侧 ¦ दाएँ ¦ يمين ¦ Droite ¦ ডানে ¦ Справа ¦ Kanan
+Face inclinada {n} ¦ Cara inclinada {n} ¦ Slanted side {n} ¦ 斜面 {n} ¦ तिरछी सतह {n} ¦ الجانب المائل {n} ¦ Côté incliné {n} ¦ হেলানো পাশ {n} ¦ Наклонная сторона {n} ¦ Sisi miring {n}
+Atualizações ¦ Actualizaciones ¦ Updates ¦ 更新 ¦ अपडेट ¦ التحديثات ¦ Mises à jour ¦ আপডেট ¦ Обновления ¦ Pembaruan
+Verificar se há uma versão nova ¦ Comprobar si hay una versión nueva ¦ Check for a new version ¦ 检查新版本 ¦ नया संस्करण जाँचें ¦ البحث عن إصدار جديد ¦ Rechercher une nouvelle version ¦ নতুন সংস্করণ দেখুন ¦ Проверить новую версию ¦ Periksa versi baru
+Atualizar agora ¦ Actualizar ahora ¦ Update now ¦ 立即更新 ¦ अभी अपडेट करें ¦ التحديث الآن ¦ Mettre à jour ¦ এখনই আপডেট করুন ¦ Обновить сейчас ¦ Perbarui sekarang
+Verificando… ¦ Comprobando… ¦ Checking… ¦ 正在检查… ¦ जाँच हो रही है… ¦ جارٍ التحقق… ¦ Recherche… ¦ দেখা হচ্ছে… ¦ Проверка… ¦ Memeriksa…
+Sua versão: {x}. Salve seu trabalho antes de atualizar. ¦ Tu versión: {x}. Guarda tu trabajo antes de actualizar. ¦ Your version: {x}. Save your work before updating. ¦ 您的版本：{x}。更新前请保存您的作品。 ¦ आपका संस्करण: {x}। अपडेट से पहले अपना काम सहेजें। ¦ إصدارك: {x}. احفظ عملك قبل التحديث. ¦ Votre version : {x}. Enregistrez votre travail avant la mise à jour. ¦ আপনার সংস্করণ: {x}। আপডেটের আগে কাজ সেভ করুন। ¦ Ваша версия: {x}. Сохраните работу перед обновлением. ¦ Versi Anda: {x}. Simpan pekerjaan sebelum memperbarui.
+Sua versão: {x} ¦ Tu versión: {x} ¦ Your version: {x} ¦ 您的版本：{x} ¦ आपका संस्करण: {x} ¦ إصدارك: {x} ¦ Votre version : {x} ¦ আপনার সংস্করণ: {x} ¦ Ваша версия: {x} ¦ Versi Anda: {x}
+Não consegui verificar. ¦ No se pudo comprobar. ¦ Could not check. ¦ 无法检查。 ¦ जाँच नहीं हो सकी। ¦ تعذّر التحقق. ¦ Vérification impossible. ¦ যাচাই করা যায়নি। ¦ Не удалось проверить. ¦ Gagal memeriksa.
+Veja se o computador está com internet e tente de novo. ¦ Revisa la conexión a internet e inténtalo de nuevo. ¦ Check your internet connection and try again. ¦ 请检查网络连接后重试。 ¦ अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें। ¦ تحقق من اتصالك بالإنترنت ثم أعد المحاولة. ¦ Vérifiez votre connexion internet et réessayez. ¦ ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন। ¦ Проверьте подключение к интернету и повторите. ¦ Periksa koneksi internet Anda lalu coba lagi.
+Você já tem a versão mais atual. ¦ Ya tienes la versión más reciente. ¦ You have the latest version. ¦ 您已是最新版本。 ¦ आपके पास नवीनतम संस्करण है। ¦ لديك أحدث إصدار. ¦ Vous avez la dernière version. ¦ আপনার কাছে সর্বশেষ সংস্করণ আছে। ¦ У вас последняя версия. ¦ Anda memakai versi terbaru.
+A fonte escolhida não tem estas letras: {x}. Em “Abrir outra fonte…”, escolha uma que tenha. ¦ La fuente elegida no tiene estas letras: {x}. En “Abrir otra fuente…”, elige una que las tenga. ¦ The chosen font does not have these letters: {x}. In “Open another font…”, choose one that has them. ¦ 所选字体没有这些字符：{x}。请在“打开其他字体…”中选择包含它们的字体。 ¦ चुने गए फ़ॉन्ट में ये अक्षर नहीं हैं: {x}। “दूसरा फ़ॉन्ट खोलें…” से ऐसा फ़ॉन्ट चुनें जिसमें ये हों। ¦ الخط المختار لا يحتوي على هذه الحروف: {x}. من «فتح خط آخر…» اختر خطًا يحتوي عليها. ¦ La police choisie n'a pas ces lettres : {x}. Dans « Ouvrir une autre police… », choisissez-en une qui les contient. ¦ বাছা ফন্টে এই অক্ষরগুলো নেই: {x}। “অন্য ফন্ট খুলুন…” থেকে এমন ফন্ট বাছুন যাতে এগুলো আছে। ¦ В выбранном шрифте нет этих букв: {x}. Через «Открыть другой шрифт…» выберите шрифт, где они есть. ¦ Font yang dipilih tidak memiliki huruf ini: {x}. Di “Buka font lain…”, pilih font yang memilikinya.
+A ferramenta Palavras ainda não escreve em árabe, hindi, bengali e alfabetos parecidos. ¦ La herramienta Palabras aún no escribe en árabe, hindi, bengalí y alfabetos parecidos. ¦ The Words tool cannot write Arabic, Hindi, Bengali and similar scripts yet. ¦ 文字工具暂不支持阿拉伯语、印地语、孟加拉语及类似文字。 ¦ शब्द टूल अभी अरबी, हिंदी, बांग्ला और इनसे मिलती-जुलती लिपियों में नहीं लिख सकता। ¦ أداة الكلمات لا تكتب بعد بالعربية والهندية والبنغالية والأبجديات المشابهة. ¦ L'outil Mots n'écrit pas encore en arabe, en hindi, en bengali et dans les écritures similaires. ¦ শব্দ টুল এখনও আরবি, হিন্দি, বাংলা ও এ ধরনের লিপিতে লিখতে পারে না। ¦ Инструмент «Слова» пока не пишет на арабском, хинди, бенгальском и похожих письменностях. ¦ Alat Kata belum bisa menulis dalam aksara Arab, Hindi, Bengali, dan sejenisnya.
+Versão {x} disponível ¦ Versión {x} disponible ¦ Version {x} available ¦ 有新版本 {x} ¦ संस्करण {x} उपलब्ध है ¦ الإصدار {x} متاح ¦ Version {x} disponible ¦ সংস্করণ {x} পাওয়া যাচ্ছে ¦ Доступна версия {x} ¦ Versi {x} tersedia
+Atualização iniciada ¦ Actualización iniciada ¦ Update started ¦ 已开始更新 ¦ अपडेट शुरू हुआ ¦ بدأ التحديث ¦ Mise à jour lancée ¦ আপডেট শুরু হয়েছে ¦ Обновление началось ¦ Pembaruan dimulai
+Se o navegador perguntar, permita abrir o BrushForge. No fim, a versão nova abre sozinha e você pode fechar esta janela. ¦ Si el navegador pregunta, permite abrir BrushForge. Al final, la versión nueva se abre sola y puedes cerrar esta ventana. ¦ If the browser asks, allow it to open BrushForge. When done, the new version opens by itself and you can close this window. ¦ 如果浏览器询问，请允许打开 BrushForge。完成后新版本会自动打开，您可以关闭此窗口。 ¦ ब्राउज़र पूछे तो BrushForge खोलने की अनुमति दें। पूरा होने पर नया संस्करण अपने आप खुलेगा और आप यह विंडो बंद कर सकते हैं। ¦ إذا سألك المتصفح فاسمح بفتح BrushForge. عند الانتهاء يُفتح الإصدار الجديد تلقائيًا ويمكنك إغلاق هذه النافذة. ¦ Si le navigateur le demande, autorisez l'ouverture de BrushForge. À la fin, la nouvelle version s'ouvre toute seule et vous pouvez fermer cette fenêtre. ¦ ব্রাউজার জিজ্ঞাসা করলে BrushForge খোলার অনুমতি দিন। শেষ হলে নতুন সংস্করণ নিজেই খুলবে এবং আপনি এই উইন্ডো বন্ধ করতে পারবেন। ¦ Если браузер спросит, разрешите открыть BrushForge. По окончании новая версия откроется сама, а это окно можно закрыть. ¦ Jika browser bertanya, izinkan membuka BrushForge. Setelah selesai, versi baru terbuka sendiri dan Anda dapat menutup jendela ini.
+Baixando o instalador ¦ Descargando el instalador ¦ Downloading the installer ¦ 正在下载安装程序 ¦ इंस्टॉलर डाउनलोड हो रहा है ¦ جارٍ تنزيل برنامج التثبيت ¦ Téléchargement de l'installateur ¦ ইনস্টলার ডাউনলোড হচ্ছে ¦ Загрузка установщика ¦ Mengunduh penginstal
+Quando terminar, abra o BrushForge-Setup.exe. Depois use o BrushForge pelo menu Iniciar. ¦ Cuando termine, abre BrushForge-Setup.exe. Después usa BrushForge desde el menú Inicio. ¦ When it finishes, open BrushForge-Setup.exe. Then use BrushForge from the Start menu. ¦ 下载完成后，请打开 BrushForge-Setup.exe。之后从开始菜单使用 BrushForge。 ¦ पूरा होने पर BrushForge-Setup.exe खोलें। फिर स्टार्ट मेनू से BrushForge चलाएँ। ¦ عند الانتهاء افتح BrushForge-Setup.exe، ثم استخدم BrushForge من قائمة ابدأ. ¦ Une fois terminé, ouvrez BrushForge-Setup.exe. Utilisez ensuite BrushForge depuis le menu Démarrer. ¦ শেষ হলে BrushForge-Setup.exe খুলুন। এরপর স্টার্ট মেনু থেকে BrushForge ব্যবহার করুন। ¦ После загрузки откройте BrushForge-Setup.exe. Затем запускайте BrushForge из меню «Пуск». ¦ Setelah selesai, buka BrushForge-Setup.exe. Lalu gunakan BrushForge dari menu Start.
+Centralizar ¦ Centrar ¦ Center ¦ 居中 ¦ बीच में लाएँ ¦ توسيط ¦ Centrer ¦ মাঝখানে আনুন ¦ В центр ¦ Tengahkan
+Espelhar ¦ Reflejar ¦ Mirror ¦ 镜像 ¦ प्रतिबिंब ¦ عكس ¦ Miroir ¦ প্রতিবিম্ব ¦ Отразить ¦ Cerminkan
+Cor da peça ¦ Color de pieza ¦ Part color ¦ 部件颜色 ¦ पार्ट का रंग ¦ لون القطعة ¦ Couleur pièce ¦ পার্টের রং ¦ Цвет детали ¦ Warna part
+Combinar ¦ Combinar ¦ Combine ¦ 合并 ¦ जोड़ें ¦ دمج ¦ Combiner ¦ জোড়া দিন ¦ Объединить ¦ Gabungkan
+Pinta o que está selecionado com a cor atual ¦ Pinta lo seleccionado con el color actual ¦ Paints the selection with the current color ¦ 用当前颜色为所选内容上色 ¦ चुने हुए को मौजूदा रंग से रंगता है ¦ يلوّن المحدد باللون الحالي ¦ Peint la sélection avec la couleur actuelle ¦ নির্বাচিতটিকে বর্তমান রঙে রাঙায় ¦ Красит выбранное текущим цветом ¦ Mewarnai pilihan dengan warna saat ini
+Peso maciço em PLA: {n} g ¦ Peso macizo en PLA: {n} g ¦ Solid weight in PLA: {n} g ¦ PLA 实心重量：{n} g ¦ PLA में ठोस वज़न: {n} ग्राम ¦ الوزن المصمت من PLA: {n} غ ¦ Poids plein en PLA : {n} g ¦ PLA-তে নিরেট ওজন: {n} গ্রাম ¦ Вес сплошной детали из PLA: {n} г ¦ Berat padat dalam PLA: {n} g
+Cores usadas: {n} ¦ Colores usados: {n} ¦ Colors used: {n} ¦ 已用颜色：{n} ¦ उपयोग किए गए रंग: {n} ¦ الألوان المستخدمة: {n} ¦ Couleurs utilisées : {n} ¦ ব্যবহৃত রং: {n} ¦ Использовано цветов: {n} ¦ Warna yang dipakai: {n}
+Triângulos: {n} ¦ Triángulos: {n} ¦ Triangles: {n} ¦ 三角面：{n} ¦ त्रिभुज: {n} ¦ المثلثات: {n} ¦ Triangles : {n} ¦ ত্রিভুজ: {n} ¦ Треугольников: {n} ¦ Segitiga: {n}
+Há peças fora da mesa de impressão. ¦ Hay piezas fuera de la cama de impresión. ¦ Some parts are outside the print bed. ¦ 有部件超出打印板。 ¦ कुछ पार्ट प्रिंट बेड से बाहर हैं। ¦ بعض القطع خارج لوح الطباعة. ¦ Certaines pièces dépassent du plateau. ¦ কিছু পার্ট প্রিন্ট বেডের বাইরে। ¦ Некоторые детали выходят за пределы стола. ¦ Ada part di luar meja cetak.
+Há peças abaixo da mesa. Use “Pôr na mesa”. ¦ Hay piezas por debajo de la cama. Usa “A la cama”. ¦ Some parts are below the bed. Use “Drop to bed”. ¦ 有部件低于打印板。请使用“放到打印板”。 ¦ कुछ पार्ट बेड के नीचे हैं। “बेड पर रखें” का उपयोग करें। ¦ بعض القطع أسفل اللوح. استخدم «وضع على اللوح». ¦ Certaines pièces sont sous le plateau. Utilisez « Poser sur le plateau ». ¦ কিছু পার্ট বেডের নিচে। “বেডে রাখুন” ব্যবহার করুন। ¦ Некоторые детали ниже стола. Используйте «На стол». ¦ Ada part di bawah meja. Gunakan “Taruh di meja”.
+{n} etapas repetidas apagadas.{r} ¦ {n} pasos repetidos eliminados.{r} ¦ {n} repeated steps deleted.{r} ¦ 已删除 {n} 个重复步骤。{r} ¦ {n} दोहराए गए चरण मिटाए गए।{r} ¦ حُذفت الخطوات المكررة: {n}.{r} ¦ {n} étapes répétées supprimées.{r} ¦ {n}টি পুনরাবৃত্ত ধাপ মোছা হয়েছে।{r} ¦ Удалено повторяющихся шагов: {n}.{r} ¦ {n} langkah berulang dihapus.{r}
+Etapa “{t}” apagada.{r} ¦ Paso “{t}” eliminado.{r} ¦ Step “{t}” deleted.{r} ¦ 已删除步骤“{t}”。{r} ¦ चरण “{t}” मिटाया गया।{r} ¦ حُذفت الخطوة «{t}».{r} ¦ Étape « {t} » supprimée.{r} ¦ “{t}” ধাপটি মোছা হয়েছে।{r} ¦ Шаг «{t}» удалён.{r} ¦ Langkah “{t}” dihapus.{r}
+Uma etapa seguinte dependia disso e ficou sem efeito. ¦ Un paso posterior dependía de eso y quedó sin efecto. ¦ A later step depended on this and no longer has any effect. ¦ 有一个后续步骤依赖于此，已失效。 ¦ बाद का एक चरण इस पर निर्भर था और अब उसका असर नहीं है। ¦ كانت خطوة لاحقة تعتمد عليها ولم يعد لها تأثير. ¦ Une étape suivante en dépendait et n'a plus d'effet. ¦ পরের একটি ধাপ এর উপর নির্ভর করত, সেটির আর প্রভাব নেই। ¦ Один из следующих шагов зависел от него и больше не действует. ¦ Satu langkah sesudahnya bergantung padanya dan tidak lagi berpengaruh.
+{n} etapas seguintes dependiam disso e ficaram sem efeito. ¦ {n} pasos posteriores dependían de eso y quedaron sin efecto. ¦ {n} later steps depended on this and no longer have any effect. ¦ 有 {n} 个后续步骤依赖于此，已失效。 ¦ बाद के {n} चरण इस पर निर्भर थे और अब उनका असर नहीं है। ¦ خطوات لاحقة كانت تعتمد عليها ولم يعد لها تأثير: {n}. ¦ {n} étapes suivantes en dépendaient et n'ont plus d'effet. ¦ পরের {n}টি ধাপ এর উপর নির্ভর করত, সেগুলোর আর প্রভাব নেই। ¦ Следующих шагов, которые зависели от него и больше не действуют: {n}. ¦ {n} langkah sesudahnya bergantung padanya dan tidak lagi berpengaruh.
+Restaurar ¦ Restaurar ¦ Restore ¦ 恢复 ¦ वापस लाएँ ¦ استعادة ¦ Restaurer ¦ ফিরিয়ে আনুন ¦ Вернуть ¦ Pulihkan
+sem efeito ¦ sin efecto ¦ no effect ¦ 无效 ¦ कोई असर नहीं ¦ بلا تأثير ¦ sans effet ¦ প্রভাব নেই ¦ не действует ¦ tanpa efek
+{n} sem efeito ¦ {n} sin efecto ¦ {n} no effect ¦ {n} 个无效 ¦ {n} का कोई असर नहीं ¦ {n} بلا تأثير ¦ {n} sans effet ¦ {n}টির প্রভাব নেই ¦ не действует: {n} ¦ {n} tanpa efek
+{t} (sem efeito: a peça que ela alterava não existe mais ou não foi atingida) ¦ {t} (sin efecto: la pieza que modificaba ya no existe o no fue alcanzada) ¦ {t} (no effect: the part it changed no longer exists or was not reached) ¦ {t}（无效：所修改的部件已不存在或未被触及） ¦ {t} (कोई असर नहीं: जिस पार्ट को इसने बदला था वह अब नहीं है या छुआ नहीं गया) ¦ {t} (بلا تأثير: القطعة التي غيّرتها لم تعد موجودة أو لم تُلمس) ¦ {t} (sans effet : la pièce modifiée n'existe plus ou n'a pas été atteinte) ¦ {t} (প্রভাব নেই: যে পার্ট বদলেছিল তা আর নেই বা ছোঁয়া যায়নি) ¦ {t} (не действует: изменённой детали больше нет или она не была затронута) ¦ {t} (tanpa efek: part yang diubahnya sudah tidak ada atau tidak terkena)
+Apagar a etapa {t} ¦ Eliminar el paso {t} ¦ Delete step {t} ¦ 删除步骤 {t} ¦ चरण {t} मिटाएँ ¦ حذف الخطوة {t} ¦ Supprimer l'étape {t} ¦ {t} ধাপটি মুছুন ¦ Удалить шаг {t} ¦ Hapus langkah {t}
+Apagar as {n} etapas: {t} ¦ Eliminar los {n} pasos: {t} ¦ Delete the {n} steps: {t} ¦ 删除这 {n} 个步骤：{t} ¦ {n} चरण मिटाएँ: {t} ¦ حذف الخطوات ({n}): {t} ¦ Supprimer les {n} étapes : {t} ¦ {n}টি ধাপ মুছুন: {t} ¦ Удалить шаги ({n}): {t} ¦ Hapus {n} langkah: {t}
+{t}: {n} etapas repetidas. Clique para abrir. ¦ {t}: {n} pasos repetidos. Haz clic para abrir. ¦ {t}: {n} repeated steps. Click to open. ¦ {t}：{n} 个重复步骤。点击展开。 ¦ {t}: {n} दोहराए गए चरण। खोलने के लिए क्लिक करें। ¦ {t}: خطوات مكررة: {n}. انقر للفتح. ¦ {t} : {n} étapes répétées. Cliquez pour ouvrir. ¦ {t}: {n}টি পুনরাবৃত্ত ধাপ। খুলতে ক্লিক করুন। ¦ {t}: повторяющихся шагов — {n}. Щёлкните, чтобы раскрыть. ¦ {t}: {n} langkah berulang. Klik untuk membuka.
+{t}: {n} etapas repetidas. Clique para fechar. ¦ {t}: {n} pasos repetidos. Haz clic para cerrar. ¦ {t}: {n} repeated steps. Click to close. ¦ {t}：{n} 个重复步骤。点击收起。 ¦ {t}: {n} दोहराए गए चरण। बंद करने के लिए क्लिक करें। ¦ {t}: خطوات مكررة: {n}. انقر للإغلاق. ¦ {t} : {n} étapes répétées. Cliquez pour fermer. ¦ {t}: {n}টি পুনরাবৃত্ত ধাপ। বন্ধ করতে ক্লিক করুন। ¦ {t}: повторяющихся шагов — {n}. Щёлкните, чтобы свернуть. ¦ {t}: {n} langkah berulang. Klik untuk menutup.
+{n} de {n2} ¦ {n} de {n2} ¦ {n} of {n2} ¦ {n} / {n2} ¦ {n2} में से {n} ¦ {n} من {n2} ¦ {n} sur {n2} ¦ {n2}-এর মধ্যে {n} ¦ {n} из {n2} ¦ {n} dari {n2}
+Você voltou a uma etapa anterior. O que fizer agora entra neste ponto, e as etapas seguintes continuam valendo. ¦ Volviste a un paso anterior. Lo que hagas ahora se inserta en este punto, y los pasos siguientes siguen valiendo. ¦ You went back to an earlier step. What you do now is inserted here, and the later steps still apply. ¦ 您已返回较早的步骤。现在的操作会插入到此处，后续步骤仍然有效。 ¦ आप पिछले चरण पर लौटे हैं। अब जो करेंगे वह यहीं जुड़ेगा और बाद के चरण बने रहेंगे। ¦ عدت إلى خطوة سابقة. ما تفعله الآن يُدرج هنا، وتبقى الخطوات اللاحقة سارية. ¦ Vous êtes revenu à une étape antérieure. Ce que vous faites maintenant s'insère ici et les étapes suivantes restent valables. ¦ আপনি আগের একটি ধাপে ফিরেছেন। এখন যা করবেন তা এখানে যোগ হবে, পরের ধাপগুলোও থাকবে। ¦ Вы вернулись к более раннему шагу. Новые действия вставляются сюда, а следующие шаги остаются в силе. ¦ Anda kembali ke langkah sebelumnya. Yang Anda lakukan sekarang disisipkan di sini, dan langkah berikutnya tetap berlaku.
+Você desfez uma etapa. Se fizer algo novo agora, ela será descartada. ¦ Deshiciste un paso. Si haces algo nuevo ahora, se descartará. ¦ You undid one step. If you do something new now, it will be discarded. ¦ 您撤销了一个步骤。如果现在进行新操作，该步骤将被丢弃。 ¦ आपने एक चरण पूर्ववत किया। अभी कुछ नया करेंगे तो वह हट जाएगा। ¦ تراجعت عن خطوة واحدة. إذا فعلت شيئًا جديدًا الآن فستُفقد. ¦ Vous avez annulé une étape. Si vous faites autre chose maintenant, elle sera perdue. ¦ আপনি একটি ধাপ বাতিল করেছেন। এখন নতুন কিছু করলে সেটি হারিয়ে যাবে। ¦ Вы отменили один шаг. Если сейчас сделать что-то новое, он пропадёт. ¦ Anda membatalkan satu langkah. Jika melakukan hal baru sekarang, langkah itu akan hilang.
+Você desfez {n} etapas. Se fizer algo novo agora, elas serão descartadas. ¦ Deshiciste {n} pasos. Si haces algo nuevo ahora, se descartarán. ¦ You undid {n} steps. If you do something new now, they will be discarded. ¦ 您撤销了 {n} 个步骤。如果现在进行新操作，这些步骤将被丢弃。 ¦ आपने {n} चरण पूर्ववत किए। अभी कुछ नया करेंगे तो वे हट जाएँगे। ¦ عدد الخطوات التي تراجعت عنها: {n}. إذا فعلت شيئًا جديدًا الآن فستُفقد. ¦ Vous avez annulé {n} étapes. Si vous faites autre chose maintenant, elles seront perdues. ¦ আপনি {n}টি ধাপ বাতিল করেছেন। এখন নতুন কিছু করলে সেগুলো হারিয়ে যাবে। ¦ Вы отменили шагов: {n}. Если сейчас сделать что-то новое, они пропадут. ¦ Anda membatalkan {n} langkah. Jika melakukan hal baru sekarang, langkah-langkah itu akan hilang.
+Ir para a última etapa ¦ Ir al último paso ¦ Go to the last step ¦ 转到最后一步 ¦ आख़िरी चरण पर जाएँ ¦ الانتقال إلى الخطوة الأخيرة ¦ Aller à la dernière étape ¦ শেষ ধাপে যান ¦ К последнему шагу ¦ Ke langkah terakhir
+Início ¦ Inicio ¦ Start ¦ 开始 ¦ शुरुआत ¦ البداية ¦ Début ¦ শুরু ¦ Начало ¦ Awal
+{n} peças ¦ {n} piezas ¦ {n} parts ¦ {n} 个部件 ¦ {n} पार्ट ¦ {n} قطع ¦ {n} pièces ¦ {n}টি পার্ট ¦ {n} дет. ¦ {n} part
+Abrir {n} arquivos ¦ Abrir {n} archivos ¦ Open {n} files ¦ 打开 {n} 个文件 ¦ {n} फ़ाइलें खोलें ¦ فتح ملفات: {n} ¦ Ouvrir {n} fichiers ¦ {n}টি ফাইল খুলুন ¦ Открыть файлы: {n} ¦ Buka {n} file
+Abrir {x} ¦ Abrir {x} ¦ Open {x} ¦ 打开 {x} ¦ {x} खोलें ¦ فتح {x} ¦ Ouvrir {x} ¦ {x} খুলুন ¦ Открыть {x} ¦ Buka {x}
+Adicionar {x} ¦ Añadir {x} ¦ Add {x} ¦ 添加 {x} ¦ {x} जोड़ें ¦ إضافة {x} ¦ Ajouter {x} ¦ {x} যোগ করুন ¦ Добавить {x} ¦ Tambah {x}
+Mover {w} ¦ Mover {w} ¦ Move {w} ¦ 移动 {w} ¦ {w} खिसकाएँ ¦ تحريك {w} ¦ Déplacer {w} ¦ {w} সরান ¦ Двигать {w} ¦ Pindahkan {w}
+Girar {n}° em {a}: {w} ¦ Girar {n}° en {a}: {w} ¦ Rotate {n}° around {a}: {w} ¦ 绕 {a} 旋转 {n}°：{w} ¦ {a} के चारों ओर {n}° घुमाएँ: {w} ¦ تدوير {n}° حول {a}: {w} ¦ Pivoter de {n}° autour de {a} : {w} ¦ {a} ঘিরে {n}° ঘোরান: {w} ¦ Повернуть на {n}° вокруг {a}: {w} ¦ Putar {n}° pada sumbu {a}: {w}
+Girar {w} ¦ Girar {w} ¦ Rotate {w} ¦ 旋转 {w} ¦ {w} घुमाएँ ¦ تدوير {w} ¦ Pivoter {w} ¦ {w} ঘোরান ¦ Вращать {w} ¦ Putar {w}
+Escala proporcional, {x}: {w} ¦ Escala proporcional, {x}: {w} ¦ Proportional scale, {x}: {w} ¦ 等比缩放，{x}：{w} ¦ समानुपाती अनुपात, {x}: {w} ¦ مقياس متناسب، {x}: {w} ¦ Échelle proportionnelle, {x} : {w} ¦ আনুপাতিক স্কেল, {x}: {w} ¦ Масштаб с пропорциями, {x}: {w} ¦ Skala proporsional, {x}: {w}
+Tamanho proporcional, {x}: {w} ¦ Tamaño proporcional, {x}: {w} ¦ Proportional size, {x}: {w} ¦ 等比大小，{x}：{w} ¦ समानुपाती आकार, {x}: {w} ¦ حجم متناسب، {x}: {w} ¦ Taille proportionnelle, {x} : {w} ¦ আনুপাতিক মাপ, {x}: {w} ¦ Размер с пропорциями, {x}: {w} ¦ Ukuran proporsional, {x}: {w}
+Escala {x}: {w} ¦ Escala {x}: {w} ¦ Scale {x}: {w} ¦ 比例 {x}：{w} ¦ अनुपात {x}: {w} ¦ المقياس {x}: {w} ¦ Échelle {x} : {w} ¦ স্কেল {x}: {w} ¦ Масштаб {x}: {w} ¦ Skala {x}: {w}
+Tamanho {x}: {w} ¦ Tamaño {x}: {w} ¦ Size {x}: {w} ¦ 大小 {x}：{w} ¦ आकार {x}: {w} ¦ الحجم {x}: {w} ¦ Taille {x} : {w} ¦ মাপ {x}: {w} ¦ Размер {x}: {w} ¦ Ukuran {x}: {w}
+Posição {x}: {w} ¦ Posición {x}: {w} ¦ Position {x}: {w} ¦ 位置 {x}：{w} ¦ स्थिति {x}: {w} ¦ الموضع {x}: {w} ¦ Position {x} : {w} ¦ অবস্থান {x}: {w} ¦ Положение {x}: {w} ¦ Posisi {x}: {w}
+Voltar ao tamanho original: {w} ¦ Volver al tamaño original: {w} ¦ Back to original size: {w} ¦ 恢复原始大小：{w} ¦ मूल आकार पर लौटें: {w} ¦ العودة إلى الحجم الأصلي: {w} ¦ Retour à la taille d'origine : {w} ¦ মূল মাপে ফেরা: {w} ¦ Вернуть исходный размер: {w} ¦ Kembali ke ukuran asli: {w}
+Escalar {w} ¦ Escalar {w} ¦ Scale {w} ¦ 缩放 {w} ¦ {w} का आकार बदलें ¦ تحجيم {w} ¦ Redimensionner {w} ¦ {w}-এর মাপ বদলান ¦ Масштабировать {w} ¦ Ubah skala {w}
+Preencher {w} ¦ Rellenar {w} ¦ Fill {w} ¦ 填充 {w} ¦ {w} भरें ¦ تعبئة {w} ¦ Remplir {w} ¦ {w} ভরাট করুন ¦ Залить {w} ¦ Isi {w}
+Desenhar {n} mm em {w} ¦ Dibujar {n} mm en {w} ¦ Draw {n} mm on {w} ¦ 在 {w} 上绘制 {n} mm ¦ {w} पर {n} मिमी बनाएँ ¦ رسم {n} مم على {w} ¦ Dessiner {n} mm sur {w} ¦ {w}-এ {n} মিমি আঁকুন ¦ Рисовать {n} мм на {w} ¦ Gambar {n} mm pada {w}
+Cortar {n} pedaços de {w} ¦ Cortar {n} trozos de {w} ¦ Cut {n} sections from {w} ¦ 从 {w} 切下 {n} 块 ¦ {w} से {n} टुकड़े काटें ¦ قص أجزاء ({n}) من {w} ¦ Couper {n} morceaux de {w} ¦ {w} থেকে {n}টি টুকরো কাটুন ¦ Отрезать куски ({n}): {w} ¦ Potong {n} potongan dari {w}
+Cortar pedaço de {w} ¦ Cortar trozo de {w} ¦ Cut section from {w} ¦ 从 {w} 切下一块 ¦ {w} से टुकड़ा काटें ¦ قص جزء من {w} ¦ Couper un morceau de {w} ¦ {w} থেকে টুকরো কাটুন ¦ Отрезать кусок: {w} ¦ Potong sebagian dari {w}
+Remover {n} pedaços de {w} ¦ Eliminar {n} trozos de {w} ¦ Remove {n} sections from {w} ¦ 从 {w} 移除 {n} 块 ¦ {w} से {n} टुकड़े हटाएँ ¦ إزالة أجزاء ({n}) من {w} ¦ Supprimer {n} morceaux de {w} ¦ {w} থেকে {n}টি টুকরো সরান ¦ Удалить куски ({n}): {w} ¦ Buang {n} potongan dari {w}
+Remover pedaço de {w} ¦ Eliminar trozo de {w} ¦ Remove section from {w} ¦ 从 {w} 移除一块 ¦ {w} से टुकड़ा हटाएँ ¦ إزالة جزء من {w} ¦ Supprimer un morceau de {w} ¦ {w} থেকে টুকরো সরান ¦ Удалить кусок: {w} ¦ Buang sebagian dari {w}
+Cortar {w} (tesoura) ¦ Cortar {w} (tijera) ¦ Cut {w} (scissors) ¦ 切割 {w}（剪刀） ¦ {w} काटें (कैंची) ¦ قص {w} (مقص) ¦ Couper {w} (ciseaux) ¦ {w} কাটুন (কাঁচি) ¦ Резать {w} (ножницы) ¦ Potong {w} (gunting)
+Cortar {w} (plano {a}) ¦ Cortar {w} (plano {a}) ¦ Cut {w} (plane {a}) ¦ 切割 {w}（平面 {a}） ¦ {w} काटें (तल {a}) ¦ قص {w} (المستوى {a}) ¦ Couper {w} (plan {a}) ¦ {w} কাটুন (তল {a}) ¦ Резать {w} (плоскость {a}) ¦ Potong {w} (bidang {a})
+Cortar {w} ({n} mm) ¦ Cortar {w} ({n} mm) ¦ Cut {w} ({n} mm) ¦ 切割 {w}（{n} mm） ¦ {w} काटें ({n} मिमी) ¦ قص {w} ({n} مم) ¦ Couper {w} ({n} mm) ¦ {w} কাটুন ({n} মিমি) ¦ Резать {w} ({n} мм) ¦ Potong {w} ({n} mm)
+Duplicar {w} ¦ Duplicar {w} ¦ Duplicate {w} ¦ 复制 {w} ¦ {w} की कॉपी बनाएँ ¦ تكرار {w} ¦ Dupliquer {w} ¦ {w} কপি করুন ¦ Дублировать {w} ¦ Duplikat {w}
+Separar as partes de {w} ¦ Separar las partes de {w} ¦ Split {w} into sections ¦ 拆分 {w} ¦ {w} को हिस्सों में बाँटें ¦ فصل {w} إلى أجزاء ¦ Séparer {w} en parties ¦ {w} অংশে ভাগ করুন ¦ Разделить {w} на части ¦ Pisahkan {w} menjadi bagian
+Excluir {w} ¦ Eliminar {w} ¦ Delete {w} ¦ 删除 {w} ¦ {w} मिटाएँ ¦ حذف {w} ¦ Supprimer {w} ¦ {w} মুছুন ¦ Удалить {w} ¦ Hapus {w}
+Pôr na mesa {w} ¦ A la cama {w} ¦ Drop to bed {w} ¦ 放到打印板 {w} ¦ {w} को बेड पर रखें ¦ وضع على اللوح: {w} ¦ Poser sur le plateau {w} ¦ {w} বেডে রাখুন ¦ На стол: {w} ¦ Taruh di meja {w}
+Centralizar {w} ¦ Centrar {w} ¦ Center {w} ¦ 居中 {w} ¦ {w} को बीच में लाएँ ¦ توسيط {w} ¦ Centrer {w} ¦ {w} মাঝখানে আনুন ¦ В центр: {w} ¦ Tengahkan {w}
+Espelhar {w} ¦ Reflejar {w} ¦ Mirror {w} ¦ 镜像 {w} ¦ {w} का प्रतिबिंब ¦ عكس {w} ¦ Miroir de {w} ¦ {w}-এর প্রতিবিম্ব ¦ Отразить {w} ¦ Cerminkan {w}
+Combinar {w} ¦ Combinar {w} ¦ Combine {w} ¦ 合并 {w} ¦ {w} जोड़ें ¦ دمج {w} ¦ Combiner {w} ¦ {w} জোড়া দিন ¦ Объединить {w} ¦ Gabungkan {w}
+Renomear {w} ¦ Renombrar {w} ¦ Rename {w} ¦ 重命名 {w} ¦ {w} का नाम बदलें ¦ إعادة تسمية {w} ¦ Renommer {w} ¦ {w}-এর নাম বদলান ¦ Переименовать {w} ¦ Ganti nama {w}
+Ocultar {w} ¦ Ocultar {w} ¦ Hide {w} ¦ 隐藏 {w} ¦ {w} छिपाएँ ¦ إخفاء {w} ¦ Masquer {w} ¦ {w} লুকান ¦ Скрыть {w} ¦ Sembunyikan {w}
+Mostrar {w} ¦ Mostrar {w} ¦ Show {w} ¦ 显示 {w} ¦ {w} दिखाएँ ¦ إظهار {w} ¦ Afficher {w} ¦ {w} দেখান ¦ Показать {w} ¦ Tampilkan {w}
+Mudar a cor de {w} ¦ Cambiar el color de {w} ¦ Change color of {w} ¦ 更改 {w} 的颜色 ¦ {w} का रंग बदलें ¦ تغيير لون {w} ¦ Changer la couleur de {w} ¦ {w}-এর রং বদলান ¦ Изменить цвет: {w} ¦ Ubah warna {w}
+Mudar cor da paleta ¦ Cambiar color de la paleta ¦ Change palette color ¦ 更改调色板颜色 ¦ पैलेट का रंग बदलें ¦ تغيير لون في اللوحة ¦ Changer une couleur de la palette ¦ প্যালেটের রং বদলান ¦ Изменить цвет палитры ¦ Ubah warna palet
+cópia ¦ copia ¦ copy ¦ 副本 ¦ कॉपी ¦ نسخة ¦ copie ¦ কপি ¦ копия ¦ salinan
+pedaço ¦ trozo ¦ section ¦ 切块 ¦ टुकड़ा ¦ جزء ¦ morceau ¦ টুকরো ¦ кусок ¦ potongan
+parte solta ¦ parte suelta ¦ loose part ¦ 脱落部分 ¦ अलग हिस्सा ¦ جزء منفصل ¦ partie détachée ¦ আলগা অংশ ¦ отдельная часть ¦ bagian lepas
+A linha não passou por cima de nenhuma peça. ¦ La línea no pasó por encima de ninguna pieza. ¦ The line did not cross any part. ¦ 线条没有经过任何部件。 ¦ रेखा किसी पार्ट से नहीं गुज़री। ¦ لم يعبر الخط أي قطعة. ¦ Le trait n'a traversé aucune pièce. ¦ রেখাটি কোনো পার্ট পার হয়নি। ¦ Линия не пересекла ни одной детали. ¦ Garis tidak melewati part mana pun.
+A linha não chegou a dividir a peça. Passe por cima dela de um lado ao outro. ¦ La línea no llegó a dividir la pieza. Crúzala de un lado al otro. ¦ The line did not split the part. Draw across it from one side to the other. ¦ 线条未能分割部件。请从一侧画到另一侧。 ¦ रेखा से पार्ट नहीं बँटा। उसे एक तरफ़ से दूसरी तरफ़ तक खींचें। ¦ لم يقسم الخط القطعة. ارسمه عبرها من جانب إلى آخر. ¦ Le trait n'a pas divisé la pièce. Traversez-la d'un côté à l'autre. ¦ রেখাটি পার্ট ভাগ করেনি। এক পাশ থেকে অন্য পাশ পর্যন্ত টানুন। ¦ Линия не разделила деталь. Проведите её через деталь от края до края. ¦ Garis tidak membelah part. Tarik garis melintasinya dari satu sisi ke sisi lain.
+Cortado! A parte menor está selecionada: arraste para separar ou tecle Delete para excluir. ¦ ¡Cortado! La parte menor está seleccionada: arrástrala para separarla o pulsa Supr para eliminarla. ¦ Cut! The smaller part is selected: drag to separate it or press Delete to remove it. ¦ 已切割！较小的部分已选中：拖动可分离，按 Delete 可删除。 ¦ कट गया! छोटा भाग चुना हुआ है: अलग करने के लिए खींचें या हटाने के लिए Delete दबाएँ। ¦ تم القص! الجزء الأصغر محدد: اسحبه لفصله أو اضغط Delete لإزالته. ¦ Coupé ! La plus petite partie est sélectionnée : faites-la glisser pour la séparer ou appuyez sur Suppr pour l'enlever. ¦ কাটা হয়েছে! ছোট ভাগটি নির্বাচিত: আলাদা করতে টানুন বা সরাতে Delete চাপুন। ¦ Разрезано! Выбрана меньшая часть: перетащите её или нажмите Delete, чтобы удалить. ¦ Terpotong! Bagian yang lebih kecil terpilih: seret untuk memisahkannya atau tekan Delete untuk menghapusnya.
+O contorno não está em cima de nenhuma peça. ¦ El contorno no está sobre ninguna pieza. ¦ The outline is not over any part. ¦ 轮廓不在任何部件上。 ¦ रूपरेखा किसी पार्ट के ऊपर नहीं है। ¦ المحيط ليس فوق أي قطعة. ¦ Le contour n'est sur aucune pièce. ¦ রূপরেখাটি কোনো পার্টের উপর নেই। ¦ Контур не попал ни на одну деталь. ¦ Kontur tidak berada di atas part mana pun.
+O corte não separou nada: a área cobre a peça inteira ou não encosta nela. ¦ El corte no separó nada: el área cubre toda la pieza o no la toca. ¦ The cut separated nothing: the area covers the whole part or does not touch it. ¦ 没有切下任何内容：区域覆盖了整个部件或未接触到它。 ¦ कटाई से कुछ अलग नहीं हुआ: क्षेत्र पूरे पार्ट को ढकता है या उसे छूता नहीं। ¦ لم يفصل القص شيئًا: المنطقة تغطي القطعة كلها أو لا تلمسها. ¦ La coupe n'a rien séparé : la zone couvre toute la pièce ou ne la touche pas. ¦ কাটায় কিছু আলাদা হয়নি: এলাকাটি পুরো পার্ট ঢাকে বা ছোঁয় না। ¦ Вырез ничего не отделил: область закрывает всю деталь или не касается её. ¦ Potongan tidak memisahkan apa pun: area menutupi seluruh part atau tidak menyentuhnya.
+Removido. Você pode continuar cortando. ¦ Eliminado. Puedes seguir cortando. ¦ Removed. You can keep cutting. ¦ 已移除。您可以继续切割。 ¦ हटाया गया। आप काटना जारी रख सकते हैं। ¦ تمت الإزالة. يمكنك متابعة القص. ¦ Supprimé. Vous pouvez continuer à couper. ¦ সরানো হয়েছে। আপনি কাটা চালিয়ে যেতে পারেন। ¦ Удалено. Можно резать дальше. ¦ Dibuang. Anda bisa terus memotong.
+uma parte se soltou ¦ una parte se soltó ¦ one part came loose ¦ 有 1 个部分脱落 ¦ एक हिस्सा अलग हो गया ¦ انفصل جزء واحد ¦ une partie s'est détachée ¦ একটি অংশ আলগা হয়েছে ¦ отделилась одна часть ¦ satu bagian terlepas
+{n} partes se soltaram ¦ {n} partes se soltaron ¦ {n} parts came loose ¦ 有 {n} 个部分脱落 ¦ {n} हिस्से अलग हो गए ¦ انفصلت أجزاء عددها {n} ¦ {n} parties se sont détachées ¦ {n}টি অংশ আলগা হয়েছে ¦ отделилось частей: {n} ¦ {n} bagian terlepas
+Removido, e {t} da peça. O que se soltou está selecionado: tecle Delete para excluir ou arraste para mover. ¦ Eliminado, y {t} de la pieza. Lo que se soltó está seleccionado: pulsa Supr para eliminarlo o arrástralo para moverlo. ¦ Removed, and {t}. What came loose is selected: press Delete to remove it or drag to move it. ¦ 已移除，{t}。脱落的部分已选中：按 Delete 删除，或拖动以移动。 ¦ हटाया गया, और {t}। अलग हुआ भाग चुना हुआ है: हटाने के लिए Delete दबाएँ या खिसकाने के लिए खींचें। ¦ تمت الإزالة، و{t}. ما انفصل محدد: اضغط Delete لإزالته أو اسحبه لتحريكه. ¦ Supprimé, et {t}. Ce qui s'est détaché est sélectionné : appuyez sur Suppr pour l'enlever ou faites-le glisser. ¦ সরানো হয়েছে, এবং {t}। আলগা অংশ নির্বাচিত: সরাতে Delete চাপুন বা জায়গা বদলাতে টানুন। ¦ Удалено, и {t}. Отделившееся выбрано: нажмите Delete, чтобы удалить, или перетащите. ¦ Dibuang, dan {t}. Yang terlepas sudah terpilih: tekan Delete untuk menghapus atau seret untuk memindahkan.
+Cortado, e {t} da peça. O que se soltou está selecionado: tecle Delete para excluir ou arraste para mover. ¦ Cortado, y {t} de la pieza. Lo que se soltó está seleccionado: pulsa Supr para eliminarlo o arrástralo para moverlo. ¦ Cut, and {t}. What came loose is selected: press Delete to remove it or drag to move it. ¦ 已切割，{t}。脱落的部分已选中：按 Delete 删除，或拖动以移动。 ¦ काटा गया, और {t}। अलग हुआ भाग चुना हुआ है: हटाने के लिए Delete दबाएँ या खिसकाने के लिए खींचें। ¦ تم القص، و{t}. ما انفصل محدد: اضغط Delete لإزالته أو اسحبه لتحريكه. ¦ Coupé, et {t}. Ce qui s'est détaché est sélectionné : appuyez sur Suppr pour l'enlever ou faites-le glisser. ¦ কাটা হয়েছে, এবং {t}। আলগা অংশ নির্বাচিত: সরাতে Delete চাপুন বা জায়গা বদলাতে টানুন। ¦ Разрезано, и {t}. Отделившееся выбрано: нажмите Delete, чтобы удалить, или перетащите. ¦ Terpotong, dan {t}. Yang terlepas sudah terpilih: tekan Delete untuk menghapus atau seret untuk memindahkan.
+Separado e selecionado: arraste para mover ou tecle Delete para excluir.{r} ¦ Separado y seleccionado: arrastra para mover o pulsa Supr para eliminar.{r} ¦ Separated and selected: drag to move or press Delete to remove.{r} ¦ 已分离并选中：拖动以移动，或按 Delete 删除。{r} ¦ अलग करके चुना गया: खिसकाने के लिए खींचें या हटाने के लिए Delete दबाएँ।{r} ¦ تم الفصل والتحديد: اسحب للتحريك أو اضغط Delete للإزالة.{r} ¦ Séparé et sélectionné : faites glisser pour déplacer ou appuyez sur Suppr pour enlever.{r} ¦ আলাদা করে নির্বাচন করা হয়েছে: জায়গা বদলাতে টানুন বা সরাতে Delete চাপুন।{r} ¦ Отделено и выбрано: перетащите или нажмите Delete, чтобы удалить.{r} ¦ Dipisahkan dan terpilih: seret untuk memindahkan atau tekan Delete untuk menghapus.{r}
+Além disso, {t} da peça; veja na lista de peças. ¦ Además, {t} de la pieza; mira la lista de piezas. ¦ Also, {t}; see the parts list. ¦ 另外，{t}；请查看部件列表。 ¦ साथ ही, {t}; पार्ट की सूची देखें। ¦ كما {t}؛ انظر قائمة القطع. ¦ De plus, {t} ; voyez la liste des pièces. ¦ এছাড়া {t}; পার্টের তালিকা দেখুন। ¦ Кроме того, {t}; смотрите список деталей. ¦ Selain itu, {t}; lihat daftar part.
+Arraste para desenhar a linha. ¦ Arrastra para dibujar la línea. ¦ Drag to draw the line. ¦ 拖动以绘制线条。 ¦ रेखा बनाने के लिए खींचें। ¦ اسحب لرسم الخط. ¦ Faites glisser pour tracer le trait. ¦ রেখা আঁকতে টানুন। ¦ Ведите мышью, чтобы нарисовать линию. ¦ Seret untuk menggambar garis.
+O traço ficou todo dentro da peça. Puxe a linha para fora dela. ¦ El trazo quedó todo dentro de la pieza. Lleva la línea hacia afuera. ¦ The stroke is entirely inside the part. Pull the line out of it. ¦ 线条完全在部件内部。请将线条拉到部件外。 ¦ रेखा पूरी तरह पार्ट के अंदर है। उसे बाहर तक खींचें। ¦ الخط كله داخل القطعة. اسحبه إلى خارجها. ¦ Le trait est entièrement dans la pièce. Tirez-le vers l'extérieur. ¦ রেখাটি পুরোপুরি পার্টের ভেতরে। বাইরে পর্যন্ত টানুন। ¦ Линия целиком внутри детали. Вытяните её наружу. ¦ Goresan seluruhnya di dalam part. Tarik garis ke luar.
+Desenhado com {n} mm de altura, igual à peça. ¦ Dibujado con {n} mm de altura, igual que la pieza. ¦ Drawn {n} mm high, same as the part. ¦ 已绘制，高度 {n} mm，与部件相同。 ¦ {n} मिमी ऊँचाई के साथ बनाया गया, पार्ट के बराबर। ¦ رُسم بارتفاع {n} مم، مثل القطعة. ¦ Dessiné avec {n} mm de hauteur, comme la pièce. ¦ {n} মিমি উচ্চতায় আঁকা হয়েছে, পার্টের সমান। ¦ Нарисовано высотой {n} мм, как у детали. ¦ Digambar setinggi {n} mm, sama dengan part.
+Comece a linha em cima de uma peça. ¦ Empieza la línea sobre una pieza. ¦ Start the line on a part. ¦ 请从部件上开始画线。 ¦ रेखा किसी पार्ट पर शुरू करें। ¦ ابدأ الخط فوق قطعة. ¦ Commencez le trait sur une pièce. ¦ রেখাটি একটি পার্টের উপর শুরু করুন। ¦ Начните линию на детали. ¦ Mulai garis di atas sebuah part.
+Não há nada para cortar. ¦ No hay nada que cortar. ¦ There is nothing to cut. ¦ 没有可切割的内容。 ¦ काटने के लिए कुछ नहीं है। ¦ لا يوجد ما يُقص. ¦ Il n'y a rien à couper. ¦ কাটার কিছু নেই। ¦ Резать нечего. ¦ Tidak ada yang bisa dipotong.
+O traço não passou por cima de nenhuma peça. ¦ El trazo no pasó por encima de ninguna pieza. ¦ The stroke did not cross any part. ¦ 笔画没有经过任何部件。 ¦ खींची गई रेखा किसी पार्ट से नहीं गुज़री। ¦ لم يعبر الخط المرسوم أي قطعة. ¦ Le trait n'a traversé aucune pièce. ¦ আঁকা দাগটি কোনো পার্ট পার হয়নি। ¦ Линия не пересекла ни одной детали. ¦ Goresan tidak melewati part mana pun.
+O corte não atingiu a peça. Tente um diâmetro maior. ¦ El corte no alcanzó la pieza. Prueba un diámetro mayor. ¦ The cut did not reach the part. Try a larger diameter. ¦ 切割未触及部件。请尝试更大的直径。 ¦ कटाई पार्ट तक नहीं पहुँची। बड़ा व्यास आज़माएँ। ¦ لم يصل القص إلى القطعة. جرّب قطرًا أكبر. ¦ La coupe n'a pas atteint la pièce. Essayez un diamètre plus grand. ¦ কাটা পার্ট পর্যন্ত পৌঁছায়নি। বড় ব্যাস চেষ্টা করুন। ¦ Вырез не достал до детали. Попробуйте диаметр побольше. ¦ Potongan tidak mencapai part. Coba diameter yang lebih besar.
+O corte não passa por nenhuma peça. ¦ El corte no pasa por ninguna pieza. ¦ The cut does not cross any part. ¦ 切割未经过任何部件。 ¦ कटाई किसी पार्ट से नहीं गुज़रती। ¦ القص لا يعبر أي قطعة. ¦ La coupe ne traverse aucune pièce. ¦ কাটা কোনো পার্ট পার হয় না। ¦ Разрез не пересекает ни одной детали. ¦ Potongan tidak melewati part mana pun.
+Cortado em duas partes. A parte A está selecionada: arraste para separar. ¦ Cortado en dos partes. La parte A está seleccionada: arrástrala para separarla. ¦ Cut into two parts. Part A is selected: drag to separate it. ¦ 已切成两部分。A 部分已选中：拖动以分离。 ¦ दो पार्ट में कट गया। भाग A चुना हुआ है: अलग करने के लिए खींचें। ¦ قُصّت إلى قطعتين. الجزء A محدد: اسحبه لفصله. ¦ Coupé en deux pièces. La partie A est sélectionnée : faites-la glisser pour la séparer. ¦ দুটি পার্টে কাটা হয়েছে। ভাগ A নির্বাচিত: আলাদা করতে টানুন। ¦ Разрезано на две детали. Часть A выбрана: перетащите её, чтобы отделить. ¦ Terpotong menjadi dua part. Bagian A terpilih: seret untuk memisahkannya.
+Algo deu errado. ¦ Algo salió mal. ¦ Something went wrong. ¦ 出了点问题。 ¦ कुछ गड़बड़ हो गई। ¦ حدث خطأ ما. ¦ Un problème est survenu. ¦ কিছু একটা ভুল হয়েছে। ¦ Что-то пошло не так. ¦ Terjadi kesalahan.
+Descartar o projeto atual? ¦ ¿Descartar el proyecto actual? ¦ Discard the current project? ¦ 放弃当前项目？ ¦ मौजूदा प्रोजेक्ट छोड़ दें? ¦ هل تريد تجاهل المشروع الحالي؟ ¦ Abandonner le projet actuel ? ¦ বর্তমান প্রজেক্ট বাদ দেবেন? ¦ Отказаться от текущего проекта? ¦ Buang proyek saat ini?
+Selecione pelo menos duas peças com Shift+clique, sendo uma delas sólida. ¦ Selecciona al menos dos piezas con Shift+clic, una de ellas sólida. ¦ Select at least two parts with Shift+click, one of them solid. ¦ 请用 Shift+点击至少选择两个部件，其中一个须为实体。 ¦ Shift+क्लिक से कम से कम दो पार्ट चुनें, जिनमें एक ठोस हो। ¦ حدد قطعتين على الأقل بواسطة Shift+نقرة، على أن تكون إحداهما مصمتة. ¦ Sélectionnez au moins deux pièces avec Maj+clic, dont une pleine. ¦ Shift+ক্লিকে অন্তত দুটি পার্ট নির্বাচন করুন, যার একটি নিরেট। ¦ Выберите хотя бы две детали через Shift+щелчок, одна из них должна быть сплошной. ¦ Pilih minimal dua part dengan Shift+klik, salah satunya padat.
+O furo apagou a peça inteira. ¦ El agujero borró toda la pieza. ¦ The hole erased the whole part. ¦ 孔把整个部件都去除了。 ¦ छेद ने पूरा पार्ट मिटा दिया। ¦ أزال الثقب القطعة كلها. ¦ Le trou a effacé toute la pièce. ¦ ছিদ্রটি পুরো পার্ট মুছে দিয়েছে। ¦ Отверстие удалило всю деталь. ¦ Lubang menghapus seluruh part.
+Não há peças visíveis para salvar. ¦ No hay piezas visibles para guardar. ¦ There are no visible parts to save. ¦ 没有可保存的可见部件。 ¦ सहेजने के लिए कोई दिखने वाला पार्ट नहीं है। ¦ لا توجد قطع ظاهرة لحفظها. ¦ Il n'y a aucune pièce visible à enregistrer. ¦ সেভ করার মতো দৃশ্যমান পার্ট নেই। ¦ Нет видимых деталей для сохранения. ¦ Tidak ada part terlihat untuk disimpan.
+STL salvo (só a forma, sem cores).{r} ¦ STL guardado (solo la forma, sin colores).{r} ¦ STL saved (shape only, no colors).{r} ¦ STL 已保存（仅形状，无颜色）。{r} ¦ STL सहेजा गया (केवल आकृति, बिना रंग)।{r} ¦ حُفظ STL (الشكل فقط، بدون ألوان).{r} ¦ STL enregistré (forme seule, sans couleurs).{r} ¦ STL সেভ হয়েছে (শুধু আকৃতি, রং ছাড়া)।{r} ¦ STL сохранён (только форма, без цветов).{r} ¦ STL disimpan (hanya bentuk, tanpa warna).{r}
+3MF salvo com {n} cor(es).{r} ¦ 3MF guardado con {n} color(es).{r} ¦ 3MF saved with {n} color(s).{r} ¦ 3MF 已保存，含 {n} 种颜色。{r} ¦ 3MF {n} रंग के साथ सहेजा गया।{r} ¦ حُفظ 3MF، عدد الألوان: {n}.{r} ¦ 3MF enregistré avec {n} couleur(s).{r} ¦ 3MF {n}টি রংসহ সেভ হয়েছে।{r} ¦ 3MF сохранён, цветов: {n}.{r} ¦ 3MF disimpan dengan {n} warna.{r}
+Aberto. A malha tem falhas: dá para colorir, mas Combinar e Cortar podem não funcionar. ¦ Abierto. La malla tiene fallos: se puede colorear, pero Combinar y Cortar pueden no funcionar. ¦ Opened. The mesh has flaws: you can color it, but Combine and Cut may not work. ¦ 已打开。网格有缺陷：可以上色，但“合并”和“切割”可能无法使用。 ¦ खुल गया। मेश में खामियाँ हैं: रंग सकते हैं, पर जोड़ना और काटना शायद काम न करे। ¦ تم الفتح. في الشبكة عيوب: يمكنك تلوينها، لكن قد لا يعمل الدمج والقص. ¦ Ouvert. Le maillage a des défauts : vous pouvez le colorer, mais Combiner et Couper peuvent échouer. ¦ খোলা হয়েছে। মেশে ত্রুটি আছে: রং করা যাবে, তবে জোড়া দেওয়া ও কাটা কাজ না-ও করতে পারে। ¦ Открыто. В сетке есть дефекты: её можно красить, но «Объединить» и «Резка» могут не сработать. ¦ Terbuka. Mesh memiliki cacat: bisa diwarnai, tetapi Gabungkan dan Potong mungkin tidak berfungsi.
+Aberto. As bordas da pintura feita no Bambu Studio foram simplificadas. ¦ Abierto. Los bordes de la pintura hecha en Bambu Studio se simplificaron. ¦ Opened. The edges of the painting done in Bambu Studio were simplified. ¦ 已打开。在 Bambu Studio 中绘制的颜色边缘已被简化。 ¦ खुल गया। Bambu Studio में की गई रंगाई के किनारे सरल किए गए। ¦ تم الفتح. بُسّطت حواف التلوين المنفذ في Bambu Studio. ¦ Ouvert. Les bords de la peinture faite dans Bambu Studio ont été simplifiés. ¦ খোলা হয়েছে। Bambu Studio-তে করা রঙের কিনারা সরল করা হয়েছে। ¦ Открыто. Края раскраски из Bambu Studio упрощены. ¦ Terbuka. Tepi lukisan dari Bambu Studio disederhanakan.
+Aberto: {n} peça(s). ¦ Abierto: {n} pieza(s). ¦ Opened: {n} part(s). ¦ 已打开：{n} 个部件。 ¦ खुल गया: {n} पार्ट। ¦ تم الفتح، عدد القطع: {n}. ¦ Ouvert : {n} pièce(s). ¦ খোলা হয়েছে: {n}টি পার্ট। ¦ Открыто деталей: {n}. ¦ Terbuka: {n} part.
+Formato .{x} não suportado. Use STL, OBJ ou 3MF. ¦ Formato .{x} no compatible. Usa STL, OBJ o 3MF. ¦ Format .{x} is not supported. Use STL, OBJ or 3MF. ¦ 不支持 .{x} 格式。请使用 STL、OBJ 或 3MF。 ¦ .{x} फ़ॉर्मेट समर्थित नहीं है। STL, OBJ या 3MF का उपयोग करें। ¦ الصيغة .{x} غير مدعومة. استخدم STL أو OBJ أو 3MF. ¦ Le format .{x} n'est pas pris en charge. Utilisez STL, OBJ ou 3MF. ¦ .{x} ফরম্যাট সমর্থিত নয়। STL, OBJ বা 3MF ব্যবহার করুন। ¦ Формат .{x} не поддерживается. Используйте STL, OBJ или 3MF. ¦ Format .{x} tidak didukung. Gunakan STL, OBJ, atau 3MF.
+"{x}" não tem triângulos. ¦ "{x}" no tiene triángulos. ¦ "{x}" has no triangles. ¦ “{x}”没有三角面。 ¦ "{x}" में कोई त्रिभुज नहीं है। ¦ لا يحتوي «{x}» على مثلثات. ¦ « {x} » ne contient aucun triangle. ¦ "{x}"-এ কোনো ত্রিভুজ নেই। ¦ В «{x}» нет треугольников. ¦ "{x}" tidak memiliki segitiga.
+Este 3MF não tem modelo 3D dentro. ¦ Este 3MF no contiene un modelo 3D. ¦ This 3MF has no 3D model inside. ¦ 此 3MF 中没有 3D 模型。 ¦ इस 3MF में कोई 3D मॉडल नहीं है। ¦ لا يحتوي ملف 3MF هذا على نموذج ثلاثي الأبعاد. ¦ Ce 3MF ne contient pas de modèle 3D. ¦ এই 3MF-এ কোনো 3D মডেল নেই। ¦ В этом 3MF нет 3D-модели. ¦ 3MF ini tidak berisi model 3D.
+Não encontrei nenhuma peça neste 3MF. ¦ No encontré ninguna pieza en este 3MF. ¦ No parts were found in this 3MF. ¦ 在此 3MF 中未找到任何部件。 ¦ इस 3MF में कोई पार्ट नहीं मिला। ¦ لم يُعثر على قطع في ملف 3MF هذا. ¦ Aucune pièce trouvée dans ce 3MF. ¦ এই 3MF-এ কোনো পার্ট পাওয়া যায়নি। ¦ В этом 3MF не найдено деталей. ¦ Tidak ditemukan part dalam 3MF ini.
+"{x}" tem a malha aberta ou com defeito. Repare no Bambu Studio (botão direito → Reparar) e abra de novo. ¦ "{x}" tiene la malla abierta o dañada. Repárala en Bambu Studio (clic derecho → Reparar) y ábrela de nuevo. ¦ "{x}" has an open or damaged mesh. Repair it in Bambu Studio (right-click → Repair) and open it again. ¦ “{x}”的网格未闭合或已损坏。请在 Bambu Studio 中修复（右键 → 修复）后重新打开。 ¦ "{x}" का मेश खुला या ख़राब है। Bambu Studio में ठीक करें (राइट-क्लिक → Repair) और फिर खोलें। ¦ شبكة «{x}» مفتوحة أو تالفة. أصلحها في Bambu Studio (النقر الأيمن ← إصلاح) ثم افتحها من جديد. ¦ « {x} » a un maillage ouvert ou endommagé. Réparez-le dans Bambu Studio (clic droit → Réparer) et ouvrez-le de nouveau. ¦ "{x}"-এর মেশ খোলা বা ক্ষতিগ্রস্ত। Bambu Studio-তে ঠিক করে (রাইট-ক্লিক → Repair) আবার খুলুন। ¦ У «{x}» открытая или повреждённая сетка. Исправьте её в Bambu Studio (правая кнопка → Исправить) и откройте снова. ¦ "{x}" memiliki mesh terbuka atau rusak. Perbaiki di Bambu Studio (klik kanan → Perbaiki) lalu buka lagi.
+{t} em mm ¦ {t} en mm ¦ {t} in mm ¦ {t} (mm) ¦ {t}, मिमी में ¦ {t} بالمليمتر ¦ {t} en mm ¦ {t}, মিমি ¦ {t} в мм ¦ {t} dalam mm
+Ajuda ¦ Ayuda ¦ Help ¦ 帮助 ¦ मदद ¦ المساعدة ¦ Aide ¦ সাহায্য ¦ Справка ¦ Bantuan
+Fechar a ajuda (Esc) ¦ Cerrar la ayuda (Esc) ¦ Close help (Esc) ¦ 关闭帮助 (Esc) ¦ मदद बंद करें (Esc) ¦ إغلاق المساعدة (Esc) ¦ Fermer l'aide (Échap) ¦ সাহায্য বন্ধ করুন (Esc) ¦ Закрыть справку (Esc) ¦ Tutup bantuan (Esc)
+Fechar a ajuda ¦ Cerrar la ayuda ¦ Close help ¦ 关闭帮助 ¦ मदद बंद करें ¦ إغلاق المساعدة ¦ Fermer l'aide ¦ সাহায্য বন্ধ করুন ¦ Закрыть справку ¦ Tutup bantuan
+Escreva sua dúvida ¦ Escribe tu duda ¦ Type your question ¦ 输入您的问题 ¦ अपना सवाल लिखें ¦ اكتب سؤالك ¦ Écrivez votre question ¦ আপনার প্রশ্ন লিখুন ¦ Введите вопрос ¦ Ketik pertanyaan Anda
+Perguntar ¦ Preguntar ¦ Ask ¦ 提问 ¦ पूछें ¦ اسأل ¦ Demander ¦ জিজ্ঞাসা ¦ Спросить ¦ Tanya
+Desenho de exemplo ¦ Dibujo de ejemplo ¦ Example drawing ¦ 示例图 ¦ उदाहरण चित्र ¦ رسم توضيحي ¦ Dessin d'exemple ¦ উদাহরণ চিত্র ¦ Пример на рисунке ¦ Gambar contoh
+Veja também ¦ Ver también ¦ See also ¦ 另请参阅 ¦ यह भी देखें ¦ انظر أيضًا ¦ Voir aussi ¦ আরও দেখুন ¦ Смотрите также ¦ Lihat juga
+Perguntas comuns ¦ Preguntas frecuentes ¦ Common questions ¦ 常见问题 ¦ आम सवाल ¦ أسئلة شائعة ¦ Questions fréquentes ¦ সাধারণ প্রশ্ন ¦ Частые вопросы ¦ Pertanyaan umum
+Passe o mouse em qualquer opção para ver uma explicação curta. Clique nela para ver a explicação completa aqui. ¦ Pasa el ratón por cualquier opción para ver una explicación corta. Haz clic en ella para ver la explicación completa aquí. ¦ Point at any option to see a short explanation. Click it to see the full explanation here. ¦ 将鼠标移到任意选项上可查看简短说明，点击则在此显示完整说明。 ¦ छोटी जानकारी के लिए किसी भी विकल्प पर माउस ले जाएँ। पूरी जानकारी यहाँ देखने के लिए उस पर क्लिक करें। ¦ مرّر المؤشر فوق أي خيار لترى شرحًا قصيرًا. انقره لقراءة الشرح الكامل هنا. ¦ Passez la souris sur une option pour voir une courte explication. Cliquez dessus pour lire l'explication complète ici. ¦ সংক্ষিপ্ত ব্যাখ্যা দেখতে যেকোনো বিকল্পের উপর মাউস রাখুন। পুরো ব্যাখ্যা এখানে দেখতে তাতে ক্লিক করুন। ¦ Наведите мышь на любую кнопку, чтобы увидеть краткое пояснение. Щёлкните её, чтобы прочитать полное здесь. ¦ Arahkan mouse ke opsi mana pun untuk melihat penjelasan singkat. Klik untuk melihat penjelasan lengkapnya di sini.
+Com a ajuda aberta, os botões só explicam: nada é alterado na sua peça. ¦ Con la ayuda abierta, los botones solo explican: nada cambia en tu pieza. ¦ While help is open, buttons only explain: nothing changes in your part. ¦ 帮助打开时，按钮只做说明，不会更改您的部件。 ¦ मदद खुली होने पर बटन केवल समझाते हैं: आपके पार्ट में कुछ नहीं बदलता। ¦ عندما تكون المساعدة مفتوحة فإن الأزرار تشرح فقط: لا يتغير شيء في قطعتك. ¦ Quand l'aide est ouverte, les boutons ne font qu'expliquer : rien ne change dans votre pièce. ¦ সাহায্য খোলা থাকলে বোতামগুলো শুধু ব্যাখ্যা করে: আপনার পার্টে কিছু বদলায় না। ¦ Пока справка открыта, кнопки только объясняют: деталь не меняется. ¦ Saat bantuan terbuka, tombol hanya menjelaskan: tidak ada yang berubah pada part Anda.
+Esta opção aparece depois que você escolhe a ferramenta que está piscando. ¦ Esta opción aparece después de elegir la herramienta que parpadea. ¦ This option appears after you choose the flashing tool. ¦ 选择正在闪烁的工具后，才会出现此选项。 ¦ यह विकल्प चमकते हुए टूल को चुनने के बाद दिखता है। ¦ يظهر هذا الخيار بعد اختيار الأداة الوامضة. ¦ Cette option apparaît après avoir choisi l'outil qui clignote. ¦ যে টুলটি জ্বলছে-নিভছে সেটি বাছার পর এই বিকল্প দেখা যায়। ¦ Эта функция появляется после выбора мигающего инструмента. ¦ Opsi ini muncul setelah Anda memilih alat yang berkedip.
+Esta opção ainda não está na tela. Ela aparece quando puder ser usada, por exemplo com uma peça selecionada. ¦ Esta opción aún no está en pantalla. Aparece cuando se pueda usar, por ejemplo con una pieza seleccionada. ¦ This option is not on screen yet. It appears when it can be used, for example with a part selected. ¦ 此选项尚未显示。可以使用时才会出现，例如选中部件后。 ¦ यह विकल्प अभी स्क्रीन पर नहीं है। जब उपयोग हो सके तब दिखता है, जैसे कोई पार्ट चुनने पर। ¦ هذا الخيار غير ظاهر بعد. يظهر عندما يمكن استخدامه، مثلًا عند تحديد قطعة. ¦ Cette option n'est pas encore à l'écran. Elle apparaît quand elle est utilisable, par exemple avec une pièce sélectionnée. ¦ এই বিকল্প এখনও পর্দায় নেই। ব্যবহার করা গেলে দেখা যাবে, যেমন কোনো পার্ট নির্বাচন করলে। ¦ Этой функции пока нет на экране. Она появится, когда её можно будет использовать, например при выбранной детали. ¦ Opsi ini belum ada di layar. Ia muncul saat bisa dipakai, misalnya ketika ada part yang dipilih.
+Não encontrei esse assunto. Tente com outras palavras, como "furar", "pintar" ou "salvar", ou escolha abaixo. ¦ No encontré ese tema. Prueba con otras palabras, como "agujero", "pintar" o "guardar", o elige abajo. ¦ I could not find that. Try other words, such as "hole", "paint" or "save", or choose below. ¦ 没有找到相关内容。请换个说法，例如"打孔"、"上色"或"保存"，或从下面选择。 ¦ यह विषय नहीं मिला। "छेद", "रंगना" या "सहेजना" जैसे दूसरे शब्द आज़माएँ, या नीचे से चुनें। ¦ لم أجد هذا الموضوع. جرّب كلمات أخرى مثل «ثقب» أو «تلوين» أو «حفظ»، أو اختر من الأسفل. ¦ Je n'ai pas trouvé ce sujet. Essayez d'autres mots, comme « trou », « peindre » ou « enregistrer », ou choisissez ci-dessous. ¦ বিষয়টি পাওয়া যায়নি। "ছিদ্র", "রং" বা "সেভ"-এর মতো অন্য শব্দ চেষ্টা করুন, অথবা নিচ থেকে বাছুন। ¦ Ничего не найдено. Попробуйте другие слова, например «отверстие», «покрасить» или «сохранить», или выберите ниже. ¦ Topik itu tidak ditemukan. Coba kata lain, seperti "lubang", "warna", atau "simpan", atau pilih di bawah.
+Bem-vindo de volta ¦ Hola de nuevo ¦ Welcome back ¦ 欢迎回来 ¦ फिर से स्वागत है ¦ أهلًا بعودتك ¦ Bon retour ¦ আবার স্বাগতম ¦ С возвращением ¦ Selamat datang kembali
+Continuar o último projeto ¦ Continuar el último proyecto ¦ Continue the last project ¦ 继续上次的项目 ¦ पिछला प्रोजेक्ट जारी रखें ¦ متابعة المشروع الأخير ¦ Continuer le dernier projet ¦ শেষ প্রজেক্ট চালিয়ে যান ¦ Продолжить последний проект ¦ Lanjutkan proyek terakhir
+Começar um projeto novo ¦ Empezar un proyecto nuevo ¦ Start a new project ¦ 开始新项目 ¦ नया प्रोजेक्ट शुरू करें ¦ بدء مشروع جديد ¦ Commencer un nouveau projet ¦ নতুন প্রজেক্ট শুরু করুন ¦ Начать новый проект ¦ Mulai proyek baru
+O último continua guardado até você criar algo novo. ¦ El último sigue guardado hasta que crees algo nuevo. ¦ The last one stays stored until you create something new. ¦ 在您创建新内容之前，上次的项目会一直保留。 ¦ जब तक आप कुछ नया नहीं बनाते, पिछला प्रोजेक्ट रखा रहेगा। ¦ يبقى المشروع الأخير محفوظًا حتى تنشئ شيئًا جديدًا. ¦ Le dernier reste gardé jusqu'à ce que vous créiez quelque chose. ¦ নতুন কিছু না বানানো পর্যন্ত শেষ প্রজেক্টটি রাখা থাকবে। ¦ Последний проект хранится, пока вы не создадите что-то новое. ¦ Proyek terakhir tetap tersimpan sampai Anda membuat sesuatu yang baru.
+1 peça ¦ 1 pieza ¦ 1 part ¦ 1 个部件 ¦ 1 पार्ट ¦ قطعة واحدة ¦ 1 pièce ¦ 1টি পার্ট ¦ 1 деталь ¦ 1 part
+Projeto recuperado ¦ Proyecto recuperado ¦ Project restored ¦ 已恢复项目 ¦ प्रोजेक्ट वापस लाया गया ¦ استُعيد المشروع ¦ Projet restauré ¦ প্রজেক্ট ফেরানো হয়েছে ¦ Проект восстановлен ¦ Proyek dipulihkan
+Projeto recuperado. Pode continuar de onde parou. ¦ Proyecto recuperado. Puedes seguir donde lo dejaste. ¦ Project restored. You can pick up where you left off. ¦ 项目已恢复，您可以继续之前的工作。 ¦ प्रोजेक्ट वापस लाया गया। जहाँ छोड़ा था वहीं से जारी रखें। ¦ استُعيد المشروع. يمكنك المتابعة من حيث توقفت. ¦ Projet restauré. Vous pouvez reprendre où vous en étiez. ¦ প্রজেক্ট ফেরানো হয়েছে। যেখানে ছেড়েছিলেন সেখান থেকে চালিয়ে যান। ¦ Проект восстановлен. Можно продолжать с того же места. ¦ Proyek dipulihkan. Anda bisa melanjutkan dari tempat terakhir.
+Não consegui recuperar o último projeto. ¦ No pude recuperar el último proyecto. ¦ Could not restore the last project. ¦ 无法恢复上次的项目。 ¦ पिछला प्रोजेक्ट वापस नहीं लाया जा सका। ¦ تعذّرت استعادة المشروع الأخير. ¦ Impossible de restaurer le dernier projet. ¦ শেষ প্রজেক্ট ফেরানো যায়নি। ¦ Не удалось восстановить последний проект. ¦ Gagal memulihkan proyek terakhir.
+Não consegui guardar a cópia automática. Salve o projeto num arquivo. ¦ No pude guardar la copia automática. Guarda el proyecto en un archivo. ¦ Could not store the automatic copy. Save the project to a file. ¦ 无法保存自动副本，请将项目保存为文件。 ¦ स्वचालित कॉपी नहीं रखी जा सकी। प्रोजेक्ट को फ़ाइल में सहेजें। ¦ تعذّر حفظ النسخة التلقائية. احفظ المشروع في ملف. ¦ Impossible de garder la copie automatique. Enregistrez le projet dans un fichier. ¦ স্বয়ংক্রিয় কপি রাখা যায়নি। প্রজেক্টটি ফাইলে সেভ করুন। ¦ Не удалось сохранить автоматическую копию. Сохраните проект в файл. ¦ Gagal menyimpan salinan otomatis. Simpan proyek ke file.
+Deseja fechar sem salvar? ¦ ¿Quieres cerrar sin guardar? ¦ Close without saving? ¦ 要不保存就关闭吗？ ¦ बिना सहेजे बंद करें? ¦ هل تريد الإغلاق دون حفظ؟ ¦ Fermer sans enregistrer ? ¦ সেভ না করে বন্ধ করবেন? ¦ Закрыть без сохранения? ¦ Tutup tanpa menyimpan?
+Este projeto tem mudanças que ainda não foram salvas num arquivo. ¦ Este proyecto tiene cambios que aún no se guardaron en un archivo. ¦ This project has changes that are not saved to a file yet. ¦ 此项目有尚未保存到文件的更改。 ¦ इस प्रोजेक्ट में ऐसे बदलाव हैं जो अभी फ़ाइल में नहीं सहेजे गए। ¦ في هذا المشروع تغييرات لم تُحفظ في ملف بعد. ¦ Ce projet a des modifications qui ne sont pas encore dans un fichier. ¦ এই প্রজেক্টে এমন পরিবর্তন আছে যা এখনও ফাইলে সেভ হয়নি। ¦ В проекте есть изменения, которые ещё не сохранены в файл. ¦ Proyek ini memiliki perubahan yang belum disimpan ke file.
+Salvar e fechar ¦ Guardar y cerrar ¦ Save and close ¦ 保存并关闭 ¦ सहेजें और बंद करें ¦ حفظ وإغلاق ¦ Enregistrer et fermer ¦ সেভ করে বন্ধ করুন ¦ Сохранить и закрыть ¦ Simpan dan tutup
+Fechar sem salvar ¦ Cerrar sin guardar ¦ Close without saving ¦ 不保存并关闭 ¦ बिना सहेजे बंद करें ¦ إغلاق دون حفظ ¦ Fermer sans enregistrer ¦ সেভ না করে বন্ধ করুন ¦ Закрыть без сохранения ¦ Tutup tanpa menyimpan
+Uma cópia fica neste computador para continuar depois. ¦ Una copia queda en esta computadora para continuar después. ¦ A copy stays on this computer so you can continue later. ¦ 此电脑上会保留一份副本，方便以后继续。 ¦ एक कॉपी इस कंप्यूटर पर रहेगी ताकि आप बाद में जारी रख सकें। ¦ تبقى نسخة على هذا الحاسوب لتتابع لاحقًا. ¦ Une copie reste sur cet ordinateur pour continuer plus tard. ¦ পরে চালিয়ে যেতে একটি কপি এই কম্পিউটারে থাকবে। ¦ Копия останется на этом компьютере, чтобы продолжить позже. ¦ Salinan tetap ada di komputer ini agar Anda bisa melanjutkan nanti.
+Voltar ao projeto ¦ Volver al proyecto ¦ Back to the project ¦ 返回项目 ¦ प्रोजेक्ट पर लौटें ¦ العودة إلى المشروع ¦ Revenir au projet ¦ প্রজেক্টে ফিরুন ¦ Вернуться к проекту ¦ Kembali ke proyek
+Salvo. Agora pode fechar esta janela. ¦ Guardado. Ya puedes cerrar esta ventana. ¦ Saved. You can close this window now. ¦ 已保存，现在可以关闭此窗口。 ¦ सहेजा गया। अब आप यह विंडो बंद कर सकते हैं। ¦ تم الحفظ. يمكنك إغلاق هذه النافذة الآن. ¦ Enregistré. Vous pouvez fermer cette fenêtre. ¦ সেভ হয়েছে। এখন উইন্ডোটি বন্ধ করতে পারেন। ¦ Сохранено. Это окно можно закрыть. ¦ Tersimpan. Anda boleh menutup jendela ini.
+Pode fechar esta janela. Não vou perguntar de novo. ¦ Puedes cerrar esta ventana. No volveré a preguntar. ¦ You can close this window. I will not ask again. ¦ 您可以关闭此窗口，不会再次询问。 ¦ आप यह विंडो बंद कर सकते हैं। मैं फिर नहीं पूछूँगा। ¦ يمكنك إغلاق هذه النافذة. لن أسأل مجددًا. ¦ Vous pouvez fermer cette fenêtre. Je ne redemanderai pas. ¦ উইন্ডোটি বন্ধ করতে পারেন। আর জিজ্ঞাসা করব না। ¦ Это окно можно закрыть. Больше спрашивать не буду. ¦ Anda boleh menutup jendela ini. Saya tidak akan bertanya lagi.
+Salvar projeto… ¦ Guardar proyecto… ¦ Save project… ¦ 保存项目… ¦ प्रोजेक्ट सहेजें… ¦ حفظ المشروع… ¦ Enregistrer le projet… ¦ প্রজেক্ট সেভ… ¦ Сохранить проект… ¦ Simpan proyek…
+Guarda tudo editável, para continuar depois ¦ Guarda todo editable, para continuar después ¦ Keeps everything editable, to continue later ¦ 保留全部可编辑内容，方便以后继续 ¦ सब कुछ बदलने लायक रहता है, बाद में जारी रखने के लिए ¦ يبقي كل شيء قابلًا للتعديل للمتابعة لاحقًا ¦ Garde tout modifiable, pour continuer plus tard ¦ সব সম্পাদনাযোগ্য রাখে, পরে চালিয়ে যেতে ¦ Всё остаётся редактируемым, чтобы продолжить позже ¦ Semua tetap bisa diedit, untuk dilanjutkan nanti
+Para imprimir, com cores e peças separadas ¦ Para imprimir, con colores y piezas separadas ¦ For printing, with colors and separate parts ¦ 用于打印，保留颜色和独立部件 ¦ प्रिंट के लिए, रंगों और अलग पार्ट के साथ ¦ للطباعة، مع الألوان والقطع المنفصلة ¦ Pour imprimer, avec couleurs et pièces séparées ¦ প্রিন্টের জন্য, রং ও আলাদা পার্টসহ ¦ Для печати, с цветами и отдельными деталями ¦ Untuk mencetak, dengan warna dan part terpisah
+Para imprimir, só a forma, sem cores ¦ Para imprimir, solo la forma, sin colores ¦ For printing, shape only, no colors ¦ 用于打印，仅形状，无颜色 ¦ प्रिंट के लिए, केवल आकृति, बिना रंग ¦ للطباعة، الشكل فقط، بدون ألوان ¦ Pour imprimer, forme seule, sans couleurs ¦ প্রিন্টের জন্য, শুধু আকৃতি, রং ছাড়া ¦ Для печати, только форма, без цветов ¦ Untuk mencetak, hanya bentuk, tanpa warna
+Projeto salvo. ¦ Proyecto guardado. ¦ Project saved. ¦ 项目已保存。 ¦ प्रोजेक्ट सहेजा गया। ¦ حُفظ المشروع. ¦ Projet enregistré. ¦ প্রজেক্ট সেভ হয়েছে। ¦ Проект сохранён. ¦ Proyek disimpan.
+Não há nada para salvar. ¦ No hay nada para guardar. ¦ There is nothing to save. ¦ 没有可保存的内容。 ¦ सहेजने के लिए कुछ नहीं है। ¦ لا يوجد ما يُحفظ. ¦ Il n'y a rien à enregistrer. ¦ সেভ করার কিছু নেই। ¦ Сохранять нечего. ¦ Tidak ada yang bisa disimpan.
+Peças ocultas: {n} ¦ Piezas ocultas: {n} ¦ Hidden parts: {n} ¦ 隐藏的部件：{n} ¦ छिपे पार्ट: {n} ¦ القطع المخفية: {n} ¦ Pièces masquées : {n} ¦ লুকানো পার্ট: {n} ¦ Скрытых деталей: {n} ¦ Part tersembunyi: {n}
+Negativos: {n} ¦ Negativos: {n} ¦ Negatives: {n} ¦ 负体积：{n} ¦ नेगेटिव: {n} ¦ العناصر السالبة: {n} ¦ Négatifs : {n} ¦ নেগেটিভ: {n} ¦ Негативов: {n} ¦ Negatif: {n}
+Palavras editáveis: {n} ¦ Palabras editables: {n} ¦ Editable words: {n} ¦ 可编辑文字：{n} ¦ बदलने लायक शब्द: {n} ¦ الكلمات القابلة للتعديل: {n} ¦ Mots modifiables : {n} ¦ সম্পাদনাযোগ্য শব্দ: {n} ¦ Редактируемых слов: {n} ¦ Kata yang bisa diedit: {n}
+Para guardar tudo editável, use “Salvar projeto”. ¦ Para guardar todo editable, usa “Guardar proyecto”. ¦ To keep everything editable, use “Save project”. ¦ 要保留全部可编辑内容，请使用“保存项目”。 ¦ सब कुछ बदलने लायक रखने के लिए “प्रोजेक्ट सहेजें” का उपयोग करें। ¦ لإبقاء كل شيء قابلًا للتعديل استخدم «حفظ المشروع». ¦ Pour tout garder modifiable, utilisez « Enregistrer le projet ». ¦ সব সম্পাদনাযোগ্য রাখতে “প্রজেক্ট সেভ” ব্যবহার করুন। ¦ Чтобы всё осталось редактируемым, используйте «Сохранить проект». ¦ Agar semua tetap bisa diedit, gunakan “Simpan proyek”.
+O Bambu Studio aceita até 32 cores: as outras podem não aparecer. ¦ Bambu Studio admite hasta 32 colores: los demás pueden no aparecer. ¦ Bambu Studio supports up to 32 colors: the others may not show. ¦ Bambu Studio 最多支持 32 种颜色，其余颜色可能无法显示。 ¦ Bambu Studio 32 रंगों तक समर्थन करता है: बाकी शायद न दिखें। ¦ يدعم Bambu Studio حتى 32 لونًا: قد لا تظهر الألوان الأخرى. ¦ Bambu Studio accepte jusqu'à 32 couleurs : les autres peuvent ne pas apparaître. ¦ Bambu Studio 32টি পর্যন্ত রং সমর্থন করে: বাকিগুলো না-ও দেখা যেতে পারে। ¦ Bambu Studio поддерживает до 32 цветов: остальные могут не отобразиться. ¦ Bambu Studio mendukung hingga 32 warna: warna lainnya mungkin tidak muncul.
+São mais de 16 cores: versões antigas do Bambu Studio podem não reconhecer todas. ¦ Son más de 16 colores: las versiones antiguas de Bambu Studio pueden no reconocerlos todos. ¦ That is more than 16 colors: older Bambu Studio versions may not recognize them all. ¦ 颜色超过 16 种：旧版 Bambu Studio 可能无法全部识别。 ¦ 16 से ज़्यादा रंग हैं: Bambu Studio के पुराने संस्करण शायद सभी को न पहचानें। ¦ يوجد أكثر من 16 لونًا: قد لا تتعرف إصدارات Bambu Studio القديمة على جميعها. ¦ Il y a plus de 16 couleurs : les anciennes versions de Bambu Studio peuvent ne pas toutes les reconnaître. ¦ 16টির বেশি রং আছে: Bambu Studio-র পুরোনো সংস্করণ সব চিনতে না-ও পারে। ¦ Больше 16 цветов: старые версии Bambu Studio могут распознать не все. ¦ Ada lebih dari 16 warna: versi lama Bambu Studio mungkin tidak mengenali semuanya.
+Essa mudança deixaria a peça com medidas inválidas. Nada foi alterado. ¦ Ese cambio dejaría la pieza con medidas no válidas. No se cambió nada. ¦ That change would give the part invalid measures. Nothing was changed. ¦ 此更改会使部件尺寸无效，未做任何修改。 ¦ इस बदलाव से पार्ट के माप अमान्य हो जाते। कुछ नहीं बदला गया। ¦ هذا التغيير يعطي القطعة مقاسات غير صالحة. لم يتغير شيء. ¦ Ce changement donnerait des mesures impossibles à la pièce. Rien n'a été modifié. ¦ এই পরিবর্তনে পার্টের মাপ অবৈধ হয়ে যেত। কিছু বদলানো হয়নি। ¦ С таким изменением размеры детали станут недопустимыми. Ничего не изменено. ¦ Perubahan itu membuat ukuran part tidak valid. Tidak ada yang diubah.
+Esta peça não tem espessura em {a}, por isso não dá para mudar essa medida. ¦ Esta pieza no tiene espesor en {a}, por eso no se puede cambiar esa medida. ¦ This part has no thickness in {a}, so that measure cannot be changed. ¦ 此部件在 {a} 方向没有厚度，因此无法更改该尺寸。 ¦ इस पार्ट की {a} में मोटाई नहीं है, इसलिए वह माप नहीं बदला जा सकता। ¦ ليس لهذه القطعة سُمك على {a}، لذا لا يمكن تغيير هذا المقاس. ¦ Cette pièce n'a pas d'épaisseur en {a}, cette mesure ne peut donc pas changer. ¦ এই পার্টের {a} দিকে পুরুত্ব নেই, তাই ওই মাপ বদলানো যাবে না। ¦ У этой детали нет толщины по {a}, поэтому этот размер изменить нельзя. ¦ Part ini tidak punya ketebalan pada {a}, jadi ukuran itu tidak bisa diubah.
+Este arquivo de projeto está danificado. ¦ Este archivo de proyecto está dañado. ¦ This project file is damaged. ¦ 此项目文件已损坏。 ¦ यह प्रोजेक्ट फ़ाइल ख़राब है। ¦ ملف المشروع هذا تالف. ¦ Ce fichier de projet est endommagé. ¦ এই প্রজেক্ট ফাইলটি ক্ষতিগ্রস্ত। ¦ Файл проекта повреждён. ¦ File proyek ini rusak.
+Este projeto foi feito numa versão mais nova do BrushForge. Atualize o app para abrir. ¦ Este proyecto se hizo con una versión más nueva de BrushForge. Actualiza la app para abrirlo. ¦ This project was made in a newer version of BrushForge. Update the app to open it. ¦ 此项目由更新版本的 BrushForge 创建，请更新应用后再打开。 ¦ यह प्रोजेक्ट BrushForge के नए संस्करण में बना है। इसे खोलने के लिए ऐप अपडेट करें। ¦ أُنشئ هذا المشروع في إصدار أحدث من BrushForge. حدّث التطبيق لفتحه. ¦ Ce projet vient d'une version plus récente de BrushForge. Mettez l'app à jour pour l'ouvrir. ¦ প্রজেক্টটি BrushForge-এর নতুন সংস্করণে তৈরি। খুলতে অ্যাপ আপডেট করুন। ¦ Проект создан в более новой версии BrushForge. Обновите приложение, чтобы открыть его. ¦ Proyek ini dibuat di versi BrushForge yang lebih baru. Perbarui aplikasi untuk membukanya.
+Abra o arquivo de projeto sozinho, sem outros arquivos junto. ¦ Abre el archivo de proyecto solo, sin otros archivos. ¦ Open the project file by itself, without other files. ¦ 请单独打开项目文件，不要同时打开其他文件。 ¦ प्रोजेक्ट फ़ाइल को अकेले खोलें, दूसरी फ़ाइलों के बिना। ¦ افتح ملف المشروع وحده، دون ملفات أخرى. ¦ Ouvrez le fichier de projet seul, sans autres fichiers. ¦ প্রজেক্ট ফাইলটি একা খুলুন, অন্য ফাইল ছাড়া। ¦ Откройте файл проекта отдельно, без других файлов. ¦ Buka file proyek sendirian, tanpa file lain.
+O arquivo foi salvo, mas ele não guarda estes itens como editáveis: ¦ El archivo se guardó, pero no conserva estos elementos como editables: ¦ The file was saved, but it does not keep these items editable: ¦ 文件已保存，但以下内容在其中无法继续编辑： ¦ फ़ाइल सहेजी गई, पर ये आइटम उसमें बदलने लायक नहीं रहते: ¦ حُفظ الملف، لكن هذه العناصر لا تبقى قابلة للتعديل فيه: ¦ Le fichier a été enregistré, mais ces éléments n'y restent pas modifiables : ¦ ফাইল সেভ হয়েছে, তবে এতে এই আইটেমগুলো আর সম্পাদনাযোগ্য থাকে না: ¦ Файл сохранён, но эти элементы в нём уже нельзя редактировать: ¦ File telah disimpan, tetapi item berikut tidak lagi bisa diedit di dalamnya:
+Deseja fechar sem salvar o projeto? ¦ ¿Quieres cerrar sin guardar el proyecto? ¦ Close without saving the project? ¦ 要不保存项目就关闭吗？ ¦ प्रोजेक्ट सहेजे बिना बंद करें? ¦ هل تريد الإغلاق دون حفظ المشروع؟ ¦ Fermer sans enregistrer le projet ? ¦ প্রজেক্ট সেভ না করে বন্ধ করবেন? ¦ Закрыть без сохранения проекта? ¦ Tutup tanpa menyimpan proyek?
+Salvar projeto e fechar ¦ Guardar proyecto y cerrar ¦ Save project and close ¦ 保存项目并关闭 ¦ प्रोजेक्ट सहेजें और बंद करें ¦ حفظ المشروع والإغلاق ¦ Enregistrer le projet et fermer ¦ প্রজেক্ট সেভ করে বন্ধ করুন ¦ Сохранить проект и закрыть ¦ Simpan proyek dan tutup
+Abrir o painel ¦ Abrir el panel ¦ Open the panel ¦ 展开面板 ¦ पैनल खोलें ¦ فتح اللوحة ¦ Ouvrir le panneau ¦ প্যানেল খুলুন ¦ Открыть панель ¦ Buka panel
+Recolher o painel ¦ Contraer el panel ¦ Collapse the panel ¦ 收起面板 ¦ पैनल समेटें ¦ طي اللوحة ¦ Réduire le panneau ¦ প্যানেল গুটিয়ে নিন ¦ Свернуть панель ¦ Ciutkan panel
+O peso não desconta os itens negativos. ¦ El peso no descuenta los elementos negativos. ¦ The weight does not subtract the negative items. ¦ 重量未扣除负体积。 ¦ वज़न में से नेगेटिव आइटम नहीं घटाए गए हैं। ¦ لا يطرح الوزن العناصر السالبة. ¦ Le poids ne soustrait pas les éléments négatifs. ¦ ওজন থেকে নেগেটিভ আইটেম বাদ দেওয়া হয়নি। ¦ Вес указан без вычета негативов. ¦ Berat belum dikurangi item negatif.
+O peso não desconta os itens negativos. Marque “Ver resultado final” para descontar. ¦ El peso no descuenta los elementos negativos. Marca “Ver resultado final” para descontarlos. ¦ The weight does not subtract the negative items. Check “Show final result” to subtract them. ¦ 重量未扣除负体积。勾选“显示最终效果”即可扣除。 ¦ वज़न में से नेगेटिव आइटम नहीं घटाए गए हैं। घटाने के लिए “अंतिम परिणाम देखें” चालू करें। ¦ لا يطرح الوزن العناصر السالبة. فعّل «عرض النتيجة النهائية» لطرحها. ¦ Le poids ne soustrait pas les éléments négatifs. Cochez « Voir le résultat final » pour les soustraire. ¦ ওজন থেকে নেগেটিভ আইটেম বাদ দেওয়া হয়নি। বাদ দিতে “চূড়ান্ত ফল দেখুন” চালু করুন। ¦ Вес указан без вычета негативов. Включите «Показать итог», чтобы их вычесть. ¦ Berat belum dikurangi item negatif. Centang “Lihat hasil akhir” untuk menguranginya.
+Esta opção está no painel recolhido. Clique no nome em pé, à direita, para abrir. ¦ Esta opción está en el panel contraído. Haz clic en el nombre vertical, a la derecha, para abrirlo. ¦ This option is in the collapsed panel. Click the vertical name at the right to open it. ¦ 此选项位于已收起的面板中，点击右侧竖排名称即可展开。 ¦ यह विकल्प समेटे हुए पैनल में है। खोलने के लिए दाईं ओर खड़े नाम पर क्लिक करें। ¦ هذا الخيار في اللوحة المطوية. انقر الاسم العمودي على اليمين لفتحها. ¦ Cette option est dans le panneau réduit. Cliquez sur le nom vertical, à droite, pour l'ouvrir. ¦ এই বিকল্পটি গোটানো প্যানেলে আছে। খুলতে ডানের খাড়া নামে ক্লিক করুন। ¦ Эта функция на свёрнутой панели. Щёлкните вертикальное название справа, чтобы открыть её. ¦ Opsi ini ada di panel yang diciutkan. Klik nama vertikal di kanan untuk membukanya.
+O que mudou no BrushForge ¦ Qué cambió en BrushForge ¦ What changed in BrushForge ¦ BrushForge 更新内容 ¦ BrushForge में क्या बदला ¦ ما الجديد في BrushForge ¦ Ce qui a changé dans BrushForge ¦ BrushForge-এ কী বদলেছে ¦ Что изменилось в BrushForge ¦ Yang berubah di BrushForge
+Atualização concluída. Agora você tem a versão {x}. ¦ Actualización terminada. Ahora tienes la versión {x}. ¦ Update complete. You now have version {x}. ¦ 更新完成。您现在使用的是版本 {x}。 ¦ अपडेट पूरा हुआ। अब आपके पास संस्करण {x} है। ¦ اكتمل التحديث. لديك الآن الإصدار {x}. ¦ Mise à jour terminée. Vous avez maintenant la version {x}. ¦ আপডেট শেষ। এখন আপনার কাছে সংস্করণ {x} আছে। ¦ Обновление завершено. Теперь у вас версия {x}. ¦ Pembaruan selesai. Sekarang Anda memakai versi {x}.
+Novidades desta versão ¦ Novedades de esta versión ¦ What is new in this version ¦ 此版本的新内容 ¦ इस संस्करण में नया ¦ الجديد في هذا الإصدار ¦ Nouveautés de cette version ¦ এই সংস্করণে নতুন ¦ Новое в этой версии ¦ Yang baru di versi ini
+Entendi ¦ Entendido ¦ Got it ¦ 知道了 ¦ ठीक है ¦ حسنًا ¦ Compris ¦ ঠিক আছে ¦ Понятно ¦ Mengerti
+Versão {x} ¦ Versión {x} ¦ Version {x} ¦ 版本 {x} ¦ संस्करण {x} ¦ الإصدار {x} ¦ Version {x} ¦ সংস্করণ {x} ¦ Версия {x} ¦ Versi {x}
+Seis idiomas novos: hindi, árabe, francês, bengali, russo e indonésio. ¦ Seis idiomas nuevos: hindi, árabe, francés, bengalí, ruso e indonesio. ¦ Six new languages: Hindi, Arabic, French, Bengali, Russian and Indonesian. ¦ 新增六种语言：印地语、阿拉伯语、法语、孟加拉语、俄语和印尼语。 ¦ छह नई भाषाएँ: हिंदी, अरबी, फ़्रेंच, बांग्ला, रूसी और इंडोनेशियाई। ¦ ست لغات جديدة: الهندية والعربية والفرنسية والبنغالية والروسية والإندونيسية. ¦ Six nouvelles langues : hindi, arabe, français, bengali, russe et indonésien. ¦ ছয়টি নতুন ভাষা: হিন্দি, আরবি, ফরাসি, বাংলা, রুশ ও ইন্দোনেশীয়। ¦ Шесть новых языков: хинди, арабский, французский, бенгальский, русский и индонезийский. ¦ Enam bahasa baru: Hindi, Arab, Prancis, Bengali, Rusia, dan Indonesia.
+Depois de cada atualização, esta caixa mostra o que mudou. ¦ Después de cada actualización, este cuadro muestra qué cambió. ¦ After each update, this box shows what changed. ¦ 每次更新后，此窗口会显示更新内容。 ¦ हर अपडेट के बाद यह बॉक्स बताता है कि क्या बदला। ¦ بعد كل تحديث تعرض هذه النافذة ما تغيّر. ¦ Après chaque mise à jour, cette fenêtre montre ce qui a changé. ¦ প্রতিটি আপডেটের পর এই বাক্সে কী বদলেছে তা দেখা যায়। ¦ После каждого обновления это окно показывает, что изменилось. ¦ Setelah setiap pembaruan, kotak ini menampilkan apa yang berubah.
+Ajuda no “?”, com busca e explicação de cada função. ¦ Ayuda en el “?”, con búsqueda y explicación de cada función. ¦ Help in the “?”, with search and an explanation of each feature. ¦ “?”帮助：可搜索，并解释每项功能。 ¦ “?” में मदद, खोज और हर सुविधा की जानकारी के साथ। ¦ مساعدة عبر «؟» مع البحث وشرح كل وظيفة. ¦ Aide dans le « ? », avec recherche et explication de chaque fonction. ¦ “?”-এ সাহায্য, খোঁজা ও প্রতিটি সুবিধার ব্যাখ্যাসহ। ¦ Справка по кнопке «?» с поиском и объяснением каждой функции. ¦ Bantuan di “?”, dengan pencarian dan penjelasan setiap fungsi.
+Salvar projeto guarda tudo editável, para continuar depois. ¦ Guardar proyecto conserva todo editable, para continuar después. ¦ Save project keeps everything editable, to continue later. ¦ “保存项目”让所有内容保持可编辑，方便以后继续。 ¦ “प्रोजेक्ट सहेजें” सब कुछ बदलने लायक रखता है, बाद में जारी रखने के लिए। ¦ «حفظ المشروع» يبقي كل شيء قابلًا للتعديل للمتابعة لاحقًا. ¦ « Enregistrer le projet » garde tout modifiable, pour continuer plus tard. ¦ “প্রজেক্ট সেভ” সব সম্পাদনাযোগ্য রাখে, পরে চালিয়ে যেতে। ¦ «Сохранить проект» оставляет всё редактируемым, чтобы продолжить позже. ¦ “Simpan proyek” membuat semua tetap bisa diedit, untuk dilanjutkan nanti.
+Ao abrir, dá para continuar o último projeto; ao fechar, para salvar. ¦ Al abrir, puedes continuar el último proyecto; al cerrar, guardarlo. ¦ When opening, you can continue the last project; when closing, save it. ¦ 打开时可继续上次的项目，关闭时可保存。 ¦ खोलते समय पिछला प्रोजेक्ट जारी रख सकते हैं; बंद करते समय सहेज सकते हैं। ¦ عند الفتح يمكنك متابعة المشروع الأخير، وعند الإغلاق يمكنك حفظه. ¦ À l'ouverture, vous pouvez continuer le dernier projet ; à la fermeture, l'enregistrer. ¦ খোলার সময় শেষ প্রজেক্ট চালিয়ে যাওয়া যায়; বন্ধ করার সময় সেভ করা যায়। ¦ При открытии можно продолжить последний проект, при закрытии — сохранить его. ¦ Saat dibuka, Anda bisa melanjutkan proyek terakhir; saat ditutup, menyimpannya.
+O painel da direita e o histórico recolhem com ». ¦ El panel derecho y el historial se contraen con ». ¦ The right panel and the history collapse with ». ¦ 右侧面板和历史记录可用 » 收起。 ¦ दायाँ पैनल और इतिहास » से सिमट जाते हैं। ¦ تُطوى اللوحة اليمنى والسجل بالزر ». ¦ Le panneau de droite et l'historique se réduisent avec ». ¦ ডান প্যানেল ও ইতিহাস » দিয়ে গুটানো যায়। ¦ Правая панель и история сворачиваются кнопкой ». ¦ Panel kanan dan riwayat bisa diciutkan dengan ».
+Correções em peças planas ou muito grandes, nas cores, no Ctrl+A, no resultado final e no peso. ¦ Correcciones en piezas planas o muy grandes, los colores, Ctrl+A, el resultado final y el peso. ¦ Fixes for flat or very large parts, colors, Ctrl+A, the final result and the weight. ¦ 修复了扁平或超大部件、颜色、Ctrl+A、最终结果和重量方面的问题。 ¦ सपाट या बहुत बड़े पार्ट, रंगों, Ctrl+A, अंतिम परिणाम और वज़न में सुधार। ¦ إصلاحات في القطع المسطحة أو الكبيرة جدًا والألوان وCtrl+A والنتيجة النهائية والوزن. ¦ Corrections pour les pièces plates ou très grandes, les couleurs, Ctrl+A, le résultat final et le poids. ¦ সমতল বা খুব বড় পার্ট, রং, Ctrl+A, চূড়ান্ত ফল ও ওজনে সংশোধন। ¦ Исправления для плоских и очень больших деталей, цветов, Ctrl+A, итога и веса. ¦ Perbaikan untuk part datar atau sangat besar, warna, Ctrl+A, hasil akhir, dan berat.
 `;
-const ORDER = ['pt', 'es', 'en', 'zh'], exact = new Map(), models = [];
+const ORDER = ['pt', 'es', 'en', 'zh', 'hi', 'ar', 'fr', 'bn', 'ru', 'id'], exact = new Map(), models = [];
 const HOLE = /\{(\w+)\}/g, PART = { n: '-?[\\d.,\\u00a0\\u202f]*\\d', a: '[XYZ]', r: '.*' };
 for (const line of TABLE.trim().split('\n')) {
-  const row = line.split(' ¦ '); if (row.length !== 4) throw new Error('Linha de tradução incompleta: ' + line);
+  const row = line.split(' ¦ '); if (row.length !== ORDER.length) throw new Error('Linha de tradução incompleta: ' + line);
   if (!row[0].includes('{')) { exact.set(row[0], row); continue; }
   const holes = [], re = row[0].split(HOLE).map((s, i) => { if (i % 2) { holes.push(s); return `(${PART[s[0]] || '.+?'})`; } return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('');
   models.push({ row, holes, re: new RegExp(`^${re}$`, 's') });
