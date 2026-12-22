@@ -655,21 +655,21 @@ id Memilih warna dan mewarnai pilihan = Pilih part lalu klik warna: seluruh part
 k.id warna ganti mengganti ubah mewarnai palet
 # palette | #palette .add | | 
 k adicionar remover cor paleta mais menos add remove color plus minus agregar quitar color 添加 删除 颜色
-pt Põe (+) ou tira (−) cores da paleta = Clique em + para criar uma cor nova, até 32. / Clique em − e depois nas cores que quer tirar. Clique em − de novo para terminar. / Com o − ligado, a seta traz de volta as cores removidas.
-en Adds (+) or removes (−) palette colors = Click + to create a new color, up to 32. / Click − and then the colors you want to remove. Click − again to finish. / While − is on, the arrow brings removed colors back.
-es Agrega (+) o quita (−) colores de la paleta = Haz clic en + para crear un color nuevo, hasta 32. / Haz clic en − y luego en los colores que quieres quitar. Otra vez en − para terminar. / Con − activo, la flecha recupera los colores quitados.
-zh 添加 (+) 或移除 (−) 调色板颜色 = 点击 + 新建颜色，最多 32 种。 / 点击 −，再点击要移除的颜色。再次点击 − 结束。 / 开启 − 时，箭头可恢复已移除的颜色。
-hi रंग जोड़ता (+) या हटाता (−) है = नया रंग बनाने के लिए + पर क्लिक करें, 32 तक। / − पर और फिर हटाने वाले रंगों पर क्लिक करें। समाप्त करने के लिए फिर − दबाएँ। / − चालू रहने पर तीर हटाए गए रंग वापस लाता है।
+pt Põe (+) ou tira (−) cores da paleta = Clique em + para criar uma cor nova, até 16. / Clique em − e depois nas cores que quer tirar. Clique em − de novo para terminar. / Com o − ligado, a seta traz de volta as cores removidas.
+en Adds (+) or removes (−) palette colors = Click + to create a new color, up to 16. / Click − and then the colors you want to remove. Click − again to finish. / While − is on, the arrow brings removed colors back.
+es Agrega (+) o quita (−) colores de la paleta = Haz clic en + para crear un color nuevo, hasta 16. / Haz clic en − y luego en los colores que quieres quitar. Otra vez en − para terminar. / Con − activo, la flecha recupera los colores quitados.
+zh 添加 (+) 或移除 (−) 调色板颜色 = 点击 + 新建颜色，最多 16 种。 / 点击 −，再点击要移除的颜色。再次点击 − 结束。 / 开启 − 时，箭头可恢复已移除的颜色。
+hi रंग जोड़ता (+) या हटाता (−) है = नया रंग बनाने के लिए + पर क्लिक करें, 16 तक। / − पर और फिर हटाने वाले रंगों पर क्लिक करें। समाप्त करने के लिए फिर − दबाएँ। / − चालू रहने पर तीर हटाए गए रंग वापस लाता है।
 k.hi जोड़ना हटाना रंग पैलेट
-ar يضيف (+) أو يزيل (−) ألوان اللوحة = انقر + لإنشاء لون جديد، حتى 32. / انقر − ثم الألوان التي تريد إزالتها. انقر − مجددًا للإنهاء. / أثناء تفعيل − يعيد السهم الألوان المُزالة.
+ar يضيف (+) أو يزيل (−) ألوان اللوحة = انقر + لإنشاء لون جديد، حتى 16. / انقر − ثم الألوان التي تريد إزالتها. انقر − مجددًا للإنهاء. / أثناء تفعيل − يعيد السهم الألوان المُزالة.
 k.ar إضافة إزالة حذف لون
-fr Ajoute (+) ou retire (−) des couleurs = Cliquez sur + pour créer une couleur, jusqu'à 32. / Cliquez sur − puis sur les couleurs à retirer. Cliquez de nouveau sur − pour terminer. / Tant que − est actif, la flèche rétablit les couleurs retirées.
+fr Ajoute (+) ou retire (−) des couleurs = Cliquez sur + pour créer une couleur, jusqu'à 16. / Cliquez sur − puis sur les couleurs à retirer. Cliquez de nouveau sur − pour terminer. / Tant que − est actif, la flèche rétablit les couleurs retirées.
 k.fr ajouter retirer couleur palette
-bn রং যোগ (+) করে বা সরায় (−) = নতুন রং বানাতে +-এ ক্লিক করুন, 32টি পর্যন্ত। / −-এ, তারপর যে রং সরাতে চান তাতে ক্লিক করুন। শেষ করতে আবার −-এ ক্লিক করুন। / − চালু থাকলে তীরটি সরানো রং ফিরিয়ে আনে।
+bn রং যোগ (+) করে বা সরায় (−) = নতুন রং বানাতে +-এ ক্লিক করুন, 16টি পর্যন্ত। / −-এ, তারপর যে রং সরাতে চান তাতে ক্লিক করুন। শেষ করতে আবার −-এ ক্লিক করুন। / − চালু থাকলে তীরটি সরানো রং ফিরিয়ে আনে।
 k.bn যোগ সরানো রং প্যালেট
-ru Добавляет (+) или удаляет (−) цвета = Нажмите +, чтобы создать новый цвет, до 32. / Нажмите −, затем ненужные цвета. Ещё раз −, чтобы закончить. / Пока включён −, стрелка возвращает удалённые цвета.
+ru Добавляет (+) или удаляет (−) цвета = Нажмите +, чтобы создать новый цвет, до 16. / Нажмите −, затем ненужные цвета. Ещё раз −, чтобы закончить. / Пока включён −, стрелка возвращает удалённые цвета.
 k.ru добавить цвет палитра
-id Menambah (+) atau menghapus (−) warna palet = Klik + untuk membuat warna baru, hingga 32. / Klik − lalu warna yang ingin dihapus. Klik − lagi untuk selesai. / Selama − aktif, panah mengembalikan warna yang dihapus.
+id Menambah (+) atau menghapus (−) warna palet = Klik + untuk membuat warna baru, hingga 16. / Klik − lalu warna yang ingin dihapus. Klik − lagi untuk selesai. / Selama − aktif, panah mengembalikan warna yang dihapus.
 k.id tambah hapus warna palet
 # panel | .mini-hide, .mini-open | | 
 k painel lateral recolher minimizar esconder abrir espaco celular tela pequena panel side collapse minimize expand space phone small screen lateral ocultar espacio movil pantalla 面板 收起 展开 手机 空间

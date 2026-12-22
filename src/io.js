@@ -58,6 +58,8 @@ function paintCode(str) {
   return { state: [...area].sort((a, b) => b[1] - a[1])[0][0], split };
 }
 
+// Cores para um 3MF que usa filamentos mas não diz a cor deles
+const SPARE = ['#f4f4f2', '#1c1c1e', '#8a9199', '#c9ced3', '#d62828', '#f3722c', '#f9c22e', '#d4a531', '#3aa655', '#17633a', '#4cb8e8', '#1f4fa8', '#7a3fa0', '#f08cb4', '#7b4a2d', '#e9c9a4'];
 function read3MF(buf, base, colorIndex) {
   const zip = unzipSync(new Uint8Array(buf), { filter: f => /\.(model|config|rels)$/i.test(f.name) });
   const docs = {}, xml = s => new DOMParser().parseFromString(s, 'application/xml');
@@ -74,7 +76,7 @@ function read3MF(buf, base, colorIndex) {
     const id = o.getAttribute('id'), mo = meta(o); extruder[id] = +mo.extruder || 1; names[id] = mo.name;
     for (const p of kids(o)) if (p.localName === 'part') { const mp = meta(p); parts[id + '/' + p.getAttribute('id')] = { type: p.getAttribute('subtype'), ext: +mp.extruder || 0, name: mp.name }; }
   }
-  const filColor = n => (filaments[n - 1] ? colorIndex(filaments[n - 1].slice(0, 7)) : n - 1);
+  const filColor = n => colorIndex((filaments[n - 1] || SPARE[(n - 1) % SPARE.length]).slice(0, 7));
 
   const index = {}; // arquivo -> { objetos, cores }
   const load = f => {

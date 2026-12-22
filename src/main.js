@@ -6,7 +6,7 @@ import { MeshData, BASE, Notice } from './mesh.js';
 import { GALLERY, outline as shapeOutline } from './shapes.js';
 import { changes, latest, seen } from './news.js';
 import { LANGS, tr, getLang, setLang, locale, missing, startTranslation } from './i18n.js';
-import { pack, unpack } from './project.js';
+import { pack, unpack, mend } from './project.js';
 import { readLast, writeLast, dropLast } from './keep.js';
 import { helping, setHelp, startHelp } from './help.js';
 import { readFile, writeSTL, write3MF, usedColors } from './io.js';
@@ -16,8 +16,15 @@ const $ = s => document.querySelector(s), el = (tag, props = {}, ...ch) => { con
 const DENSITY = 1.24e-3; // g/mm³ (PLA)
 
 // ───────── Estado ─────────
-const DEFAULT_PALETTE = ['#f4f4f2', '#1c1c1e', '#8a9199', '#c9ced3', '#d62828', '#f3722c', '#f9c22e', '#d4a531', '#3aa655', '#17633a', '#4cb8e8', '#1f4fa8', '#7a3fa0', '#f08cb4', '#7b4a2d', '#e9c9a4'];
-let objs = [], palette = [...DEFAULT_PALETTE], sel = new Set(), color = 4, nextId = 1, saved = true; // saved: true = nada ficou de fora; 'stl' = só a forma; 'part' = o arquivo de impressão não guarda tudo; 'skip' = escolheu fechar sem salvar; false = há mudanças
+const DEFAULT_PALETTE = ['#f4f4f2', '#1c1c1e', '#8a9199', '#d62828', '#f3722c', '#f9c22e', '#3aa655', '#1f4fa8', '#7a3fa0', '#7b4a2d'];
+const MIN_COLORS = 2, MAX_COLORS = 16; // limites de quem usa; um arquivo aberto pode trazer mais, para não perder cores
+// A última paleta usada: on = cores à vista, off = as que foram tiradas (↺ traz de volta), now = a escolhida
+function lastColors() {
+  const hex = (l, n) => (Array.isArray(l) ? l.filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, n) : []); let k = null; try { k = JSON.parse(localStorage.paint3dColors); } catch {}
+  const on = hex(k?.on, MAX_COLORS); return on.length < MIN_COLORS ? { on: [...DEFAULT_PALETTE], off: [], now: '#d62828' } : { on, off: hex(k.off, 32), now: k.now };
+}
+const colors0 = lastColors(), nowIn = k => Math.max(0, k.on.indexOf(k.now)); try { localStorage.removeItem('paint3dGone'); } catch {}
+let objs = [], palette = [...colors0.on, ...colors0.off], sel = new Set(), color = nowIn(colors0), nextId = 1, saved = true; // saved: true = nada ficou de fora; 'stl' = só a forma; 'part' = o arquivo de impressão não guarda tudo; 'skip' = escolheu fechar sem salvar; false = há mudanças
 let bed = (() => { try { return JSON.parse(localStorage.paint3dBed) } catch { return null } })() || [256, 256];
 const opt = { angle: 20, axis: 2, cutAt: 50, cutMode: 'brush', cutWidth: 3, drawWidth: 3, drawLine: 'free', drawColor: false, cutBehind: false, line: 'free', lasso: 'free', pieceDepth: 3, pieceThrough: false, gizmo: 'translate', snap: true, text: 'Name', font: Object.keys(fonts)[0], tsize: 10, theight: 1, tneg: false };
 const selected = () => { const v = partView(); return v ? [v] : objs.filter(o => sel.has(o.id)); };
@@ -267,7 +274,7 @@ function refresh() { refreshRgb(); sync(); drawPalette(); drawPanel(); drawHist(
 function add(name, data, center, extra = {}) {
   const id = extra.id ?? feed?.shift() ?? nextId++; if (extra.id === undefined) made.push(id);
   // frame: leva do espaço original da peça ao mundo; é o que mantém pintura e cortes no lugar ao refazer etapas
-  const o = { name, data, pos: center, base: 0, hole: false, visible: true, frame: new THREE.Matrix4(), ...extra, id }; objs.push(o); return o;
+  const o = { name, data, pos: center, base: 0, hole: false, visible: true, frame: new THREE.Matrix4(), ...extra, id }; if (!(o.base in palette)) o.base = shownColors()[0]; objs.push(o); return o;
 }
 function bounds(list) {
   const b = new THREE.Box3();
@@ -890,7 +897,7 @@ const doCut = () => run(async () => {
   setTool('select'); toast('Cortado em duas partes. A parte A está selecionada: arraste para separar.');
 });
 const ACT = {
-  new() { if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return; objs = []; sel.clear(); palette = [...DEFAULT_PALETTE]; allPalette = [...palette]; pruning = false; setGone([...gone].filter(i => i < palette.length)); steps = []; at = -1; parked = false; commit('Início', () => {}); saved = true; file = null; named(); },
+  new() { if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return; objs = []; sel.clear(); const k = lastColors(); palette = [...k.on, ...k.off]; allPalette = [...palette]; pruning = false; color = nowIn(k); setGone(k.off.map((_, i) => k.on.length + i)); steps = []; at = -1; parked = false; commit('Início', () => {}); saved = true; file = null; named(); },
   async open() {
     if (busy) return; if (!window.showOpenFilePicker) return $('#file').click();
     let hs; try { hs = await showOpenFilePicker({ multiple: true, types: [{ description: 'BrushForge, 3MF, STL, OBJ', accept: { 'application/x-brushforge': ['.brushforge'], 'model/3mf': ['.3mf'], 'model/stl': ['.stl'], 'model/obj': ['.obj'] } }] }); } catch (e) { if (e.name !== 'AbortError') $('#file').click(); return; }
@@ -957,7 +964,10 @@ const notes = (kind, l) => { if (kind === 'brushforge') return ''; const n = kin
 const leftOut = () => (negatives().some(h => !objs.some(o => o.visible && !o.hole && bounds([h]).intersectsBox(bounds([o])))) ? tr(' Atenção: há um item negativo que não encosta em nenhuma peça.') : '') + (objs.some(o => !o.visible) ? tr(' Atenção: peças ocultas ficaram de fora.') : '');
 // Os negativos são aplicados aqui, numa cópia: o projeto na tela continua editável
 async function bytesOf(kind, l) {
-  if (kind === 'brushforge') return pack(record());
+  if (kind === 'brushforge') { // só grava o que comprovadamente abre de novo
+    const bytes = pack(record()); let ok = false; try { ok = !unpack(bytes).mended; } catch (e) { console.error(e); }
+    if (!ok) throw new Notice('Não salvei o projeto: ele não passou na conferência. Tente de novo ou salve em 3MF.'); return bytes;
+  }
   const out = []; for (const o of l) { const c = await cutPiece(o); if (c) out.push(c); }
   if (!out.length) throw new Notice('Os itens negativos apagaram tudo. Não há nada para salvar.');
   return kind === 'stl' ? writeSTL(out) : write3MF(out, palette, bed);
@@ -1006,15 +1016,16 @@ function colorIndex(hex) {
   if (bd >= 12 && shownColors().length < 32 && palette.length < 250) return allPalette.push(hex), palette.push(hex) - 1;
   gone.delete(best); return best;
 }
+const MENDED = 'Projeto recuperado: a cor que faltava virou cinza. Confira e salve de novo.';
 const openFiles = (files, handles = []) => run(async () => {
   $('#again').close(); const pack1 = files.find(f => /\.brushforge$/i.test(f.name));
   if (pack1) {
     if (files.length > 1) throw new Notice('Abra o arquivo de projeto sozinho, sem outros arquivos junto.');
     const k = unpack(await pack1.arrayBuffer()); if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return;
-    bringBack({ ...k, saved: true }, `Abrir ${pack1.name}`); file = null; if (handles[0]) linkFile(handles[0]); named(pack1.name); return toast(`Aberto: ${objs.length} peça(s).`);
+    const fixed = bringBack({ ...k, saved: !k.mended }, `Abrir ${pack1.name}`); file = null; if (handles[0]) linkFile(handles[0]); named(pack1.name); return toast(fixed ? MENDED : `Aberto: ${objs.length} peça(s).`);
   }
   const empty = !objs.length, fresh = [], old = [...palette]; let simplified = false;
-  try { for (const f of files) { const r = readFile(f.name, await f.arrayBuffer(), colorIndex); simplified ||= r.simplified; for (const p of r) fresh.push({ name: p.name, data: p.data, pos: p.center, base: Math.min(p.color ?? 2, palette.length - 1), hole: !!p.hole }); } }
+  try { for (const f of files) { const r = readFile(f.name, await f.arrayBuffer(), colorIndex); simplified ||= r.simplified; for (const p of r) fresh.push({ name: p.name, data: p.data, pos: p.center, base: Math.min(p.color ?? shownColors()[2] ?? shownColors().at(-1), palette.length - 1), hole: !!p.hole }); } }
   catch (e) { palette = old; allPalette.length = old.length; throw e; }
   const list = fresh.map(p => ({ ...p, frame: new THREE.Matrix4() }));
   const b = bounds(list), c = b.getCenter(new THREE.Vector3()); apply(list, move(-c.x, -c.y, -b.min.z)); const fn = () => { sel = new Set(list.map(o => add(o.name, o.data, [...o.pos], { base: o.base, hole: o.hole }).id)); }; if (empty) openedFiles = []; openedFiles.push(...files.map(f => ({ name: f.name, fn }))); step(`Abrir ${files.length === 1 ? files[0].name : files.length + ' arquivos'}`, fn); setTool('select'); if (empty) { fit(); saved = true; linkFile(files.length === 1 ? handles[0] : null); }
@@ -1060,17 +1071,18 @@ async function keepNow() {
   return keepBusy;
 }
 function bringBack(k, label = 'Projeto recuperado') {
+  if (mend(k)) k = { ...k, mended: true, saved: false };
   for (const [n, b] of k.fonts) addFont(n, b);
   objs = k.objs.map(({ mesh, ...o }) => ({ ...Object.fromEntries(Object.entries(o).map(([key, v]) => [key, v?.m4 ? new THREE.Matrix4().fromArray(v.m4) : v])), data: new MeshData(...mesh) }));
-  nextId = Math.max(nextId, ...objs.map(o => o.id + 1)); palette = [...k.palette]; allPalette = [...palette]; sel = new Set(); part = null; steps = []; at = -1; parked = false; setGone(k.gone);
-  commit(label, () => {}); saved = k.saved; file = k.file && { ...k.file, ok: false }; named(...(k.opened || (k.file ? [k.file.name] : []))); setTool('select'); fit(); drawOpts();
+  const was = palette[color]; nextId = Math.max(nextId, ...objs.map(o => o.id + 1)); palette = [...k.palette]; allPalette = [...palette]; color = Math.max(0, palette.indexOf(was)); // a mesma cor, se o projeto a tiver sel = new Set(); part = null; steps = []; at = -1; parked = false; setGone(k.gone);
+  commit(label, () => {}); saved = k.saved; file = k.file && { ...k.file, ok: false }; named(...(k.opened || (k.file ? [k.file.name] : []))); setTool('select'); fit(); drawOpts(); return !!k.mended;
 }
 async function offerLast() {
   let k; try { k = await readLast(); } catch (e) { return console.warn(e); }
   if (k?.v !== 1 || !k.objs.length || objs.length || busy) return;
   const d = new Date(k.when), days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5), day = days > -2 ? new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(days, 'day') : d.toLocaleDateString(locale());
   $('#againname').textContent = k.name; $('#againinfo').textContent = `${k.objs.length === 1 ? tr('1 peça') : tr(`${k.objs.length} peças`)} · ${day}, ${d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`;
-  const box = $('#again'); $('#againgo').onclick = () => { box.close(); try { bringBack(k); toast('Projeto recuperado. Pode continuar de onde parou.'); } catch (e) { console.error(e); saved = true; ACT.new(); used = false; toast('Não consegui recuperar o último projeto.', true); } };
+  const box = $('#again'); $('#againgo').onclick = () => { box.close(); try { const fixed = bringBack(k); toast(fixed ? MENDED : 'Projeto recuperado. Pode continuar de onde parou.'); } catch (e) { console.error(e); saved = true; ACT.new(); used = false; toast('Não consegui recuperar o último projeto.', true); } };
   $('#againnew').onclick = () => box.close(); box.showModal(); $('#againgo').focus();
 }
 // ───────── Fechar ─────────
@@ -1099,29 +1111,37 @@ const fit = () => look('fit');
 
 // ───────── Painéis ─────────
 let toastTimer; function toast(m, err, act) { const t = $('#toast'); t.replaceChildren(m, ...(act ? [el('button', { textContent: act[0], onclick: act[1] })] : [])); t.className = 'on' + (err ? ' err' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, act ? 12000 : err ? 7000 : 4500); }
-const picker = el('input', { type: 'color' }); let editing = -1; picker.onchange = () => { if (editing < 0) { allPalette.push(picker.value); palette.push(picker.value); color = palette.length - 1; refresh(); paintSelected(); } else { const i = editing, v = picker.value; step('Mudar cor da paleta', () => { palette[i] = v; }, i); } };
+const picker = el('input', { type: 'color' }); let editing = -1; picker.onchange = () => { if (editing < 0) { allPalette.push(picker.value); palette.push(picker.value); color = palette.length - 1; refresh(); keepColors(); paintSelected(); } else { const i = editing, v = picker.value; step('Mudar cor da paleta', () => { palette[i] = v; }, i); keepColors(); } };
 const paintSelected = () => { if (tool === 'select' && sel.size && idle()) ACT.base(); };
 // Cores tiradas da paleta só deixam de aparecer: o número delas continua valendo para as peças e o histórico
 let gone = new Set(), pruning = false; const shownColors = () => palette.map((_, i) => i).filter(i => !gone.has(i));
-try { gone = new Set(JSON.parse(localStorage.paint3dGone || '[]').filter(i => Number.isInteger(i) && i >= 0 && i < DEFAULT_PALETTE.length)); } catch {}
+gone = new Set(colors0.off.map((_, i) => colors0.on.length + i));
 function setGone(l) {
-  gone = new Set(l); const left = shownColors(); if (!left.length) { gone.delete(0); left.push(0); } if (gone.has(color)) color = left[0];
-  try { localStorage.paint3dGone = JSON.stringify([...gone].filter(i => i < DEFAULT_PALETTE.length)); } catch {}
-  drawPalette();
+  gone = new Set(l); for (const i of gone) { if (shownColors().length >= Math.min(MIN_COLORS, palette.length)) break; gone.delete(i); }
+  if (gone.has(color)) color = shownColors()[0]; drawPalette();
+}
+function keepColors(all = true) { // guarda a paleta para a próxima vez; all = false: só a cor escolhida
+  const k = lastColors(); if (all) { k.on = [...new Set(shownColors().map(i => palette[i]))].slice(0, MAX_COLORS); k.off = [...new Set([...gone].map(i => palette[i]))].filter(c => !k.on.includes(c)); }
+  if (k.on.includes(palette[color])) k.now = palette[color]; try { localStorage.paint3dColors = JSON.stringify(k); } catch {}
+}
+const fullToast = () => toast(`O limite é de ${MAX_COLORS} cores.`, true);
+function bringColors(list) { // traz de volta até o limite
+  const back = list.slice(0, Math.max(0, MAX_COLORS - shownColors().length)); setGone([...gone].filter(i => !back.includes(i))); keepColors(); if (back.length < list.length) fullToast(); return back.length === list.length;
 }
 function dropColor(i) {
-  if (shownColors().length < 2) return toast('A paleta precisa ter pelo menos uma cor.', true);
-  const used = objs.some(o => o.base === i || o.data.col.subarray(0, o.data.nt).includes(i)); setGone([...gone, i]);
-  toast(used ? 'Cor removida da paleta. As peças que já usam essa cor continuam com ela.' : 'Cor removida da paleta.', false, ['Restaurar', () => { setGone([...gone].filter(k => k !== i)); $('#toast').className = ''; }]);
+  if (shownColors().length <= MIN_COLORS) return toast(`A paleta precisa ter pelo menos ${MIN_COLORS} cores.`, true);
+  const used = objs.some(o => o.base === i || o.data.col.subarray(0, o.data.nt).includes(i)); setGone([...gone, i]); keepColors();
+  toast(used ? 'Cor removida da paleta. As peças que já usam essa cor continuam com ela.' : 'Cor removida da paleta.', false, ['Restaurar', () => { if (bringColors([i])) $('#toast').className = ''; }]);
 }
 const prune = on => { pruning = on; drawPalette(); };
 function drawPalette() {
+  if (!(color in palette)) color = shownColors()[0];
   $('#current').style.background = palette[color]; const box = $('#palette');
   if (box.childElementCount !== palette.length + 3) {
-    box.replaceChildren(...palette.map((_, i) => el('button', { onclick: () => { if (pruning) return dropColor(i); color = i; drawPalette(); paintSelected(); }, ondblclick: () => { if (pruning) return; editing = i; picker.value = palette[i]; picker.click(); } })),
-      el('button', { className: 'add', textContent: '+', title: 'Nova cor', onclick: () => { if (shownColors().length >= 32 || palette.length >= 250) return toast('O limite é de 32 cores.', true); prune(false); editing = -1; picker.value = palette[color]; picker.click(); } }),
+    box.replaceChildren(...palette.map((_, i) => el('button', { onclick: () => { if (pruning) return dropColor(i); color = i; drawPalette(); keepColors(false); paintSelected(); }, ondblclick: () => { if (pruning) return; editing = i; picker.value = palette[i]; picker.click(); } })),
+      el('button', { className: 'add', textContent: '+', title: 'Nova cor', onclick: () => { if (shownColors().length >= MAX_COLORS || palette.length >= 250) return fullToast(); prune(false); editing = -1; picker.value = palette[color]; picker.click(); } }),
       el('button', { className: 'add', id: 'lesscolor', textContent: '−', onclick: () => prune(!pruning) }),
-      el('button', { className: 'add', id: 'allcolors', textContent: '↺', title: 'Trazer de volta as cores removidas', ariaLabel: 'Trazer de volta as cores removidas', onclick: () => setGone([]) }));
+      el('button', { className: 'add', id: 'allcolors', textContent: '↺', title: 'Trazer de volta as cores removidas', ariaLabel: 'Trazer de volta as cores removidas', onclick: () => bringColors([...gone]) }));
   }
   box.classList.toggle('prune', pruning); const less = $('#lesscolor'); less.title = less.ariaLabel = pruning ? 'Terminar de remover cores' : 'Remover cores'; less.setAttribute('aria-pressed', pruning); $('#allcolors').hidden = !pruning || !gone.size;
   $('#colorhint').textContent = pruning ? 'Clique nas cores para remover' : 'Cores (duplo clique muda a cor)';
