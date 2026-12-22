@@ -15,6 +15,12 @@
   <button data-act="open">Abrir</button>
   <button data-act="save" id="savebtn" aria-label="Salvar" aria-haspopup="true" aria-expanded="false" title="Salvar (Ctrl+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M7 20v-7h10v7"/></svg></button>
   <span class="sep"></span>
+  <span id="quick" hidden>
+    <button data-act="center" title="Leva o selecionado para o centro da mesa, sem mudar a altura" aria-label="Centralizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M9 9h6v6H9z"/></svg><span>Centralizar</span></button>
+    <button data-act="bed" title="Encosta o selecionado na mesa (Z = 0)" aria-label="Pôr na mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4M3 19h18"/></svg><span>Pôr na mesa</span></button>
+    <button data-act="stack" id="stackbtn" aria-haspopup="true" aria-expanded="false" title="Selecione duas peças com Shift+clique: a segunda encosta no lado da primeira que você escolher" aria-label="Empilhar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13h14v8H5zM8 5h8v8H8z"/></svg><span>Empilhar</span></button>
+    <span class="sep"></span>
+  </span>
   <button data-act="hist" id="histbtn" aria-expanded="true" title="Mostra ou esconde as etapas. Ctrl+Z desfaz, Ctrl+Y refaz.">Histórico</button>
   <span class="grow"></span>
   <button id="theme"></button>
@@ -23,6 +29,11 @@
   <input type="file" id="fontfile" accept=".ttf,.otf,.woff" hidden>
 </header>
 <div id="gallery" hidden><div id="galleryform"></div><div id="gallerylist"></div></div>
+<div id="stackmenu" role="dialog" aria-label="Empilhar" hidden>
+  <b id="stackwho"></b><small id="stackup"></small>
+  <div id="stacksides"></div>
+  <label class="chk"><input type="checkbox" id="stackturn" checked> Girar para deitar na face</label>
+</div>
 <div id="savemenu" hidden>
   <button data-act="saveover" id="saveover"><b></b><small>Substitui o arquivo aberto (Ctrl+S)</small></button>
   <button data-act="save3mf"><b>Salvar como 3MF…</b><small>Com cores e peças separadas</small></button>
@@ -60,7 +71,15 @@
     <h3>Peças</h3>
     <ul id="list"></ul>
     <label class="chk" id="solorow" hidden><input type="checkbox" id="solo" checked> Mostrar só o selecionado</label>
+    <label class="chk" id="finalrow" hidden><input type="checkbox" id="final"> Ver resultado final</label>
     <div id="props">
+      <label class="chk" id="negrow" title="Retira material das peças em que encosta, como o Negative Part do Bambu Studio" hidden><input type="checkbox" id="neg"> <b>Negativo</b></label>
+      <div id="wordbox" hidden>
+        <h3>Palavras</h3>
+        <textarea id="wtext" aria-label="Texto" title="Enter aplica. Shift+Enter pula linha."></textarea>
+        <select id="wfont" aria-label="Fonte"></select>
+        <div class="row"><label>Tamanho <input type="number" id="wsize" min="0.2" step="0.5"></label><label>Profundidade <input type="number" id="wdepth" min="0.2" step="0.2"></label></div>
+      </div>
       <h3>Dimensões</h3>
       <p id="pick">Selecione uma peça para mudar as dimensões.</p>
       <div id="dims"><span></span><b>X</b><b>Y</b><b>Z</b><span></span></div>
@@ -74,12 +93,9 @@
       <div class="acts">
         <button data-act="dup" title="Ctrl+D">Duplicar</button>
         <button data-act="del" title="Delete">Excluir</button>
-        <button data-act="bed">Pôr na mesa</button>
-        <button data-act="center">Centralizar</button>
         <button data-act="mirror">Espelhar</button>
         <button data-act="base" title="Pinta o que está selecionado com a cor atual">Cor da peça</button>
-        <button data-act="hole" title="A peça vira um furo: ao combinar, ela é subtraída">Furo / sólido</button>
-        <button data-act="combine" class="primary" title="Une as peças selecionadas e subtrai os furos">Combinar</button>
+        <button data-act="combine" class="primary" title="Une as peças selecionadas e subtrai os negativos">Combinar</button>
       </div>
     </div>
     <div id="info"></div>

@@ -61,6 +61,13 @@ export async function combine(solids, holes) {
   } finally { trash.forEach(s => s.delete()); }
 }
 
+// Subtrai os itens negativos de uma peça. Devolve null se não sobrar nada.
+export async function carveHoles(o, holes) {
+  await ready; const trash = [], keep = s => (trash.push(s), s);
+  try { const r = keep(keep(toSolid(o)).subtract(keep(wasm.Manifold.union(holes.map(h => keep(toSolid(h, false))))))); return r.isEmpty() || r.volume() < 1e-3 ? null : fromSolid(r); }
+  finally { trash.forEach(s => s.delete()); }
+}
+
 export async function cut(obj, axis, offset) {
   await ready;
   const s = toSolid(obj), n = [0, 0, 0]; n[axis] = 1;

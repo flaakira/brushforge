@@ -144,6 +144,11 @@ export function write3MF(objs, palette, bed) {
 <m:colorgroup id="1">${used.map(c => `<m:color color="${palette[c].toUpperCase()}FF"/>`).join('')}</m:colorgroup>
 `];
   let cfg = '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n';
+  // Um item que não toca a mesa (uma palavra em relevo, por exemplo) vai como parte da peça em que encosta; solto, o Bambu Studio o desceria para a mesa
+  const boxes = objs.map(o => { const b = o.data.bounds(); return { lo: b.min.map((v, k) => v + o.pos[k]), hi: b.max.map((v, k) => v + o.pos[k]) }; }), up = objs.map((_, i) => i), root = i => { while (up[i] !== i) i = up[i]; return i; };
+  const size = b => b.hi.reduce((a, v, k) => a * (v - b.lo[k]), 1), touch = (a, b) => [0, 1, 2].every(k => a.lo[k] <= b.hi[k] + .05 && b.lo[k] <= a.hi[k] + .05);
+  boxes.forEach((b, i) => { if (b.lo[2] < .01) return; const h = boxes.map((_, k) => k).filter(k => k !== i && root(k) !== root(i) && touch(b, boxes[k])).sort((x, y) => boxes[x].lo[2] - boxes[y].lo[2] || size(boxes[y]) - size(boxes[x]))[0]; if (h !== undefined) up[root(i)] = root(h); });
+  const groups = objs.map((_, i) => i).filter(i => root(i) === i).map(i => objs.map((_, k) => k).filter(k => root(k) === i)), grouped = new Set(groups.filter(g => g.length > 1).flat());
   objs.forEach((o, i) => {
     const d = o.data, id = i + 2, base = slot.get(o.base);
     x.push(`<object id="${id}" type="model" name="${esc(o.name)}" pid="1" pindex="${base}"><mesh><vertices>\n`);
@@ -154,10 +159,18 @@ export function write3MF(objs, palette, bed) {
       x.push(`<triangle v1="${d.tri[t * 3]}" v2="${d.tri[t * 3 + 1]}" v3="${d.tri[t * 3 + 2]}"${c === base ? '' : ` pid="1" p1="${c}" paint_color="${code(c)}"`}/>\n`);
     }
     x.push('</triangles></mesh></object>\n');
-    cfg += `<object id="${id}"><metadata key="name" value="${esc(o.name)}"/><metadata key="extruder" value="${base + 1}"/></object>\n`;
+    if (!grouped.has(i)) cfg += `<object id="${id}"><metadata key="name" value="${esc(o.name)}"/><metadata key="extruder" value="${base + 1}"/></object>\n`;
   });
-  x.push('</resources>\n<build>\n');
-  objs.forEach((o, i) => x.push(`<item objectid="${i + 2}" transform="1 0 0 0 1 0 0 0 1 ${o.pos[0] + bed[0] / 2} ${o.pos[1] + bed[1] / 2} ${o.pos[2]}"/>\n`));
+  const at = p => `1 0 0 0 1 0 0 0 1 ${p.map(v => +v.toFixed(5)).join(' ')}`, items = [];
+  groups.forEach((g, n) => {
+    const h = objs[root(g[0])]; let id = g[0] + 2;
+    if (g.length > 1) {
+      id = objs.length + 2 + n; x.push(`<object id="${id}" type="model" name="${esc(h.name)}"><components>${g.map(k => `<component objectid="${k + 2}" transform="${at(objs[k].pos.map((v, j) => v - h.pos[j]))}"/>`).join('')}</components></object>\n`);
+      cfg += `<object id="${id}"><metadata key="name" value="${esc(h.name)}"/><metadata key="extruder" value="${slot.get(h.base) + 1}"/>${g.map(k => `<part id="${k + 2}" subtype="normal_part"><metadata key="name" value="${esc(objs[k].name)}"/><metadata key="extruder" value="${slot.get(objs[k].base) + 1}"/></part>`).join('')}</object>\n`;
+    }
+    items.push(`<item objectid="${id}" transform="${at([h.pos[0] + bed[0] / 2, h.pos[1] + bed[1] / 2, h.pos[2]])}"/>\n`);
+  });
+  x.push('</resources>\n<build>\n', ...items);
   x.push('</build>\n</model>');
   return zipSync({
     '[Content_Types].xml': strToU8('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>'),

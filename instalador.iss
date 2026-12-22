@@ -1,6 +1,6 @@
 ﻿; Instalador do BrushForge (Inno Setup). Instala só para o usuário atual, sem pedir senha de administrador.
 #ifndef Versao
-  #define Versao "1.0"
+  #define Versao "1.1"
 #endif
 [Setup]
 AppId={{7B0C5E0A-5B1E-4C0B-9C5B-3D1F0A6E2D41}

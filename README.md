@@ -4,7 +4,10 @@ A simple, Paint-like editor for 3D printing files. It opens and saves STL and 3M
 
 - Move, rotate, resize, combine and cut parts, or erase loose sections one by one
 - Color whole parts, single sections or faces; colors are kept in 3MF for Bambu Studio
-- Shape gallery (full shape or outline only), 3D text and free drawing
+- Words: click any face to place text, then edit its wording, font, size and depth at any time
+- Negative: turn any item into a cutter that removes material from the parts it touches, like Negative Part in Bambu Studio
+- Center, drop to bed, and stack one item on any side of another
+- Shape gallery (full shape or outline only) and free drawing
 - Editable step history
 - English, Portuguese (Brazil), Spanish and Chinese; light and dark mode
 

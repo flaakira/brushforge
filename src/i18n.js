@@ -78,7 +78,6 @@ Clique numa face para preenchê-la com a cor atual. ¦ Haz clic en una cara para
 Escolha o diâmetro e passe por cima do que quer cortar. Shift faz linha reta; [ e ] mudam o diâmetro. ¦ Elige el diámetro y pasa por encima de lo que quieras cortar. Shift hace línea recta; [ y ] cambian el diámetro. ¦ Choose the diameter and drag over what you want to cut. Shift draws a straight line; [ and ] change the diameter. ¦ 选择直径，然后在要切除的部分上拖动。按住 Shift 画直线；[ 和 ] 调整直径。
 Comece em cima da peça e arraste para fora. A linha sai com a mesma altura da peça nesse ponto. Shift faz linha reta. ¦ Empieza sobre la pieza y arrastra hacia afuera. La línea tendrá la misma altura que la pieza en ese punto. Shift hace línea recta. ¦ Start on the part and drag outward. The line gets the part's height at that point. Shift draws a straight line. ¦ 从部件上开始向外拖动。线条高度与该点的部件高度相同。按住 Shift 画直线。
 Clique em dois pontos para medir a distância. ¦ Haz clic en dos puntos para medir la distancia. ¦ Click two points to measure the distance. ¦ 点击两个点以测量距离。
-Escreva o texto, escolha a fonte e clique em Criar texto. ¦ Escribe el texto, elige la fuente y haz clic en Crear texto. ¦ Type the text, choose the font and click Create text. ¦ 输入文字，选择字体，然后点击“创建文字”。
 Clique direito: Selecionar ¦ Clic derecho: Seleccionar ¦ Right-click: Select ¦ 右键：选择
 Clique direito: voltar para {t} ¦ Clic derecho: volver a {t} ¦ Right-click: back to {t} ¦ 右键：返回{t}
 Mover ¦ Mover ¦ Move ¦ 移动
@@ -105,11 +104,7 @@ Posição ¦ Posición ¦ Position ¦ 位置
 Clique no primeiro ponto ¦ Haz clic en el primer punto ¦ Click the first point ¦ 点击第一个点
 Agora clique no segundo ponto ¦ Ahora haz clic en el segundo punto ¦ Now click the second point ¦ 现在点击第二个点
 Texto ¦ Texto ¦ Text ¦ 文字
-Texto 3D ¦ Texto 3D ¦ 3D text ¦ 3D 文字
 Fonte ¦ Fuente ¦ Font ¦ 字体
-Alt. ¦ Alt. ¦ Size ¦ 字高
-Esp. ¦ Gros. ¦ Thk. ¦ 厚度
-Criar texto ¦ Crear texto ¦ Create text ¦ 创建文字
 Abrir outra fonte… ¦ Abrir otra fuente… ¦ Open another font… ¦ 打开其他字体…
 Fredoka (arredondada) ¦ Fredoka (redondeada) ¦ Fredoka (rounded) ¦ Fredoka（圆体）
 Pacifico (manuscrita) ¦ Pacifico (manuscrita) ¦ Pacifico (handwritten) ¦ Pacifico（手写体）
@@ -275,6 +270,26 @@ Balão retangular arredondado ¦ Llamada rectangular redondeada ¦ Rounded recta
 Balão oval ¦ Llamada ovalada ¦ Oval callout ¦ 椭圆形标注
 Balão de pensamento ¦ Burbuja de pensamiento ¦ Thought bubble ¦ 云形标注
 Balão com linha {n} ¦ Llamada con línea {n} ¦ Line callout {n} ¦ 线形标注 {n}
+Palavras ¦ Palabras ¦ Words ¦ 文字
+Palavras (T) ¦ Palabras (T) ¦ Words (T) ¦ 文字 (T)
+Escreva, escolha o tamanho e clique no lugar do modelo onde quer a palavra. ¦ Escribe, elige el tamaño y haz clic en el lugar del modelo donde quieres la palabra. ¦ Type, choose the size and click the spot on the model where you want the word. ¦ 输入文字，选择大小，然后点击模型上要放置文字的位置。
+Tam. ¦ Tam. ¦ Size ¦ 大小
+Prof. ¦ Prof. ¦ Depth ¦ 深度
+Tamanho das letras em mm ¦ Tamaño de las letras en mm ¦ Letter size in mm ¦ 字母大小（mm）
+Profundidade em mm ¦ Profundidad en mm ¦ Depth in mm ¦ 深度（mm）
+Negativo ¦ Negativo ¦ Negative ¦ 负体积
+(negativo) ¦ (negativo) ¦ (negative) ¦ （负）
+Retira material das peças em que encosta, como o Negative Part do Bambu Studio ¦ Quita material de las piezas que toca, como Negative Part de Bambu Studio ¦ Removes material from the parts it touches, like Negative Part in Bambu Studio ¦ 从接触到的部件中去除材料，类似 Bambu Studio 的负零件
+Ver resultado final ¦ Ver resultado final ¦ Show final result ¦ 显示最终效果
+Enter aplica. Shift+Enter pula linha. ¦ Enter aplica. Shift+Enter salta de línea. ¦ Enter applies. Shift+Enter adds a line. ¦ Enter 应用，Shift+Enter 换行。
+Une as peças selecionadas e subtrai os negativos ¦ Une las piezas seleccionadas y resta los negativos ¦ Joins the selected parts and subtracts the negatives ¦ 合并所选部件并减去负体积
+Transformar em negativo: {w} ¦ Convertir en negativo: {w} ¦ Turn negative: {w} ¦ 转为负体积：{w}
+Transformar em normal: {w} ¦ Convertir en normal: {w} ¦ Turn normal: {w} ¦ 转为普通：{w}
+Editar palavra {w} ¦ Editar palabra {w} ¦ Edit word {w} ¦ 编辑文字 {w}
+Palavra negativa criada: ela retira material de onde encosta. Ligue “Ver resultado final” para conferir. ¦ Palabra negativa creada: quita material de donde toca. Activa “Ver resultado final” para comprobarlo. ¦ Negative word created: it removes material where it touches. Turn on “Show final result” to check. ¦ 已创建负文字：它会去除接触处的材料。打开“显示最终效果”查看。
+Palavra criada. Mude o texto, o tamanho e a profundidade no painel à direita. ¦ Palabra creada. Cambia el texto, el tamaño y la profundidad en el panel derecho. ¦ Word created. Change the text, size and depth in the panel on the right. ¦ 已创建文字。可在右侧面板修改文字、大小和深度。
+Atenção: há um item negativo que não encosta em nenhuma peça. ¦ Atención: hay un elemento negativo que no toca ninguna pieza. ¦ Note: a negative item does not touch any part. ¦ 注意：有负体积未接触任何部件。
+Os itens negativos apagaram tudo. Não há nada para salvar. ¦ Los elementos negativos borraron todo. No hay nada para guardar. ¦ The negative items erased everything. There is nothing to save. ¦ 负体积去除了全部内容，没有可保存的内容。
 Texto: {x} ¦ Texto: {x} ¦ Text: {x} ¦ 文字：{x}
 Tamanho do corte ¦ Tamaño del corte ¦ Cut size ¦ 切割尺寸
 Atravessar a peça inteira ¦ Atravesar toda la pieza ¦ Cut through the whole part ¦ 贯穿整个部件
@@ -293,7 +308,6 @@ Peças ¦ Piezas ¦ Parts ¦ 部件
 Nenhuma peça ainda ¦ Todavía no hay piezas ¦ No parts yet ¦ 还没有部件
 Ocultar ¦ Ocultar ¦ Hide ¦ 隐藏
 Mostrar ¦ Mostrar ¦ Show ¦ 显示
-(furo) ¦ (agujero) ¦ (hole) ¦ （孔）
 {x} (duplo clique renomeia) ¦ {x} (doble clic para renombrar) ¦ {x} (double-click to rename) ¦ {x}（双击重命名）
 Nome da peça: ¦ Nombre de la pieza: ¦ Part name: ¦ 部件名称：
 Dimensões ¦ Dimensiones ¦ Dimensions ¦ 尺寸
@@ -312,14 +326,27 @@ Ações ¦ Acciones ¦ Actions ¦ 操作
 Duplicar ¦ Duplicar ¦ Duplicate ¦ 复制
 Excluir ¦ Eliminar ¦ Delete ¦ 删除
 Pôr na mesa ¦ A la cama ¦ Drop to bed ¦ 放到打印板
+Empilhar ¦ Apilar ¦ Stack ¦ 叠放
+Empilhar {w} ¦ Apilar {w} ¦ Stack {w} ¦ 叠放 {w}
+Leva o selecionado para o centro da mesa, sem mudar a altura ¦ Lleva lo seleccionado al centro de la cama, sin cambiar la altura ¦ Moves the selection to the center of the bed, keeping its height ¦ 将所选内容移到打印板中心，高度不变
+Encosta o selecionado na mesa (Z = 0) ¦ Apoya lo seleccionado en la cama (Z = 0) ¦ Rests the selection on the bed (Z = 0) ¦ 将所选内容贴到打印板 (Z = 0)
+Já está encostado na mesa. ¦ Ya está apoyado en la cama. ¦ Already resting on the bed. ¦ 已贴在打印板上。
+Já está no centro da mesa. ¦ Ya está en el centro de la cama. ¦ Already at the center of the bed. ¦ 已在打印板中心。
+Selecione duas peças com Shift+clique: a segunda encosta no lado da primeira que você escolher ¦ Selecciona dos piezas con Shift+clic: la segunda se apoya en el lado de la primera que elijas ¦ Select two parts with Shift+click: the second goes on the side of the first that you choose ¦ 按住 Shift 点击选择两个部件：第二个会贴到第一个的所选侧面
+O item negativo só encostou. Mova-o para dentro da peça para ele cavar. ¦ El elemento negativo solo quedó apoyado. Muévelo dentro de la pieza para que quite material. ¦ The negative item is only touching. Move it into the part so it removes material. ¦ 负体积只是接触表面。请将其移到部件内部以去除材料。
+Em que lado de {x}? ¦ ¿En qué lado de {x}? ¦ On which side of {x}? ¦ 放在 {x} 的哪一侧？
+Vai ser movida: {x} ¦ Se moverá: {x} ¦ Will be moved: {x} ¦ 将移动：{x}
+Girar para deitar na face ¦ Girar para apoyar en la cara ¦ Turn to lie flat on the side ¦ 旋转以平贴该面
+Embaixo ¦ Abajo ¦ Bottom ¦ 底部
+Atrás ¦ Atrás ¦ Back ¦ 背面
+Esquerda ¦ Izquierda ¦ Left ¦ 左侧
+Direita ¦ Derecha ¦ Right ¦ 右侧
+Face inclinada {n} ¦ Cara inclinada {n} ¦ Slanted side {n} ¦ 斜面 {n}
 Centralizar ¦ Centrar ¦ Center ¦ 居中
 Espelhar ¦ Reflejar ¦ Mirror ¦ 镜像
 Cor da peça ¦ Color de pieza ¦ Part color ¦ 部件颜色
-Furo / sólido ¦ Agujero / sólido ¦ Hole / solid ¦ 孔 / 实体
 Combinar ¦ Combinar ¦ Combine ¦ 合并
 Pinta o que está selecionado com a cor atual ¦ Pinta lo seleccionado con el color actual ¦ Paints the selection with the current color ¦ 用当前颜色为所选内容上色
-A peça vira um furo: ao combinar, ela é subtraída ¦ La pieza se vuelve un agujero: al combinar, se resta ¦ The part becomes a hole: it is subtracted when you combine ¦ 部件变为孔：合并时会被减去
-Une as peças selecionadas e subtrai os furos ¦ Une las piezas seleccionadas y resta los agujeros ¦ Joins the selected parts and subtracts the holes ¦ 合并所选部件并减去孔
 Peso maciço em PLA: {n} g ¦ Peso macizo en PLA: {n} g ¦ Solid weight in PLA: {n} g ¦ PLA 实心重量：{n} g
 Cores usadas: {n} ¦ Colores usados: {n} ¦ Colors used: {n} ¦ 已用颜色：{n}
 Triângulos: {n} ¦ Triángulos: {n} ¦ Triangles: {n} ¦ 三角面：{n}
@@ -378,8 +405,6 @@ Ocultar {w} ¦ Ocultar {w} ¦ Hide {w} ¦ 隐藏 {w}
 Mostrar {w} ¦ Mostrar {w} ¦ Show {w} ¦ 显示 {w}
 Mudar a cor de {w} ¦ Cambiar el color de {w} ¦ Change color of {w} ¦ 更改 {w} 的颜色
 Mudar cor da paleta ¦ Cambiar color de la paleta ¦ Change palette color ¦ 更改调色板颜色
-Transformar em furo: {w} ¦ Convertir en agujero: {w} ¦ Turn into hole: {w} ¦ 转为孔：{w}
-Transformar em sólido: {w} ¦ Convertir en sólido: {w} ¦ Turn into solid: {w} ¦ 转为实体：{w}
 cópia ¦ copia ¦ copy ¦ 副本
 pedaço ¦ trozo ¦ section ¦ 切块
 parte solta ¦ parte suelta ¦ loose part ¦ 脱落部分
@@ -406,13 +431,11 @@ O corte não passa por nenhuma peça. ¦ El corte no pasa por ninguna pieza. ¦ 
 Cortado em duas partes. A parte A está selecionada: arraste para separar. ¦ Cortado en dos partes. La parte A está seleccionada: arrástrala para separarla. ¦ Cut into two parts. Part A is selected: drag to separate it. ¦ 已切成两部分。A 部分已选中：拖动以分离。
 Algo deu errado. ¦ Algo salió mal. ¦ Something went wrong. ¦ 出了点问题。
 Descartar o projeto atual? ¦ ¿Descartar el proyecto actual? ¦ Discard the current project? ¦ 放弃当前项目？
-Agora é um furo. Encaixe na peça, selecione as duas (Shift+clique) e clique em Combinar. ¦ Ahora es un agujero. Colócalo en la pieza, selecciona las dos (Shift+clic) y haz clic en Combinar. ¦ It is now a hole. Place it in the part, select both (Shift+click) and click Combine. ¦ 现在是孔。将其放入部件中，选中两者（Shift+点击），然后点击“合并”。
 Selecione pelo menos duas peças com Shift+clique, sendo uma delas sólida. ¦ Selecciona al menos dos piezas con Shift+clic, una de ellas sólida. ¦ Select at least two parts with Shift+click, one of them solid. ¦ 请用 Shift+点击至少选择两个部件，其中一个须为实体。
 O furo apagou a peça inteira. ¦ El agujero borró toda la pieza. ¦ The hole erased the whole part. ¦ 孔把整个部件都去除了。
 Não há peças visíveis para salvar. ¦ No hay piezas visibles para guardar. ¦ There are no visible parts to save. ¦ 没有可保存的可见部件。
 STL salvo (só a forma, sem cores).{r} ¦ STL guardado (solo la forma, sin colores).{r} ¦ STL saved (shape only, no colors).{r} ¦ STL 已保存（仅形状，无颜色）。{r}
 3MF salvo com {n} cor(es).{r} ¦ 3MF guardado con {n} color(es).{r} ¦ 3MF saved with {n} color(s).{r} ¦ 3MF 已保存，含 {n} 种颜色。{r}
-Atenção: furos ainda não combinados ficaram de fora. ¦ Atención: los agujeros aún sin combinar quedaron fuera. ¦ Note: holes not yet combined were left out. ¦ 注意：尚未合并的孔未包含在内。
 Aberto. A malha tem falhas: dá para colorir, mas Combinar e Cortar podem não funcionar. ¦ Abierto. La malla tiene fallos: se puede colorear, pero Combinar y Cortar pueden no funcionar. ¦ Opened. The mesh has flaws: you can color it, but Combine and Cut may not work. ¦ 已打开。网格有缺陷：可以上色，但“合并”和“切割”可能无法使用。
 Aberto. As bordas da pintura feita no Bambu Studio foram simplificadas. ¦ Abierto. Los bordes de la pintura hecha en Bambu Studio se simplificaron. ¦ Opened. The edges of the painting done in Bambu Studio were simplified. ¦ 已打开。在 Bambu Studio 中绘制的颜色边缘已被简化。
 Aberto: {n} peça(s). ¦ Abierto: {n} pieza(s). ¦ Opened: {n} part(s). ¦ 已打开：{n} 个部件。

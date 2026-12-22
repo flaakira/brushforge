@@ -6,7 +6,7 @@ import { MeshData, BASE } from './mesh.js';
 import { GALLERY, outline as shapeOutline } from './shapes.js';
 import { LANGS, tr, getLang, setLang, locale, missing, startTranslation } from './i18n.js';
 import { readFile, writeSTL, write3MF, usedColors } from './io.js';
-import { combine, cut, scissor, carve, extend, shapeMesh, shapeIcon, textMesh, fonts, addFont } from './solid.js';
+import { combine, cut, scissor, carve, extend, carveHoles, shapeMesh, shapeIcon, textMesh, fonts, addFont } from './solid.js';
 
 const $ = s => document.querySelector(s), el = (tag, props = {}, ...ch) => { const e = Object.assign(document.createElement(tag), props); e.append(...ch); return e; };
 const DENSITY = 1.24e-3; // g/mm³ (PLA)
@@ -15,7 +15,7 @@ const DENSITY = 1.24e-3; // g/mm³ (PLA)
 const DEFAULT_PALETTE = ['#f4f4f2', '#1c1c1e', '#8a9199', '#c9ced3', '#d62828', '#f3722c', '#f9c22e', '#d4a531', '#3aa655', '#17633a', '#4cb8e8', '#1f4fa8', '#7a3fa0', '#f08cb4', '#7b4a2d', '#e9c9a4'];
 let objs = [], palette = [...DEFAULT_PALETTE], sel = new Set(), color = 4, nextId = 1, saved = true;
 let bed = (() => { try { return JSON.parse(localStorage.paint3dBed) } catch { return null } })() || [256, 256];
-const opt = { angle: 20, axis: 2, cutAt: 50, cutMode: 'brush', cutWidth: 3, drawWidth: 3, drawLine: 'free', drawColor: false, cutBehind: false, line: 'free', lasso: 'free', pieceDepth: 3, pieceThrough: false, gizmo: 'translate', snap: true, text: 'Natal', font: Object.keys(fonts)[0], tsize: 15, theight: 3 };
+const opt = { angle: 20, axis: 2, cutAt: 50, cutMode: 'brush', cutWidth: 3, drawWidth: 3, drawLine: 'free', drawColor: false, cutBehind: false, line: 'free', lasso: 'free', pieceDepth: 3, pieceThrough: false, gizmo: 'translate', snap: true, text: 'Name', font: Object.keys(fonts)[0], tsize: 10, theight: 1, tneg: false };
 const selected = () => { const v = partView(); return v ? [v] : objs.filter(o => sel.has(o.id)); };
 // Partes soltas de uma peça: "part" guarda quais estão marcadas. Vale só enquanto a malha for a mesma.
 let part = null; // { id, data, set, cut }
@@ -47,18 +47,70 @@ function findParts(o, marks) {
 function takeParts(o, marks, name) {
   const set = findParts(o, marks), p = o.data.parts(); if (!set.size) return null; if (set.size >= p.n) return o;
   const shift = c => o.pos.map((v, k) => v + c[k]), out = o.data.subset(t => set.has(p.of[t])), rest = o.data.subset(t => !set.has(p.of[t])), at = shift(out.center);
-  o.pos = shift(rest.center); o.data = rest.data;
+  o.pos = shift(rest.center); o.data = rest.data; o.word = null;
   return add(name, out.data, at, { base: o.base, hole: o.hole, visible: o.visible, frame: o.frame, born: o.born });
 }
 // Mostrar só o selecionado: vale para o que a pessoa escolheu, não para o que uma ação deixou selecionado.
 // Não mexe em "visible": as peças escondidas assim continuam sendo salvas.
 let solo = new Set(), soloOn = true; try { soloOn = localStorage.paint3dSolo !== '0'; } catch {}
 const picked = () => { solo = new Set(sel); };
-const isolating = () => soloOn && sel.size > 0 && sel.size === solo.size && [...sel].every(id => solo.has(id)) && !moving?.M && !gizmo.dragging; // ao arrastar, tudo aparece para dar para alinhar
+let adding = false; // Shift ou Ctrl apertado: mostra todas, para dar para clicar na próxima
+const setAdding = v => { if (v === adding || (v && (moving || gizmo.dragging || !sel.size))) return; adding = v; showPieces(); draw(); };
+addEventListener('keydown', e => { if (e.key === 'Shift' || e.key === 'Control') setAdding(true); }); addEventListener('keyup', e => { if (!e.shiftKey && !e.ctrlKey) setAdding(false); }); addEventListener('blur', () => setAdding(false));
+const isolating = () => soloOn && !adding && !finalOn && !objs.some(o => sel.has(o.id) && (o.hole || o.word)) && sel.size > 0 && sel.size === solo.size && [...sel].every(id => solo.has(id)) && !moving?.M && !gizmo.dragging; // ao arrastar, tudo aparece para dar para alinhar
 function showPieces() {
-  const iso = isolating(), pv = partView();
-  for (const o of objs) { const m = meshes.get(o.id); if (!m) continue; m.visible = o.visible && (!iso || (sel.has(o.id) && !pv)); m.material.emissive.set(sel.has(o.id) && tool === 'select' && !pv && !iso ? '#0a3c70' : '#000000'); }
+  const iso = isolating(), pv = partView(), shown = finalOn && !moving?.M && !gizmo.dragging; for (const c of finals.values()) if (c.mesh) c.mesh.visible = shown;
+  for (const o of objs) { const m = meshes.get(o.id); if (!m) continue; const done = shown && finals.get(o.id)?.mesh; m.visible = o.visible && !done && !(shown && o.hole) && (!iso || (sel.has(o.id) && !pv)); m.material.emissive.set(sel.has(o.id) && tool === 'select' && !pv && !iso ? '#0a3c70' : '#000000'); }
   partSolid.visible = iso && !!pv; partMesh.material.visible = !iso; // sozinha na tela, aparece na cor real, sem o realce azul
+}
+// ───────── Negativos ─────────
+// Um item negativo fica solto e editável; o corte é calculado ao salvar e em "Ver resultado final".
+let finalOn = false, finalRun = 0; const finals = new Map(); // id -> { key, mesh, data }
+const dataIds = new WeakMap(); let dataNext = 1; const dataId = d => { if (!dataIds.has(d)) dataIds.set(d, dataNext++); return dataIds.get(d); };
+const negatives = () => objs.filter(o => o.hole && o.visible);
+const biting = o => { const b = bounds([o]); return negatives().filter(h => bounds([h]).intersectsBox(b)); };
+async function cutPiece(o, hs = biting(o)) { // devolve a peça já cortada, ou null se não sobrou nada
+  if (!hs.length) return o; const d = await carveHoles(o, hs); if (!d) return null;
+  const t = d.transformed(new THREE.Matrix4()); return { ...o, data: t.data, pos: t.center };
+}
+const dropCut = id => { const c = finals.get(id); if (c?.mesh) { scene.remove(c.mesh); c.mesh.geometry.dispose(); c.mesh.material.dispose(); } finals.delete(id); };
+async function updateFinal() {
+  const run = ++finalRun, list = finalOn ? objs.filter(o => o.visible && !o.hole && biting(o).length) : [];
+  for (const id of [...finals.keys()]) if (!list.some(o => o.id === id)) dropCut(id);
+  for (const o of list) {
+    const hs = biting(o), key = [o, ...hs].map(x => dataId(x.data) + '@' + x.pos).join() + o.base + palette.join(); if (finals.get(o.id)?.key === key) continue;
+    let c = null, bad = null; try { c = await cutPiece({ ...o }, hs); } catch (e) { bad = e; }
+    if (run !== finalRun) return; dropCut(o.id); if (bad) { finals.set(o.id, { key }); toast(bad.message, true); continue; }
+    const m = new THREE.Mesh(c ? buildGeometry(c) : new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .75, side: THREE.DoubleSide })); m.frustumCulled = false; if (c) m.position.set(...c.pos);
+    scene.add(m); finals.set(o.id, { key, mesh: m, data: c?.data });
+  }
+  showPieces(); draw();
+}
+// ───────── Palavras ─────────
+// word: { text, font, size, depth, face }. face = foi posta numa superfície: normal cresce para fora, negativa entra na peça.
+async function makeWord(w, hole) {
+  const into = w.face && hole, d = await textMesh(w.text, w.font, w.size, w.depth + (into ? .05 : 0)), b = d.bounds();
+  return [d, move(-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2, into ? -w.depth : 0)];
+}
+async function setWord(x, w, hole) { const [d, S] = await makeWord(w, hole), t = d.transformed(x.frame.clone().multiply(S)); x.data = t.data; x.pos = t.center; x.word = w; x.hole = hole; }
+// Eixos de quem fica deitado numa face: z sai da face, y é o "para cima" de quem olha para ela
+function faceBasis(z) {
+  const up = Math.abs(z.z) > .99 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1); up.addScaledVector(z, -up.dot(z)).normalize();
+  return new THREE.Matrix4().makeBasis(up.clone().cross(z), up, z);
+}
+const wordName = w => tr('Texto: ' + w.text.split('\n')[0]);
+function addWord(point, n) {
+  const z = n.clone().normalize(), M = faceBasis(z).setPosition(point), c = color, hole = opt.tneg, w = { text: opt.text, font: opt.font, size: opt.tsize, depth: opt.theight, face: point.z > 1e-3 || Math.abs(z.z) < .99 }, name = wordName(w);
+  return run(async () => {
+    await step(`Adicionar ${name}`, async () => { const [d, S] = await makeWord(w, hole), t = d.transformed(M.clone().multiply(S)); sel = new Set([add(name, t.data, t.center, { base: c, hole, frame: M.clone(), word: w }).id]); }, c);
+    setTool('select'); toast(hole ? 'Palavra negativa criada: ela retira material de onde encosta. Ligue “Ver resultado final” para conferir.' : 'Palavra criada. Mude o texto, o tamanho e a profundidade no painel à direita.');
+  });
+}
+function editWord(change) {
+  const o = selected()[0]; if (!o?.word || busy) return; const w = { ...o.word, ...change }; if (JSON.stringify(w) === JSON.stringify(o.word)) return;
+  if (!w.text.trim()) { drawProps(); return toast('Digite algum texto.', true); }
+  const was = wordName(o.word), now = wordName(w);
+  return run(() => op('Editar palavra', async ([x]) => { if (!x.word) return false; await setWord(x, { ...x.word, ...change }, x.hole); x.name = x.name.replace(was, () => now); }, [o])).then(drawProps);
 }
 function markPart(o, i, more) {
   const on = part?.id === o.id && part.data === o.data && sel.size === 1 && sel.has(o.id) ? part.set : new Set();
@@ -134,10 +186,10 @@ function sync() {
     const look = palette.join() + o.base;
     if (m.userData.data !== o.data || m.userData.look !== look) { m.geometry.dispose(); m.geometry = buildGeometry(o); m.userData = { data: o.data, look }; }
     m.matrix.makeTranslation(...o.pos); m.matrixWorldNeedsUpdate = true; m.visible = o.visible;
-    m.material.transparent = o.hole; m.material.opacity = o.hole ? .4 : 1; m.material.depthWrite = !o.hole; m.material.needsUpdate = true;
+    m.material.transparent = o.hole; m.material.opacity = o.hole ? .6 : 1; m.material.vertexColors = !o.hole; m.material.color.set(o.hole ? 0x3d5a80 : 0xffffff); m.material.depthWrite = !o.hole; m.material.depthTest = !o.hole; m.renderOrder = o.hole ? 3 : 0; m.material.side = o.hole ? THREE.FrontSide : THREE.DoubleSide; m.material.needsUpdate = true;
     m.material.emissiveIntensity = .55;
   }
-  showPieces(); placeGizmo(); placeCut(); draw();
+  showPieces(); placeGizmo(); placeCut(); draw(); updateFinal();
 }
 
 // ───────── Histórico ─────────
@@ -232,7 +284,7 @@ function split(o, [a, b], keep, names = ['A', 'B'].map(k => `${o.name} ${k}`)) {
   const two = [a, b].map((d, k) => { const t = d.transformed(new THREE.Matrix4()), x = { base: o.base, frame: o.frame, born: o.born }; if (k === big) x.id = o.id; return add(names[k], t.data, t.center, x); });
   return { two, small: two[1 - big] };
 }
-const toBed = list => apply(list, move(0, 0, -bounds(list).min.z));
+const toBed = list => list.forEach(o => apply([o], move(0, 0, -bounds([o]).min.z)));
 
 // ───────── Gizmo ─────────
 const pivot = new THREE.Object3D(); scene.add(pivot);
@@ -461,7 +513,7 @@ async function applyCarve(label, jobs, drop) {
     const cutOut = [], loose = [], whole = [];
     for (const [o, c] of todo) {
       const make = (d, name) => { const t = d.transformed(new THREE.Matrix4()); return add(name, t.data, t.center, { base: o.base, frame: o.frame, born: o.born }).id; }, num = (l, i) => (l.length > 1 ? ' ' + (i + 1) : '');
-      if (c.main) { const t = c.main.transformed(new THREE.Matrix4()); o.data = t.data; o.pos = t.center; whole.push(o.id); } else objs = objs.filter(x => x !== o);
+      if (c.main) { const t = c.main.transformed(new THREE.Matrix4()); o.data = t.data; o.pos = t.center; o.word = null; whole.push(o.id); } else objs = objs.filter(x => x !== o);
       if (!drop) c.inside.forEach((d, i) => cutOut.push(make(d, o.name + names[0] + num(c.inside, i))));
       c.loose.forEach((d, i) => loose.push(make(d, o.name + names[1] + num(c.loose, i))));
     }
@@ -496,7 +548,7 @@ async function drawOn(raw) {
   const c = opt.drawColor ? color : c0, B = o.frame.clone().invert().multiply(move(x0, y0, (top + low) / 2)), depth = top - low;
   const ok = await op(`Desenhar ${+opt.drawWidth.toFixed(1)} mm em`, async ([x]) => {
     const d = await extend(x, { polys, depth, matrix: x.frame.clone().multiply(B).elements.slice() }, c === x.base ? null : c); if (!d) return false;
-    const t = d.transformed(new THREE.Matrix4()); x.data = t.data; x.pos = t.center; sel = new Set([x.id]);
+    const t = d.transformed(new THREE.Matrix4()); x.data = t.data; x.pos = t.center; x.word = null; sel = new Set([x.id]);
   }, [o], c ?? o.base);
   if (!ok) throw new Error('O traço ficou todo dentro da peça. Puxe a linha para fora dela.');
   toast(`Desenhado com ${+depth.toFixed(2)} mm de altura, igual à peça.`);
@@ -548,7 +600,8 @@ function thin(p, tol) {
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 function pick(x, y) {
   const r = renderer.domElement.getBoundingClientRect(); mouse.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); ray.setFromCamera(mouse, camera);
-  return cast(objs);
+  if (tool === 'select') { const h = cast(negatives().filter(o => !finalOn || sel.has(o.id))); if (h) return h; } // negativos aparecem por cima de tudo
+  return cast(tool === 'text' ? objs.filter(o => !o.hole) : objs);
 }
 function cast(list) {
   let best = null; const iso = isolating(), pv = iso && partView();
@@ -600,6 +653,11 @@ function release() {
   if (snip) { const s = snip; snip = null; drawSnip(); doSnip(s); return; }
   if (moving) { const m = moving; moving = null; if (m.M) op('Mover', l => apply(l, m.M)); else sync(); return; }
   if (p.moved) return;
+  if (tool === 'text') {
+    if (p.h) { const n = p.h.n.clone(); if (n.dot(ray.ray.direction) > 0) n.negate(); addWord(p.h.point, n); }
+    else { pick(p.x, p.y); const g = groundPoint(0); if (g) addWord(g, new THREE.Vector3(0, 0, 1)); }
+    return;
+  }
   if (!p.h) { part = null; if (tool === 'select' && sel.size) { sel.clear(); refresh(); } return; }
   const { o, local, n, point } = p.h;
   if (tool === 'fill') {
@@ -626,6 +684,7 @@ const TOOLS = {
   fill: ['Balde', 'G', 'M11 3l8 8-7 7a2 2 0 01-3 0l-5-5a2 2 0 010-3zM4 12h14M21 15c1 2 1 4 0 4s-1-2 0-4z', 'Clique numa face para preenchê-la com a cor atual.'],
   cut: ['Cortar', 'C', 'M4 3l11 13M20 3L9 16M9 18.500a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM20 18.500a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0z', 'Escolha o diâmetro e passe por cima do que quer cortar. Shift faz linha reta; [ e ] mudam o diâmetro.'],
   draw: ['Desenhar', 'D', 'M3 21l4-1L20 7l-3-3L4 17zM14 7l3 3M12 21h9', 'Comece em cima da peça e arraste para fora. A linha sai com a mesma altura da peça nesse ponto. Shift faz linha reta.'],
+  text: ['Palavras', 'T', 'M5 6V4h14v2M12 4v16M9 20h6', 'Escreva, escolha o tamanho e clique no lugar do modelo onde quer a palavra.'],
   measure: ['Régua', 'M', 'M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2', 'Clique em dois pontos para medir a distância.'],
 };
 const icon = d => { const s = el('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return s.firstChild; };
@@ -634,7 +693,7 @@ for (const [k, [name, key, d]] of Object.entries(TOOLS)) { const b = el('button'
 function setTool(t) {
   if (moving || snip || gizmo.dragging) return;
   tool = t; if (t !== 'select') lastTool = t; document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t));
-  $('#hint').title = $('#hint').textContent = TOOLS[t]?.[3] || 'Escreva o texto, escolha a fonte e clique em Criar texto.'; $('#righthint').textContent = t !== 'select' ? 'Clique direito: Selecionar' : lastTool ? `Clique direito: voltar para ${TOOLS[lastTool]?.[0] || 'Texto'}` : ''; rulerPts = []; ruler.visible = false;
+  $('#hint').title = $('#hint').textContent = TOOLS[t][3]; $('#righthint').textContent = t !== 'select' ? 'Clique direito: Selecionar' : lastTool ? `Clique direito: voltar para ${TOOLS[lastTool][0]}` : ''; rulerPts = []; ruler.visible = false;
   orbit.enableRotate = t !== 'draw'; ink = null; // desenhar é sempre visto de cima
   if (t === 'draw' && camera.position.clone().sub(orbit.target).normalize().z < .99999) look('top');
   snip = null; drawSnip(); drawTip(); drawOpts(); sync(); drawPanel();
@@ -643,8 +702,101 @@ const range = (label, key, min, max, step, unit) => { const out = el('output', {
 const check = (label, key) => el('label', {}, el('input', { type: 'checkbox', checked: opt[key], onchange: e => { opt[key] = e.target.checked; placeGizmo(); } }), label);
 const seg = (items, key) => { const s = el('div', { className: 'seg' }); items.forEach(([v, n]) => { const b = el('button', { textContent: n, onclick: () => { opt[key] = v; drawOpts(); sync(); } }); b.setAttribute('aria-pressed', opt[key] === v); s.append(b); }); return s; };
 const CUT_MODES = [['brush', 'Tesoura'], ['free', 'Dividir'], ['piece', 'Área'], ['plane', 'Plano']];
+// ───────── Empilhar: encosta a segunda peça num lado da primeira ─────────
+const V3 = (...a) => new THREE.Vector3(...a);
+const SIDES = [['Topo', 'Z+', [0, 0, 1]], ['Embaixo', 'Z−', [0, 0, -1]], ['Frente', 'Y−', [0, -1, 0]], ['Atrás', 'Y+', [0, 1, 0]], ['Esquerda', 'X−', [-1, 0, 0]], ['Direita', 'X+', [1, 0, 0]]];
+const triInfo = d => { // normal unitária e área de cada triângulo
+  const out = new Float32Array(d.nt * 4), P = d.pos, T = d.tri;
+  for (let t = 0; t < d.nt; t++) {
+    const a = T[t * 3] * 3, b = T[t * 3 + 1] * 3, c = T[t * 3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; out.set([x / l, y / l, z / l, l / 2], t * 4);
+  }
+  return out;
+};
+// Onde a peça é tocada por algo que chega na direção n. null = ali só há uma quina ou uma ponta
+function contact(d, n, N = triInfo(d)) {
+  const P = d.pos, T = d.tri, at1 = v => n.x * P[v * 3] + n.y * P[v * 3 + 1] + n.z * P[v * 3 + 2]; let top = -Infinity, low = Infinity;
+  for (let i = 0; i < d.nt * 3; i++) { const h = at1(T[i]); if (h > top) top = h; if (h < low) low = h; }
+  const collect = (dot, tol) => {
+    const tris = [], c = V3(); let area = 0;
+    for (let t = 0; t < d.nt; t++) {
+      if (N[t * 4] * n.x + N[t * 4 + 1] * n.y + N[t * 4 + 2] * n.z < dot) continue; const v = [T[t * 3], T[t * 3 + 1], T[t * 3 + 2]]; if (v.some(q => at1(q) < top - tol)) continue;
+      const A = N[t * 4 + 3]; area += A; tris.push(t); for (const q of v) c.add(V3(P[q * 3], P[q * 3 + 1], P[q * 3 + 2]).multiplyScalar(A / 3));
+    }
+    if (!(area > .2)) return null; c.multiplyScalar(1 / area); c.addScaledVector(n, top - c.dot(n)); return { point: c, tris, area };
+  };
+  const flat = collect(.999, .02); return flat ? { ...flat, flat: true } : collect(.95, Math.max(.05, (top - low) * .05));
+}
+const sideCache = new WeakMap();
+function sidesOf(d) { // lados que servem de apoio: os 6 eixos que existirem e as faces inclinadas grandes
+  if (sideCache.has(d)) return sideCache.get(d);
+  const N = triInfo(d), b = d.bounds(), s = b.max.map((v, k) => v - b.min[k]), big = Math.max(3, Math.max(s[0] * s[1], s[1] * s[2], s[0] * s[2]) * .01), sums = new Map();
+  let list = SIDES.map(([name, axis, n]) => ({ name, axis, n: V3(...n) })).filter(x => contact(d, x.n, N));
+  for (let t = 0; t < d.nt; t++) { const k = [0, 1, 2].map(i => Math.round(N[t * 4 + i] * 50)).join(), g = sums.get(k); if (g) { g[0] += N[t * 4 + 3]; if (N[t * 4 + 3] > g[1]) { g[1] = N[t * 4 + 3]; g[2] = t; } } else sums.set(k, [N[t * 4 + 3], N[t * 4 + 3], t]); }
+  const lean = [], faces = [...sums.values()].sort((x, y) => y[0] - x[0]).map(([A, , t]) => ({ A, n: V3(N[t * 4], N[t * 4 + 1], N[t * 4 + 2]).normalize() }));
+  for (const { A, n } of faces.slice(0, 40)) {
+    if (lean.length === 8 || A < big) break;
+    if (faces.some(q => { const k = q.A > A * .2 && q.n.dot(n); return k > .96 && k < .9995; })) continue; // vizinha quase no mesmo ângulo: é pedaço de uma curva
+    if (SIDES.some(q => V3(...q[2]).dot(n) > .99) || lean.some(q => q.n.dot(n) > .99)) continue; const c = contact(d, n, N); if (c?.flat && c.area >= big) lean.push({ n });
+  }
+  lean.sort((x, y) => Math.atan2(x.n.y, x.n.x) - Math.atan2(y.n.y, y.n.x)).forEach((x, i) => list.push({ ...x, name: `Face inclinada ${i + 1}`, axis: '' }));
+  if (!list.length) list = SIDES.map(([name, axis, n]) => ({ name, axis, n: V3(...n) })); // peça só com pontas: vale o ponto mais distante
+  sideCache.set(d, list); return list;
+}
+// Só a rotação de uma matriz, sem escala nem espelho
+const turnOf = M => { const [x, y, z] = [V3(), V3(), V3()]; M.extractBasis(x, y, z); x.normalize(); y.normalize(); z.normalize(); if (x.clone().cross(y).dot(z) < 0) x.negate(); return new THREE.Matrix4().makeBasis(x, y, z); };
+const spin = M => M.clone().transpose();
+function placeOn(x, a, dir, turn) {
+  const all = sidesOf(a.data), n = all.reduce((p, q) => (q.n.dot(dir) > p.n.dot(dir) ? q : p)).n.clone(), c = contact(a.data, n), far = V3(...a.pos), T = faceBasis(n);
+  if (c) far.add(c.point); else { const b = bounds([a]); b.getCenter(far); far.addScaledVector(n, b.getSize(V3()).dot(V3(Math.abs(n.x), Math.abs(n.y), Math.abs(n.z))) / 2); }
+  let B = x.word ? turnOf(x.frame) : x.lay ? turnOf(x.frame).multiply(x.lay) : new THREE.Matrix4(); const zOf = M => V3().setFromMatrixColumn(M, 2);
+  if (turn && zOf(B).dot(n) < .999) { const R = T.clone().multiply(spin(B)); apply([x], about(middle([x]), R)); B = R.multiply(B); }
+  if (!x.word) x.lay = spin(turnOf(x.frame)).multiply(B);
+  const flat = x.word && zOf(B).dot(n) > .999, ax = [0, 1, 2].map(k => V3().setFromMatrixColumn(T, k)), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], P = x.data.pos;
+  for (let v = 0; v < x.data.nv; v++) for (let k = 0; k < 3; k++) { const h = ax[k].x * P[v * 3] + ax[k].y * P[v * 3 + 1] + ax[k].z * P[v * 3 + 2]; if (h < lo[k]) lo[k] = h; if (h > hi[k]) hi[k] = h; }
+  const at0 = V3(...x.pos), go = V3(); for (let k = 0; k < 2; k++) go.addScaledVector(ax[k], far.dot(ax[k]) - at0.dot(ax[k]) - (lo[k] + hi[k]) / 2);
+  go.addScaledVector(n, far.dot(n) - (flat ? V3().setFromMatrixPosition(x.frame).dot(n) : at0.dot(n) + lo[2])); apply([x], move(go.x, go.y, go.z));
+  const lift = () => { // nada fica abaixo da mesa; embaixo de uma peça apoiada, o conjunto todo sobe
+    const z = bounds([x]).min.z; if (z > -1e-3) return; if (ax[1].z > .3) return apply([x], move(...ax[1].clone().multiplyScalar(-z / ax[1].z).toArray())); // num lado: a segunda desliza pela face até apoiar na mesa
+    const set = new Set([a, x]), touch = (p, q) => bounds([p]).expandByScalar(.05).intersectsBox(bounds([q]));
+    for (let grew = true; grew;) { grew = false; for (const o of objs) if (!set.has(o) && [...set].some(q => q !== x && touch(q, o))) { set.add(o); grew = true; } }
+    apply([...set], move(0, 0, -z));
+  };
+  if (!flat) return lift();
+  const w = { ...x.word, face: true }; if (!x.hole) { x.word = w; return lift(); } return setWord(x, w, true).then(lift); // palavra negativa já entra na peça
+}
+let pair = null; const sideMesh = new THREE.Mesh(new THREE.BufferGeometry(), partMesh.material.clone()); sideMesh.visible = false; sideMesh.frustumCulled = false; scene.add(sideMesh);
+function showSide(n) {
+  const a = n && pair && objs.find(o => o.id === pair[0]), c = a && contact(a.data, n); sideMesh.visible = !!c; if (c) {
+    const out = new Float32Array(c.tris.length * 9); c.tris.forEach((t, i) => { for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) out[i * 9 + k * 3 + j] = a.data.pos[a.data.tri[t * 3 + k] * 3 + j]; });
+    sideMesh.geometry.dispose(); sideMesh.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(out, 3)); sideMesh.position.set(...a.pos); sideMesh.updateMatrixWorld(); sideMesh.material.visible = true;
+  }
+  draw();
+}
+const stackKey = () => pair.join() + '|pilha';
+function stackMenu(on) {
+  const m = $('#stackmenu'), b = $('#stackbtn'); if (on && (sel.size !== 2 || partView())) return;
+  m.hidden = !on; b.setAttribute('aria-expanded', !!on); if (!on) { showSide(null); return; }
+  pair = [...sel]; const [low, up] = pair.map(id => objs.find(o => o.id === id)), last = steps[at].stacked === stackKey() ? steps[at].side : null;
+  $('#stackwho').textContent = `Em que lado de ${low.name}?`; $('#stackup').textContent = `Vai ser movida: ${up.name}`;
+  $('#stacksides').replaceChildren(...sidesOf(low.data).map(x => { const q = el('button', { onclick: () => stackOn(x.n), onpointerenter: () => showSide(x.n), onpointerleave: () => showSide(null), onfocus: () => showSide(x.n), onblur: () => showSide(null) }, el('span', { textContent: x.name }), el('small', { textContent: x.axis })); q.setAttribute('aria-pressed', !!last && last.dot(x.n) > .999); return q; }));
+  const r = b.getBoundingClientRect(); m.style.top = r.bottom + 4 + 'px'; m.style.left = Math.max(4, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+}
+function stackOn(n) {
+  const [low, up] = pair, key = stackKey(), turn = $('#stackturn').checked;
+  return run(async () => {
+    if (steps[at].stacked === key && at === steps.length - 1) await show(at - 1); // trocar de lado substitui a escolha anterior
+    sel = new Set(pair); const x = objs.find(o => o.id === up); if (!x || !objs.some(o => o.id === low)) return;
+    const ok = await op('Empilhar', ([x]) => { const a = objs.find(o => o.id === low); return a ? placeOn(x, a, n, turn) : false; }, [x]);
+    if (ok !== false) { steps[at].stacked = key; steps[at].side = n; }
+    const y = objs.find(o => o.id === up); if (y?.hole && !y.word?.face) toast('O item negativo só encostou. Mova-o para dentro da peça para ele cavar.');
+  }).then(() => stackMenu(true));
+}
+document.addEventListener('pointerdown', e => { if (!$('#stackmenu').hidden && !e.target.closest('#stackmenu,#stackbtn')) stackMenu(false); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#stackmenu').hidden) { stackMenu(false); $('#stackbtn').focus(); e.preventDefault(); e.stopPropagation(); } }, true);
+$('#stackturn').onchange = () => { const s = steps[at]; if (pair && s.stacked === stackKey()) stackOn(s.side); };
 function drawOpts() {
-  const box = $('#opts'); box.replaceChildren(); $('#optname').textContent = tool === 'text' ? 'Texto' : `Opções: ${TOOLS[tool][0]}`;
+  const box = $('#opts'); box.replaceChildren(); $('#optname').textContent = `Opções: ${TOOLS[tool][0]}`;
   if (tool === 'select') box.append(seg([['translate', 'Mover'], ['rotate', 'Girar'], ['scale', 'Escalar']], 'gizmo'), check('Encaixe (1 mm / 15°)', 'snap'));
   else if (tool === 'fill') box.append(range('Para em quinas de', 'angle', 1, 180, 1, '°'), el('span', { className: 'none', textContent: '180° preenche a peça inteira' }));
   else if (wide()) {
@@ -660,8 +812,8 @@ function drawOpts() {
   else if (tool === 'measure') box.append(rulerPts.length === 2 ? el('b', { textContent: rulerPts[0].distanceTo(rulerPts[1]).toFixed(2) + ' mm' }) : rulerPts.length ? 'Agora clique no segundo ponto' : 'Clique no primeiro ponto');
   else if (tool === 'text') {
     const f = el('select', { onchange: e => { if (e.target.value === '+') { e.target.value = opt.font; $('#fontfile').click(); } else opt.font = e.target.value; } }, ...Object.keys(fonts).map(n => el('option', { value: n, textContent: n })), el('option', { value: '+', textContent: 'Abrir outra fonte…' })); f.value = opt.font; f.ariaLabel = 'Fonte';
-    const num = (l, k) => el('label', {}, l, el('input', { type: 'number', min: .2, step: .5, value: opt[k], onchange: e => { opt[k] = Math.max(.2, +e.target.value || 1); } }));
-    box.append(el('textarea', { value: opt.text, ariaLabel: 'Texto', oninput: e => { opt.text = e.target.value; } }), el('div', { className: 'txt' }, f, el('div', { className: 'row', style: 'margin-top:4px' }, num('Alt.', 'tsize'), num('Esp.', 'theight'))), el('button', { className: 'primary', textContent: 'Criar texto', id: 'mktext', onclick: () => run(async () => place('Texto: ' + opt.text.split('\n')[0], await textMesh(opt.text, opt.font, opt.tsize, opt.theight))) }));
+    const num = (l, k, title) => el('label', { title }, l, el('input', { type: 'number', min: .2, step: .5, value: opt[k], onchange: e => { opt[k] = Math.max(.2, +e.target.value || 1); e.target.value = opt[k]; } }));
+    box.append(el('textarea', { value: opt.text, ariaLabel: 'Texto', oninput: e => { opt.text = e.target.value; } }), el('div', { className: 'txt' }, f, el('div', { className: 'row' }, num('Tam.', 'tsize', 'Tamanho das letras em mm'), num('Prof.', 'theight', 'Profundidade em mm'))), check('Negativo', 'tneg'));
   } else box.append(el('span', { className: 'none', textContent: TOOLS[tool][3] }));
 }
 $('#fontfile').onchange = e => run(async () => { const f = e.target.files[0]; if (!f) return; try { addFont(f.name, new Uint8Array(await f.arrayBuffer())); } catch { throw new Error('Não consegui ler essa fonte. Use um arquivo TTF, OTF ou WOFF.'); } opt.font = f.name; drawOpts(); e.target.value = ''; });
@@ -677,7 +829,6 @@ const SHAPES = {
   Argola: [() => standing(new THREE.TorusGeometry(3.5, 1.2, 24, 64)), 'M12 3a4 4 0 100 8 4 4 0 000-8zM5 21c0-13 14-13 14 0z'],
 };
 for (const [name, [make, d]] of Object.entries(SHAPES)) $('#shapes').append(el('button', { title: name === 'Argola' ? 'Argola para pendurar enfeites' : name, onclick: () => { const g = make(), n = g.index ? g.toNonIndexed() : g; place(name, MeshData.fromSoup(n.attributes.position.array)); } }, icon(d), name));
-{ const b = el('button', { title: 'Texto 3D', onclick: () => setTool('text') }, icon('M5 6V4h14v2M12 4v16M9 20h6'), 'Texto'); b.dataset.tool = 'text'; $('#shapes').append(b); }
 // Galeria de formas, como a do Word
 const shapeOpt = { mode: 'full', size: 30, height: 3, edge: 2 };
 { const b = el('button', { id: 'morebtn', title: 'Todas as formas, como no Word', ariaExpanded: false, onclick: () => shapeMenu($('#gallery').hidden) }, icon('M4 4h7v7H4zM17 4l4 7h-8zM7.500 13.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM17 13l1.200 2.800 3 .300-2.300 2 .700 3-2.600-1.600-2.600 1.600.700-3-2.300-2 3-.300z'), 'Mais formas'); $('#shapes').append(b); }
@@ -736,10 +887,14 @@ const ACT = {
   },
   hist() { const h = $('#hist'); h.hidden = !h.hidden; $('#histbtn').setAttribute('aria-expanded', !h.hidden); },
   save() { saveMenu($('#savemenu').hidden); }, saveover() { saveMenu(false); saveOver(); }, save3mf() { saveMenu(false); saveAs('3mf'); }, savestl() { saveMenu(false); saveAs('stl'); },
-  dup() { const copy = tr(' cópia'); op('Duplicar', l => { sel = new Set(l.map(o => add(o.name + copy, o.data, [o.pos[0] + 10, o.pos[1] + 10, o.pos[2]], { base: o.base, hole: o.hole, frame: move(10, 10, 0).multiply(o.frame), born: o.born }).id)); }); },
+  dup() { const copy = tr(' cópia'); op('Duplicar', l => { sel = new Set(l.map(o => add(o.name + copy, o.data, [o.pos[0] + 10, o.pos[1] + 10, o.pos[2]], { base: o.base, hole: o.hole, frame: move(10, 10, 0).multiply(o.frame), born: o.born, word: o.word }).id)); }); },
   del() { const rest = selected().filter(o => o.part).map(o => o.id); op('Excluir', l => { objs = objs.filter(o => !l.includes(o)); sel = new Set(rest); }); },
-  bed() { op('Pôr na mesa', toBed); },
-  center() { op('Centralizar', l => { const c = middle(l); apply(l, move(-c.x, -c.y, 0)); }); },
+  bed() { if (selected().every(o => Math.abs(bounds([o]).min.z) < 1e-3)) return toast('Já está encostado na mesa.'); op('Pôr na mesa', toBed); },
+  center() {
+    const off = l => { const c = middle(l); return Math.hypot(c.x, c.y) < 1e-3; }; if (!sel.size) return; if (off(selected())) return toast('Já está no centro da mesa.');
+    op('Centralizar', l => { if (off(l)) return false; const c = middle(l); apply(l, move(-c.x, -c.y, 0)); });
+  },
+  stack() { stackMenu($('#stackmenu').hidden); },
   mirror() { op('Espelhar', l => apply(l, about(middle(l), new THREE.Matrix4().makeScale(-1, 1, 1)))); },
   // Pinta por inteiro as peças ou partes selecionadas, inclusive o que já tinha outra cor
   base() {
@@ -755,7 +910,10 @@ const ACT = {
     }, c);
     if (ok) { part = { id, data: objs.find(o => o.id === id).data, set: hit }; refresh(); }
   },
-  hole() { const v = !selected().every(o => o.hole); op(v ? 'Transformar em furo:' : 'Transformar em sólido:', l => l.forEach(o => { o.hole = v; })); if (v) toast('Agora é um furo. Encaixe na peça, selecione as duas (Shift+clique) e clique em Combinar.'); },
+  neg() {
+    const l0 = selected(); if (!l0.length) return; const v = !l0.every(o => o.hole);
+    return run(() => op(v ? 'Transformar em negativo:' : 'Transformar em normal:', async l => { for (const o of l) { if (o.hole === v) continue; if (o.word?.face) await setWord(o, o.word, v); else o.hole = v; } }));
+  },
   combine: () => run(async () => {
     const s = selected(), solids = s.filter(o => !o.hole), holes = s.filter(o => o.hole);
     if (s.length < 2 || !solids.length) throw new Error('Selecione pelo menos duas peças com Shift+clique, sendo uma delas sólida.');
@@ -773,11 +931,16 @@ const kindOfFile = n => (/\.(3mf|stl)$/i.exec(n)?.[1] || '').toLowerCase();
 const FILE_TYPES = { '3mf': [{ description: '3MF', accept: { 'model/3mf': ['.3mf'] } }], stl: [{ description: 'STL', accept: { 'model/stl': ['.stl'] } }] };
 const linkFile = h => { file = h && kindOfFile(h.name) ? { handle: h, name: h.name, kind: kindOfFile(h.name), ok: false } : null; };
 const toSave = () => { const l = objs.filter(o => o.visible && !o.hole); if (!l.length) toast('Não há peças visíveis para salvar.', true); return l; };
-const leftOut = () => (objs.some(o => o.hole && o.visible) ? tr(' Atenção: furos ainda não combinados ficaram de fora.') : '') + (objs.some(o => !o.visible) ? tr(' Atenção: peças ocultas ficaram de fora.') : '');
-const bytesOf = (kind, l) => (kind === 'stl' ? writeSTL(l) : write3MF(l, palette, bed));
+const leftOut = () => (negatives().some(h => !objs.some(o => o.visible && !o.hole && bounds([h]).intersectsBox(bounds([o])))) ? tr(' Atenção: há um item negativo que não encosta em nenhuma peça.') : '') + (objs.some(o => !o.visible) ? tr(' Atenção: peças ocultas ficaram de fora.') : '');
+// Os negativos são aplicados aqui, numa cópia: o projeto na tela continua editável
+async function bytesOf(kind, l) {
+  const out = []; for (const o of l) { const c = await cutPiece(o); if (c) out.push(c); }
+  if (!out.length) throw new Error('Os itens negativos apagaram tudo. Não há nada para salvar.');
+  return kind === 'stl' ? writeSTL(out) : write3MF(out, palette, bed);
+}
 const writeTo = (target, l) => run(async () => {
-  const out = await target.handle.createWritable();
-  try { await out.write(bytesOf(target.kind, l)); await out.close(); } catch (e) { out.abort?.().catch(() => {}); throw new Error('Não consegui salvar. Veja se o arquivo está aberto em outro programa e tente de novo.', { cause: e }); }
+  const bytes = await bytesOf(target.kind, l), out = await target.handle.createWritable();
+  try { await out.write(bytes); await out.close(); } catch (e) { out.abort?.().catch(() => {}); throw new Error('Não consegui salvar. Veja se o arquivo está aberto em outro programa e tente de novo.', { cause: e }); }
   target.ok = true; file = target; if (target.kind === '3mf') saved = true; // o STL perde cores e peças separadas, então não conta como projeto salvo
   toast(tr(`Salvo em “${target.name}”.`) + leftOut());
 });
@@ -790,7 +953,7 @@ async function saveAs(kind) {
   }
   // navegador sem acesso a arquivos: baixa uma cópia
   return run(async () => {
-    const a = el('a', { href: URL.createObjectURL(new Blob([bytesOf(kind, l)])), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
+    const a = el('a', { href: URL.createObjectURL(new Blob([await bytesOf(kind, l)])), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
     if (kind === '3mf') saved = true;
     toast(tr(kind === 'stl' ? 'STL salvo (só a forma, sem cores).' : `3MF salvo com ${usedColors(l).length} cor(es).`) + leftOut());
   });
@@ -912,6 +1075,11 @@ function edit(box, k, v) {
   else op(`Tamanho ${n}`, l => { const b = bounds(l); grow(l, how(v / (b.max[a] - b.min[a]))); });
 }
 $('#solo').checked = soloOn; $('#solo').onchange = e => { soloOn = e.target.checked; try { localStorage.paint3dSolo = soloOn ? '1' : '0'; } catch {} picked(); sync(); };
+$('#final').onchange = e => { finalOn = e.target.checked; sync(); };
+$('#neg').onchange = () => ACT.neg();
+$('#wtext').onchange = e => editWord({ text: e.target.value }); $('#wtext').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); } };
+$('#wfont').onchange = e => editWord({ font: e.target.value });
+for (const [q, k] of [['#wsize', 'size'], ['#wdepth', 'depth']]) $(q).onchange = e => { const v = +e.target.value; v > 0 ? editWord({ [k]: Math.min(500, Math.max(.2, v)) }) : drawProps(); };
 $('#unscale').onclick = () => op('Voltar ao tamanho original:', l => rescale(l, now => now.map(f => 1 / f)));
 // Lista das partes soltas, aberta embaixo da peça selecionada
 const MAX_PARTS = 100;
@@ -945,11 +1113,11 @@ function drawPanel() {
   $('#list').replaceChildren(...(objs.length ? objs.flatMap(o => {
     const dot = el('i'), n = o.data.parts().n; dot.style.background = palette[o.base];
     const li = el('li', { className: 'piece ' + (o.visible ? '' : 'off') },
-      el('button', { className: 'name', title: o.name + ' (duplo clique renomeia)', onclick: e => { if (e.shiftKey || e.ctrlKey) sel.has(o.id) ? sel.delete(o.id) : sel.add(o.id); else sel = new Set([o.id]); part = null; picked(); sync(); markList(); drawProps(); }, ondblclick: () => { const n = prompt(tr('Nome da peça:'), o.name); if (n?.trim()) op('Renomear', ([x]) => { x.name = n.trim(); }, [o]); } }, dot, el('span', { translate: false, textContent: o.name + (o.hole ? tr(' (furo)') : '') }), ...(n > 1 ? [el('small', { textContent: `${n} partes` })] : [])),
+      el('button', { className: 'name', title: o.name + ' (duplo clique renomeia)', onclick: e => { if (e.shiftKey || e.ctrlKey) sel.has(o.id) ? sel.delete(o.id) : sel.add(o.id); else sel = new Set([o.id]); part = null; picked(); sync(); markList(); drawProps(); }, ondblclick: () => { const n = prompt(tr('Nome da peça:'), o.name); if (n?.trim()) op('Renomear', ([x]) => { x.name = n.trim(); }, [o]); } }, dot, el('span', { translate: false, textContent: o.name + (o.hole ? tr(' (negativo)') : '') }), ...(n > 1 ? [el('small', { textContent: `${n} partes` })] : [])),
       el('button', { className: 'eye', textContent: o.visible ? 'Ocultar' : 'Mostrar', onclick: () => { const v = !o.visible; op(v ? 'Mostrar' : 'Ocultar', ([x]) => { x.visible = v; }, [o]); } }));
     return n > 1 ? [li, partList(o)] : [li];
   }) : [el('li', { className: 'none', textContent: 'Nenhuma peça ainda' })])); markList();
-  $('#solorow').hidden = objs.length < 2 && !objs.some(o => o.data.parts().n > 1);
+  $('#finalrow').hidden = !negatives().length; $('#solorow').hidden = objs.length < 2 && !objs.some(o => o.data.parts().n > 1);
   drawProps();
 }
 // Etapas iguais em sequência (mesma ação nas mesmas peças) viram um menu: uma linha que abre e fecha
@@ -983,7 +1151,9 @@ function drawHist() {
   $('#steps .on')?.scrollIntoView({ block: 'nearest' });
 }
 function drawProps() {
-  const s = selected(); $('#props').inert = !s.length; $('#pick').hidden = !!s.length;
+  const s = selected(); $('#props').inert = !s.length; $('#pick').hidden = !!s.length; $('#quick').hidden = !s.length; $('#stackbtn').disabled = sel.size !== 2 || !!partView(); if (!busy && !$('#stackmenu').hidden && (sel.size !== 2 || pair.some(id => !sel.has(id)))) stackMenu(false);
+  const neg = $('#neg'), holes = s.filter(o => o.hole).length, w = s.length === 1 && !s[0].part && s[0].word; $('#negrow').hidden = !s.length; neg.checked = !!holes && holes === s.length; neg.indeterminate = holes > 0 && holes < s.length;
+  $('#wordbox').hidden = !w; if (w) { $('#wtext').value = w.text; $('#wfont').replaceChildren(...Object.keys(fonts).map(n => el('option', { value: n, textContent: n }))); $('#wfont').value = w.font; $('#wsize').value = w.size; $('#wdepth').value = w.depth; }
   const all = s.map(scaleOf); inputs.pct.forEach((i, k) => { const same = all.length && all.every(a => Math.abs(a[k] - all[0][k]) < 1e-4); i.value = same ? +(all[0][k] * 100).toFixed(2) : ''; i.placeholder = all.length && !same ? 'várias' : ''; });
   $('#unscale').hidden = all.every(a => near(a, [1, 1, 1]));
   if (s.length) { const b = bounds(s), z = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()); inputs.size.forEach((i, k) => { i.value = +z.getComponent(k).toFixed(2); }); [c.x, c.y, b.min.z].forEach((v, k) => { inputs.pos[k].value = +v.toFixed(2) || 0; }); }
@@ -1006,4 +1176,4 @@ pickLang.onchange = () => { setLang(pickLang.value); drawPanel(); };
 startTranslation();
 if (innerWidth < 1100) ACT.hist();
 buildBed(); ACT.new(); setTool('select'); look('iso');
-window.paint3d = { get gone() { return [...gone]; }, get shown() { return objs.map(o => meshes.get(o.id).visible); }, partSolid, partView, markPart, separate, GALLERY, shapeOpt, shapeOutline, shapeMesh, shapeMenu, addShape, get file() { return file; }, saveAs, saveOver, saveNow, missing, tr,  get objs() { return objs; }, get sel() { return sel; }, set sel(v) { sel = new Set(v); refresh(); }, get palette() { return palette; }, get steps() { return steps; }, get at() { return at; }, get piece() { return piece; }, get cuts() { return cuts; }, get tool() { return tool; }, goTo, removeStep, set color(c) { color = c; drawPalette(); }, opt, camera, ACT, openFiles, setTool, readFile, writeSTL, write3MF, colorIndex, bed, MeshData }; // para testes no console
+window.paint3d = { sidesOf, stackOn, addWord, editWord, cutPiece, finals, bytesOf, get gone() { return [...gone]; }, get shown() { return objs.map(o => meshes.get(o.id).visible); }, partSolid, partView, markPart, separate, GALLERY, shapeOpt, shapeOutline, shapeMesh, shapeMenu, addShape, get file() { return file; }, saveAs, saveOver, saveNow, missing, tr,  get objs() { return objs; }, get sel() { return sel; }, set sel(v) { sel = new Set(v); refresh(); }, get palette() { return palette; }, get steps() { return steps; }, get at() { return at; }, get piece() { return piece; }, get cuts() { return cuts; }, get tool() { return tool; }, goTo, removeStep, set color(c) { color = c; drawPalette(); }, opt, camera, ACT, openFiles, setTool, readFile, writeSTL, write3MF, colorIndex, bed, MeshData }; // para testes no console
