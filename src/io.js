@@ -136,7 +136,7 @@ export function usedColors(objs) {
 
 export function write3MF(objs, palette, bed) {
   const used = usedColors(objs), slot = new Map(used.map((c, i) => [c, i]));
-  const code = i => (i === 0 ? '4' : i === 1 ? '8' : i < 17 ? (i - 2).toString(16).toUpperCase() + 'C' : ''); // filamento i+1
+  const code = i => (i === 0 ? '4' : i === 1 ? '8' : ((i - 2) % 15).toString(16).toUpperCase() + 'F'.repeat(Math.floor((i - 2) / 15)) + 'C'); // filamento i+1, no código de pintura do Bambu Studio (…EC, 0FC, 1FC…)
   const x = [`<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">
 <metadata name="Application">BrushForge</metadata>

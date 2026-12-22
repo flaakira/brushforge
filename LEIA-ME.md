@@ -7,6 +7,9 @@ Abra `BrushForge.exe` com duplo clique (janela própria) ou `BrushForge.html` no
 - `src/i18n.js`: idiomas (tabela com português, espanhol, inglês e chinês)
 - `src/solid.js`: combinar, furar, cortar e texto
 - `src/io.js`: abrir e salvar STL, 3MF e OBJ
+- `src/project.js`: arquivo de projeto (`.brushforge`), com tudo editável
+- `src/keep.js`: cópia automática do último projeto, dentro do navegador
+- `src/help.js`, `src/helpfind.js` e `src/helptext.js`: ajuda do “?” (tela, busca e textos)
 - `src/launcher.cs` e `src/icon.*`: executável e ícone
 - Depois de mudar algo em `src`, rode `python build.py` para gerar o `BrushForge.html` e o `BrushForge.exe` de novo (usa a pasta `node_modules`).
 

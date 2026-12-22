@@ -1,0 +1,42 @@
+import TEXT from './helptext.js';
+// Lê os textos e procura o assunto que melhor combina com a pergunta. Tudo no computador, sem internet.
+const LANG = { pt: 1, en: 1, es: 1, zh: 1 };
+export const TOPICS = TEXT.trim().split(/^# /m).slice(1).map(block => {
+  const [head, ...rows] = block.trim().split('\n'), [id, sel, art, name = '', tool = ''] = head.split('|').map(s => s.trim()), t = { id, sel, art, name, tool, keys: '' };
+  for (const row of rows) {
+    const k = row.split(' ', 1)[0], v = row.slice(k.length + 1).trim();
+    if (k === 'k') t.keys = v; else if (LANG[k]) { const i = v.indexOf(' = '); t[k] = { short: v.slice(0, i).trim(), steps: v.slice(i + 3).split(' / ').map(s => s.trim()) }; }
+  }
+  return t;
+});
+export const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const CJK = /[\u3400-\u9fff]+/g;
+const words = s => plain(s).replace(CJK, ' ').match(/[a-z0-9]+/g) || [];
+const pairs = s => (s.match(CJK) || []).flatMap(r => (r.length < 3 ? [r] : [...r].slice(1).map((c, i) => r[i] + c)));
+const COMMON = new Set(words(`a o as os um uma de do da dos das no na nos nas em ao e ou que como onde qual quais quanto quanta quantos how much many cuanto por para pra pro com sem se eu meu minha me mim fazer faco faz fica ficam esta estao tem ter quero queria posso pode consigo isso esse essa este coisa item itens botao opcao funcao funciona serve usar uso
+  the an of in on at to for from with without and or how do does did i my me is are can could want make get it its this that what where which use using button option function work works need
+  el la los las un una unos del al y en como donde cual con sin mi quiero puedo hacer hago hace esta estan es son boton opcion funcion usar sirve lo su
+  brushforge app aplicativo programa peca pecas part parts pieza piezas piece objeto modelo object model`));
+function near(a, b) { // no máximo uma letra trocada, a mais, a menos ou fora de ordem
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+const like = (q, w) => {
+  if (q === w) return 1; if (q.length < 4 || w.length < 4) return 0;
+  let n = 0; while (n < q.length && q[n] === w[n]) n++;
+  return n >= 4 && n >= Math.max(q.length, w.length) - 3 ? .8 : q.length > 4 && near(q, w) ? .6 : 0;
+};
+const cache = {};
+const index = (lang, tr) => cache[lang] ||= TOPICS.map(t => {
+  const say = s => s.replace(/\{([^}]+)\}/g, (_, n) => tr(n)), body = t[lang];
+  return [[t.keys, 3], [tr(t.name), 3], [body.short, 2], [say(body.steps.join(' ')), .5]].map(([s, w]) => [new Set(words(s)), new Set([...pairs(s), ...(s.match(CJK) || [])]), w]);
+});
+export function find(question, lang, tr) {
+  const all = words(question), some = all.filter(w => !COMMON.has(w)), q = [...new Set(some.length ? some : all.filter(w => w.length > 3))], han = (question.match(CJK) || []).join(' '), hq = [...new Set(pairs(question))], idx = index(lang, tr), score = TOPICS.map(() => 0);
+  const count = hits => { const n = hits.filter(Boolean).length; if (n) hits.forEach((h, i) => { score[i] += h * Math.log(1 + TOPICS.length / n); }); };
+  for (const w of q) count(idx.map(f => Math.max(...f.map(([set, , k]) => { let b = 0; for (const x of set) b = Math.max(b, like(w, x)); return b * k; }))));
+  for (const p of hq) count(idx.map(f => Math.max(...f.map(([, set, k]) => (set.has(p) ? k : 0)))));
+  if (han) TOPICS.forEach((t, i) => { for (const k of t.keys.match(CJK) || []) if (k.length === 1 && han.includes(k)) score[i] += 6; });
+  return TOPICS.map((t, i) => ({ t, s: score[i] && score[i] + (t.sel ? 0 : .5) })).filter(r => r.s >= 3).sort((a, b) => b.s - a.s);
+}

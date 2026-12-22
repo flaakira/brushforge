@@ -459,6 +459,61 @@ Este 3MF não tem modelo 3D dentro. ¦ Este 3MF no contiene un modelo 3D. ¦ Thi
 Não encontrei nenhuma peça neste 3MF. ¦ No encontré ninguna pieza en este 3MF. ¦ No parts were found in this 3MF. ¦ 在此 3MF 中未找到任何部件。
 "{x}" tem a malha aberta ou com defeito. Repare no Bambu Studio (botão direito → Reparar) e abra de novo. ¦ "{x}" tiene la malla abierta o dañada. Repárala en Bambu Studio (clic derecho → Reparar) y ábrela de nuevo. ¦ "{x}" has an open or damaged mesh. Repair it in Bambu Studio (right-click → Repair) and open it again. ¦ “{x}”的网格未闭合或已损坏。请在 Bambu Studio 中修复（右键 → 修复）后重新打开。
 {t} em mm ¦ {t} en mm ¦ {t} in mm ¦ {t} (mm)
+Ajuda ¦ Ayuda ¦ Help ¦ 帮助
+Fechar a ajuda (Esc) ¦ Cerrar la ayuda (Esc) ¦ Close help (Esc) ¦ 关闭帮助 (Esc)
+Fechar a ajuda ¦ Cerrar la ayuda ¦ Close help ¦ 关闭帮助
+Escreva sua dúvida ¦ Escribe tu duda ¦ Type your question ¦ 输入您的问题
+Perguntar ¦ Preguntar ¦ Ask ¦ 提问
+Desenho de exemplo ¦ Dibujo de ejemplo ¦ Example drawing ¦ 示例图
+Veja também ¦ Ver también ¦ See also ¦ 另请参阅
+Perguntas comuns ¦ Preguntas frecuentes ¦ Common questions ¦ 常见问题
+Passe o mouse em qualquer opção para ver uma explicação curta. Clique nela para ver a explicação completa aqui. ¦ Pasa el ratón por cualquier opción para ver una explicación corta. Haz clic en ella para ver la explicación completa aquí. ¦ Point at any option to see a short explanation. Click it to see the full explanation here. ¦ 将鼠标移到任意选项上可查看简短说明，点击则在此显示完整说明。
+Com a ajuda aberta, os botões só explicam: nada é alterado na sua peça. ¦ Con la ayuda abierta, los botones solo explican: nada cambia en tu pieza. ¦ While help is open, buttons only explain: nothing changes in your part. ¦ 帮助打开时，按钮只做说明，不会更改您的部件。
+Esta opção aparece depois que você escolhe a ferramenta que está piscando. ¦ Esta opción aparece después de elegir la herramienta que parpadea. ¦ This option appears after you choose the flashing tool. ¦ 选择正在闪烁的工具后，才会出现此选项。
+Esta opção ainda não está na tela. Ela aparece quando puder ser usada, por exemplo com uma peça selecionada. ¦ Esta opción aún no está en pantalla. Aparece cuando se pueda usar, por ejemplo con una pieza seleccionada. ¦ This option is not on screen yet. It appears when it can be used, for example with a part selected. ¦ 此选项尚未显示。可以使用时才会出现，例如选中部件后。
+Não encontrei esse assunto. Tente com outras palavras, como "furar", "pintar" ou "salvar", ou escolha abaixo. ¦ No encontré ese tema. Prueba con otras palabras, como "agujero", "pintar" o "guardar", o elige abajo. ¦ I could not find that. Try other words, such as "hole", "paint" or "save", or choose below. ¦ 没有找到相关内容。请换个说法，例如"打孔"、"上色"或"保存"，或从下面选择。
+Bem-vindo de volta ¦ Hola de nuevo ¦ Welcome back ¦ 欢迎回来
+Continuar o último projeto ¦ Continuar el último proyecto ¦ Continue the last project ¦ 继续上次的项目
+Começar um projeto novo ¦ Empezar un proyecto nuevo ¦ Start a new project ¦ 开始新项目
+O último continua guardado até você criar algo novo. ¦ El último sigue guardado hasta que crees algo nuevo. ¦ The last one stays stored until you create something new. ¦ 在您创建新内容之前，上次的项目会一直保留。
+1 peça ¦ 1 pieza ¦ 1 part ¦ 1 个部件
+Projeto recuperado ¦ Proyecto recuperado ¦ Project restored ¦ 已恢复项目
+Projeto recuperado. Pode continuar de onde parou. ¦ Proyecto recuperado. Puedes seguir donde lo dejaste. ¦ Project restored. You can pick up where you left off. ¦ 项目已恢复，您可以继续之前的工作。
+Não consegui recuperar o último projeto. ¦ No pude recuperar el último proyecto. ¦ Could not restore the last project. ¦ 无法恢复上次的项目。
+Não consegui guardar a cópia automática. Salve o projeto num arquivo. ¦ No pude guardar la copia automática. Guarda el proyecto en un archivo. ¦ Could not store the automatic copy. Save the project to a file. ¦ 无法保存自动副本，请将项目保存为文件。
+Deseja fechar sem salvar? ¦ ¿Quieres cerrar sin guardar? ¦ Close without saving? ¦ 要不保存就关闭吗？
+Este projeto tem mudanças que ainda não foram salvas num arquivo. ¦ Este proyecto tiene cambios que aún no se guardaron en un archivo. ¦ This project has changes that are not saved to a file yet. ¦ 此项目有尚未保存到文件的更改。
+Salvar e fechar ¦ Guardar y cerrar ¦ Save and close ¦ 保存并关闭
+Fechar sem salvar ¦ Cerrar sin guardar ¦ Close without saving ¦ 不保存并关闭
+Uma cópia fica neste computador para continuar depois. ¦ Una copia queda en esta computadora para continuar después. ¦ A copy stays on this computer so you can continue later. ¦ 此电脑上会保留一份副本，方便以后继续。
+Voltar ao projeto ¦ Volver al proyecto ¦ Back to the project ¦ 返回项目
+Salvo. Agora pode fechar esta janela. ¦ Guardado. Ya puedes cerrar esta ventana. ¦ Saved. You can close this window now. ¦ 已保存，现在可以关闭此窗口。
+Pode fechar esta janela. Não vou perguntar de novo. ¦ Puedes cerrar esta ventana. No volveré a preguntar. ¦ You can close this window. I will not ask again. ¦ 您可以关闭此窗口，不会再次询问。
+Salvar projeto… ¦ Guardar proyecto… ¦ Save project… ¦ 保存项目…
+Guarda tudo editável, para continuar depois ¦ Guarda todo editable, para continuar después ¦ Keeps everything editable, to continue later ¦ 保留全部可编辑内容，方便以后继续
+Para imprimir, com cores e peças separadas ¦ Para imprimir, con colores y piezas separadas ¦ For printing, with colors and separate parts ¦ 用于打印，保留颜色和独立部件
+Para imprimir, só a forma, sem cores ¦ Para imprimir, solo la forma, sin colores ¦ For printing, shape only, no colors ¦ 用于打印，仅形状，无颜色
+Projeto salvo. ¦ Proyecto guardado. ¦ Project saved. ¦ 项目已保存。
+Não há nada para salvar. ¦ No hay nada para guardar. ¦ There is nothing to save. ¦ 没有可保存的内容。
+Peças ocultas: {n} ¦ Piezas ocultas: {n} ¦ Hidden parts: {n} ¦ 隐藏的部件：{n}
+Negativos: {n} ¦ Negativos: {n} ¦ Negatives: {n} ¦ 负体积：{n}
+Palavras editáveis: {n} ¦ Palabras editables: {n} ¦ Editable words: {n} ¦ 可编辑文字：{n}
+Para guardar tudo editável, use “Salvar projeto”. ¦ Para guardar todo editable, usa “Guardar proyecto”. ¦ To keep everything editable, use “Save project”. ¦ 要保留全部可编辑内容，请使用“保存项目”。
+O Bambu Studio aceita até 32 cores: as outras podem não aparecer. ¦ Bambu Studio admite hasta 32 colores: los demás pueden no aparecer. ¦ Bambu Studio supports up to 32 colors: the others may not show. ¦ Bambu Studio 最多支持 32 种颜色，其余颜色可能无法显示。
+São mais de 16 cores: versões antigas do Bambu Studio podem não reconhecer todas. ¦ Son más de 16 colores: las versiones antiguas de Bambu Studio pueden no reconocerlos todos. ¦ That is more than 16 colors: older Bambu Studio versions may not recognize them all. ¦ 颜色超过 16 种：旧版 Bambu Studio 可能无法全部识别。
+Essa mudança deixaria a peça com medidas inválidas. Nada foi alterado. ¦ Ese cambio dejaría la pieza con medidas no válidas. No se cambió nada. ¦ That change would give the part invalid measures. Nothing was changed. ¦ 此更改会使部件尺寸无效，未做任何修改。
+Esta peça não tem espessura em {a}, por isso não dá para mudar essa medida. ¦ Esta pieza no tiene espesor en {a}, por eso no se puede cambiar esa medida. ¦ This part has no thickness in {a}, so that measure cannot be changed. ¦ 此部件在 {a} 方向没有厚度，因此无法更改该尺寸。
+Este arquivo de projeto está danificado. ¦ Este archivo de proyecto está dañado. ¦ This project file is damaged. ¦ 此项目文件已损坏。
+Este projeto foi feito numa versão mais nova do BrushForge. Atualize o app para abrir. ¦ Este proyecto se hizo con una versión más nueva de BrushForge. Actualiza la app para abrirlo. ¦ This project was made in a newer version of BrushForge. Update the app to open it. ¦ 此项目由更新版本的 BrushForge 创建，请更新应用后再打开。
+Abra o arquivo de projeto sozinho, sem outros arquivos junto. ¦ Abre el archivo de proyecto solo, sin otros archivos. ¦ Open the project file by itself, without other files. ¦ 请单独打开项目文件，不要同时打开其他文件。
+O arquivo foi salvo, mas ele não guarda estes itens como editáveis: ¦ El archivo se guardó, pero no conserva estos elementos como editables: ¦ The file was saved, but it does not keep these items editable: ¦ 文件已保存，但以下内容在其中无法继续编辑：
+Deseja fechar sem salvar o projeto? ¦ ¿Quieres cerrar sin guardar el proyecto? ¦ Close without saving the project? ¦ 要不保存项目就关闭吗？
+Salvar projeto e fechar ¦ Guardar proyecto y cerrar ¦ Save project and close ¦ 保存项目并关闭
+Abrir o painel ¦ Abrir el panel ¦ Open the panel ¦ 展开面板
+Recolher o painel ¦ Contraer el panel ¦ Collapse the panel ¦ 收起面板
+O peso não desconta os itens negativos. ¦ El peso no descuenta los elementos negativos. ¦ The weight does not subtract the negative items. ¦ 重量未扣除负体积。
+O peso não desconta os itens negativos. Marque “Ver resultado final” para descontar. ¦ El peso no descuenta los elementos negativos. Marca “Ver resultado final” para descontarlos. ¦ The weight does not subtract the negative items. Check “Show final result” to subtract them. ¦ 重量未扣除负体积。勾选“显示最终效果”即可扣除。
+Esta opção está no painel recolhido. Clique no nome em pé, à direita, para abrir. ¦ Esta opción está en el panel contraído. Haz clic en el nombre vertical, a la derecha, para abrirlo. ¦ This option is in the collapsed panel. Click the vertical name at the right to open it. ¦ 此选项位于已收起的面板中，点击右侧竖排名称即可展开。
 `;
 const ORDER = ['pt', 'es', 'en', 'zh'], exact = new Map(), models = [];
 const HOLE = /\{(\w+)\}/g, PART = { n: '-?[\\d.,\\u00a0\\u202f]*\\d', a: '[XYZ]', r: '.*' };

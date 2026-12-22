@@ -9,6 +9,10 @@ A simple, Paint-like editor for 3D printing files. It opens and saves STL and 3M
 - Center, drop to bed, and stack one item on any side of another
 - Shape gallery (full shape or outline only) and free drawing
 - Editable step history
+- Save a project file (`.brushforge`) that keeps everything editable, or export 3MF and STL for printing
+- Continue the last project when you open the app (a copy is kept on your computer only)
+- Side panels collapse to give the drawing more room
+- Built-in help: click **?** and point at or click any option, or type a question
 - English, Portuguese (Brazil), Spanish and Chinese; light and dark mode
 
 ## Use it online

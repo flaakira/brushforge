@@ -26,7 +26,7 @@
   <button id="updbtn" aria-haspopup="true" aria-expanded="false" title="Verificar se há uma versão nova" aria-label="Atualizações" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500L3 10M3 4v6h6M4 13a8 8 0 0 0 14.500 3.500L21 14M21 20v-6h-6"/></svg><span>Atualizações</span></button>
   <button id="theme"></button>
   <select id="lang" aria-label="Idioma" title="Idioma"></select>
-  <input type="file" id="file" accept=".stl,.obj,.3mf" multiple hidden>
+  <input type="file" id="file" accept=".brushforge,.stl,.obj,.3mf" multiple hidden>
   <input type="file" id="fontfile" accept=".ttf,.otf,.woff" hidden>
 </header>
 <div id="gallery" hidden><div id="galleryform"></div><div id="gallerylist"></div></div>
@@ -41,8 +41,9 @@
 </div>
 <div id="savemenu" hidden>
   <button data-act="saveover" id="saveover"><b></b><small>Substitui o arquivo aberto (Ctrl+S)</small></button>
-  <button data-act="save3mf"><b>Salvar como 3MF…</b><small>Com cores e peças separadas</small></button>
-  <button data-act="savestl"><b>Salvar como STL…</b><small>Só a forma, sem cores</small></button>
+  <button data-act="saveproject"><b>Salvar projeto…</b><small>Guarda tudo editável, para continuar depois</small></button>
+  <button data-act="save3mf"><b>Salvar como 3MF…</b><small>Para imprimir, com cores e peças separadas</small></button>
+  <button data-act="savestl"><b>Salvar como STL…</b><small>Para imprimir, só a forma, sem cores</small></button>
 </div>
 <nav>
   <section><div class="tools" id="tools"></div><h2>Ferramentas</h2></section>
@@ -56,11 +57,15 @@
     <div id="toast" role="status"></div>
   </div>
   <aside id="hist" aria-label="Histórico">
+    <button id="histmini" class="mini-open" title="Abrir o painel" aria-expanded="false" aria-controls="hist"><b aria-hidden="true">«</b><span id="histname" translate="no"></span></button>
+    <button id="histhide" class="mini-hide" title="Recolher o painel" aria-label="Recolher o painel" aria-expanded="true" aria-controls="hist">»</button>
     <h3>Etapas aplicadas</h3>
     <ol id="steps"></ol>
     <div id="histnote" hidden></div>
   </aside>
   <aside id="side">
+    <button id="sidemini" class="mini-open" title="Abrir o painel" aria-expanded="false" aria-controls="side"><b aria-hidden="true">«</b><i></i><span id="sidename" translate="no"></span></button>
+    <button id="sidehide" class="mini-hide" title="Recolher o painel" aria-label="Recolher o painel" aria-expanded="true" aria-controls="side">»</button>
     <div id="cutbox" hidden>
       <h3>Tamanho do corte</h3>
       <div id="cutlist" class="seg" hidden></div>
@@ -105,8 +110,26 @@
     </div>
     <div id="info"></div>
   </aside>
+  <aside id="helpbox" aria-label="Ajuda" hidden>
+    <div class="helphead"><h3>Ajuda</h3><button id="helpclose" title="Fechar a ajuda (Esc)" aria-label="Fechar a ajuda">×</button></div>
+    <form id="helpform"><input id="helpq" type="text" maxlength="200" autocomplete="off" placeholder="Escreva sua dúvida" aria-label="Escreva sua dúvida"><button class="primary">Perguntar</button></form>
+    <div id="helpout" translate="no" role="status"></div>
+  </aside>
 </main>
-<footer><span id="hint"></span><span class="grow"></span><span id="righthint"></span><span id="views"><button data-view="iso">3D</button><button data-view="top">Topo</button><button data-view="front">Frente</button><button data-view="right">Lado</button><button data-view="fit" title="Tecla H">Enquadrar</button></span><label>Mesa <input type="number" id="bedx" min="50" max="1000">×<input type="number" id="bedy" min="50" max="1000"> mm</label></footer>
+<footer><span id="hint"></span><span class="grow"></span><span id="righthint"></span><span id="views"><button data-view="iso">3D</button><button data-view="top">Topo</button><button data-view="front">Frente</button><button data-view="right">Lado</button><button data-view="fit" title="Tecla H">Enquadrar</button></span><label>Mesa <input type="number" id="bedx" min="50" max="1000">×<input type="number" id="bedy" min="50" max="1000"> mm</label><button id="helpbtn" title="Ajuda" aria-label="Ajuda" aria-expanded="false" aria-controls="helpbox">?</button></footer>
+<dialog id="again" class="ask" aria-labelledby="againtitle">
+  <h2 id="againtitle">Bem-vindo de volta</h2>
+  <button id="againgo" class="primary"><b>Continuar o último projeto</b><span id="againname" translate="no"></span><small id="againinfo" translate="no"></small></button>
+  <button id="againnew"><b>Começar um projeto novo</b><small>O último continua guardado até você criar algo novo.</small></button>
+</dialog>
+<dialog id="bye" class="ask" aria-labelledby="byetitle">
+  <h2 id="byetitle">Deseja fechar sem salvar?</h2>
+  <p id="byetext"></p><p id="byelist"></p>
+  <button id="byesave" class="primary"><b>Salvar e fechar</b></button>
+  <button id="byeskip"><b>Fechar sem salvar</b><small id="byecopy">Uma cópia fica neste computador para continuar depois.</small></button>
+  <button id="byeback"><b>Voltar ao projeto</b></button>
+</dialog>
+<div id="helptip" role="tooltip" translate="no" hidden></div>
 <script type="module">/*JS*/</script>
 </body>
 </html>
