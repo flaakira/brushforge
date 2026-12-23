@@ -19,6 +19,8 @@ A simple, Paint-like editor for 3D printing files. It opens and saves STL and 3M
 
 **[Open BrushForge in your browser](https://flaakira.github.io/brushforge/)**: nothing to install. Your files are not uploaded; everything runs on your computer. Works best on a computer with Chrome or Edge.
 
+The online page counts visits and download clicks anonymously, with an approximate country taken from the time zone (see **Privacy** at the bottom of the page). The installed app counts nothing.
+
 ## Install on Windows
 
 **[Download BrushForge-Setup.exe](https://github.com/flaakira/brushforge/releases/latest/download/BrushForge-Setup.exe)** and run it. (The "Download ZIP" button only contains the source code.) Requires Windows with Google Chrome or Microsoft Edge.

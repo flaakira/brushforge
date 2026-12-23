@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>BrushForge: números</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#161b21);--panel:light-dark(#fff,#222a33);--ink:light-dark(#1d2733,#e6ebf1);--soft:light-dark(#5b6878,#a7b3c0);--line:light-dark(#d3dae2,#38424e);--bar:light-dark(#6a4cf0,#8f78ff)}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}main{max-width:720px;margin:auto}
+h1{font-size:24px;margin:0}h2{font-size:16px;margin:28px 0 8px}p{margin:6px 0;color:var(--soft)}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}#cards div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}#cards b{display:block;font-size:30px;line-height:1.2}#cards span{color:var(--soft);font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}th,td{padding:7px 12px;text-align:right;border-top:1px solid var(--line)}thead th{border:0;font-size:13px;color:var(--soft);font-weight:600}th:first-child,td:first-child{text-align:left}td.g{width:30%}td.g i{display:block;height:8px;border-radius:4px;background:var(--bar)}
+</style>
+</head>
+<body><main>
+<h1>BrushForge: números</h1><p id="state" role="status">Carregando…</p>
+<div id="cards"></div>
+<h2>Por país</h2><table><thead><tr><th>País</th><th></th><th>Visitas</th><th>Baixar</th></tr></thead><tbody id="places"></tbody></table>
+<h2>Visitas por mês</h2><table><thead><tr><th>Mês</th><th></th><th>Visitas</th></tr></thead><tbody id="months"></tbody></table>
+<h2>Como ler</h2>
+<p>Visita é cada abertura da versão online, não cada pessoa. O país é aproximado, pelo fuso horário do computador.</p>
+<p>“Baixar” conta os cliques no botão da versão online. O total do GitHub inclui todos os downloads do instalador, também as atualizações do app.</p>
+<p>O contador é público e gratuito: serve para ter uma ideia, não como número oficial. Um número sem movimento por cerca de 5 meses e meio é apagado pelo serviço.</p>
+</main>
+<script>
+const BASE = 'https://abacus.jasoncameron.dev/get/brushforge-online/', ORDER = 'ZZ BR US DE GB FR ES IT CA AU NL PL MX IN CN JP KR PT AR CL CO PE SE NO DK FI BE CH AT CZ HU RO GR TR RU UA ID PH TH VN MY SG TW HK NZ IE IL ZA EG SA AE BD PK NG KE MA DZ TN HR SK SI BG RS LT LV EE UY PY BO EC VE CR PA GT DO PR AD AF AG AI AL AM AO AQ AS AW AX AZ BA BB BF BH BI BJ BL BM BN BQ BS BT BW BY BZ CC CD CF CG CI CK CM CU CV CW CX CY DJ DM EH ER ET FJ FK FM FO GA GD GE GF GG GH GI GL GM GN GP GQ GS GU GW GY HN HT IM IO IQ IR IS JE JM JO KG KH KI KM KN KP KW KY KZ LA LB LC LI LK LR LS LU LY MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MZ NA NC NE NF NI NP NR NU OM PF PG PM PN PS PW QA RE RW SB SC SD SH SJ SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TJ TK TL TM TO TT TV TZ UG UM UZ VA VC VG VI VU WF WS YE YT ZM ZW'.split(' ');
+const $ = id => document.getElementById(id), num = n => n == null ? '?' : n.toLocaleString('pt-BR'), names = new Intl.DisplayNames('pt-BR', { type: 'region' }), wait = ms => new Promise(r => setTimeout(r, ms));
+const say = t => { $('state').textContent = t; };
+let sent = [];
+async function read(key) { // o serviço aceita 30 consultas a cada 10 segundos
+  for (let tries = 0; tries < 4; tries++) {
+    sent = sent.filter(t => Date.now() - t < 10500); if (sent.length >= 26) { await wait(10500 - (Date.now() - sent[0])); continue; }
+    sent.push(Date.now()); const r = await fetch(BASE + key, { cache: 'no-store', credentials: 'omit' });
+    if (r.ok) return (await r.json()).value; if (r.status === 404) return 0; if (r.status !== 429) throw new Error(r.status); await wait(10500);
+  }
+  throw new Error('limite');
+}
+function rows(id, list) { // list: [nome, valor, outro valor]
+  const top = Math.max(1, ...list.map(r => r[1])); $(id).replaceChildren(...list.map(([name, a, b]) => { const tr = document.createElement('tr'), bar = document.createElement('i'), cells = [name, null, num(a), ...(b === undefined ? [] : [num(b)])].map(v => { const td = document.createElement('td'); if (v === null) { td.className = 'g'; bar.style.width = a / top * 100 + '%'; td.append(bar); } else td.textContent = v; return td; }); tr.append(...cells); return tr; }));
+}
+function cards(v, d, g) { $('cards').replaceChildren(...[[v, 'visitas à versão online'], [d, 'cliques em Baixar'], [g, 'downloads no GitHub (total)']].map(([n, t]) => { const e = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = num(n); s.textContent = t; e.append(b, s); return e; })); }
+(async () => {
+  const github = await fetch('https://api.github.com/repos/flaakira/brushforge/releases?per_page=100').then(r => r.ok ? r.json() : null).then(l => l && l.flatMap(r => r.assets).reduce((s, a) => s + a.download_count, 0)).catch(() => null);
+  cards(null, null, github);
+  try {
+    const visits = await read('visits'), downs = await read('downloads'); cards(visits, downs, github);
+    const now = new Date(), months = []; for (let i = 0; i < 6; i++) { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)); months.push([d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }), await read('visits-' + d.toISOString().slice(0, 7))]); }
+    rows('months', months.filter((m, i) => !i || m[1]));
+    let known = [], gap = 0; try { ({ known, gap } = JSON.parse(localStorage.brushforgeStats)); } catch {} // gap: contagens perdidas, que não têm país
+    const found = []; let sum = 0, looked = 0; const list = [...new Set([...known.filter(c => ORDER.includes(c)), ...ORDER])];
+    for (const c of list) { // procura os países até a soma bater com o total
+      if (sum >= visits - gap) break;
+      const v = await read('visits-' + c); looked++; if (v) { sum += v; found.push([c, v, downs ? await read('downloads-' + c) : 0]); found.sort((a, b) => b[1] - a[1]); rows('places', found.map(([k, a, b]) => [k === 'ZZ' ? 'Não identificado' : names.of(k), a, b])); }
+      say(`Procurando os países: ${num(sum)} de ${num(visits)} visitas. Um país novo pode levar até 3 minutos na primeira vez.`);
+    }
+    try { localStorage.brushforgeStats = JSON.stringify({ known: found.map(f => f[0]), gap: Math.max(0, visits - sum) }); } catch {}
+    say(visits ? 'Atualizado em ' + new Date().toLocaleString('pt-BR') : 'Ainda não há visitas contadas.');
+  } catch (e) { console.warn(e); say('Não consegui ler o contador agora. Tente de novo daqui a pouco.'); }
+})();
+</script>
+</body></html>

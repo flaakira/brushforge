@@ -25,3 +25,5 @@ Numeração: com menos de 5 mudanças, aumente só o terceiro número (1.4.1); c
 ## Versão online
 
 `.github/workflows/online.yml` publica o `BrushForge.html` em https://flaakira.github.io/brushforge/ sempre que ele muda na `main`.
+
+A pasta `online` só vale para a versão online: `count.js` põe o botão de baixar, o aviso de privacidade e a contagem anônima (no Abacus, sem conta); `stats.html` mostra os números; `montar.py` junta tudo na publicação. O app instalado não conta nada.
