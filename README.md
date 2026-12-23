@@ -1,5 +1,7 @@
 # BrushForge
 
+**[Open online](https://flaakira.github.io/brushforge/)** · **[Download for Windows](https://github.com/flaakira/brushforge/releases/latest/download/BrushForge-Setup.exe)** · **[GitHub](https://github.com/flaakira/brushforge)**
+
 A simple, Paint-like editor for 3D printing files. It opens and saves STL and 3MF (and opens OBJ), and works offline: your files never leave your computer.
 
 - Move, rotate, resize, combine and cut parts, or erase loose sections one by one
