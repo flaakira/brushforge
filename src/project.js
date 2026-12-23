@@ -1,4 +1,4 @@
-import { Notice } from './mesh.js';
+import { Notice, sized } from './mesh.js';
 import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate';
 // Arquivo de projeto (.brushforge): um zip com project.json e as malhas e fontes em binário.
 // Guarda tudo o que continua editável: peças ocultas, negativos, palavras e cores.
@@ -10,20 +10,22 @@ export function pack(rec) {
   files['project.json'] = strToU8(JSON.stringify({ app: 'BrushForge', ...rest, fonts: fonts.map(f => f[0]), objs: list }));
   return zipSync(files, { level: 4 });
 }
-// Troca por cinza as cores que não existem na paleta (erro das versões até a 1.4.1). Devolve true se trocou alguma.
+// Troca por cinza as cores inválidas e as que não existem na paleta (erros das versões até a 1.4.3). Devolve true se trocou alguma.
+const isHex = c => /^#[0-9a-f]{6}$/i.test(c);
 export function mend(rec) {
+  const wrong = !rec.palette.every(isHex); if (wrong) rec.palette = rec.palette.map(c => (isHex(c) ? c : '#8a9199'));
   const n = rec.palette.length, off = c => !(c < n); let gray = -1;
   const fix = () => { if (gray < 0) { gray = rec.palette.indexOf('#8a9199'); if (gray < 0) gray = n < 250 ? rec.palette.push('#8a9199') - 1 : 0; } return gray; };
   for (const o of rec.objs) { if (off(o.base)) o.base = fix(); const col = o.mesh[2]; for (let t = 0; t < col.length; t++) if (col[t] !== 255 && off(col[t])) col[t] = fix(); }
-  if (gray >= 0) rec.gone = (rec.gone || []).filter(i => i !== gray); return gray >= 0;
+  if (gray >= 0) rec.gone = (rec.gone || []).filter(i => i !== gray); return wrong || gray >= 0;
 }
 const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite), str = (v, max = 2000) => typeof v === 'string' && v.length <= max;
 // O arquivo pode ter vindo de outra pessoa ou estar danificado: só entra o que foi conferido
 export function unpack(buf) {
   const bad = m => { throw new Notice(m || 'Este arquivo de projeto está danificado.'); };
-  let z, j; try { z = unzipSync(new Uint8Array(buf)); j = JSON.parse(strFromU8(z['project.json'])); } catch { bad(); }
+  let z, j; try { z = unzipSync(new Uint8Array(buf), { filter: sized(f => /^(project\.json|m\d+\.(pos|tri|col)|f\d+)$/.test(f.name)) }); j = JSON.parse(strFromU8(z['project.json'])); } catch (e) { if (e instanceof Notice) throw e; bad(); }
   if (j?.app !== 'BrushForge') bad(); if (j.v > 1) bad('Este projeto foi feito numa versão mais nova do BrushForge. Atualize o app para abrir.');
-  if (j.v !== 1 || !Array.isArray(j.objs) || !j.objs.length || !Array.isArray(j.palette) || !j.palette.length || j.palette.length > 250 || !j.palette.every(c => /^#[0-9a-f]{6}$/i.test(c))) bad();
+  if (j.v !== 1 || !Array.isArray(j.objs) || !j.objs.length || !Array.isArray(j.palette) || !j.palette.length || j.palette.length > 250 || !j.palette.every(c => str(c, 40))) bad();
   const get = (n, Type) => { const b = z[n], s = Type.BYTES_PER_ELEMENT; if (!b || b.length % s) bad(); return new Type(b.slice().buffer); }, color = c => Number.isInteger(c) && c >= 0 && c < j.palette.length, ids = new Set();
   const fonts = (Array.isArray(j.fonts) ? j.fonts : []).map((n, i) => (str(n, 300) && z['f' + i] ? [n, z['f' + i].slice()] : bad()));
   const objs = j.objs.map((o, i) => {

@@ -1,5 +1,5 @@
 """Gera o BrushForge.html (arquivo único, funciona offline) e o BrushForge.exe a partir da pasta src."""
-import base64, json, os, pathlib, subprocess
+import base64, hashlib, json, os, pathlib, re, subprocess
 root = pathlib.Path(__file__).parent
 subprocess.run([str(root / "node_modules/@esbuild/win32-x64/esbuild.exe"), "src/main.js", "--bundle", "--minify", "--format=esm",
                 "--target=chrome110", "--loader:.wasm=binary", "--loader:.woff=binary", "--external:node:*", "--external:module", "--outfile=node_modules/.bundle.js", "--log-level=warning"], cwd=root, check=True)
@@ -7,6 +7,9 @@ subprocess.run([str(root / "node_modules/@esbuild/win32-x64/esbuild.exe"), "src/
 read = lambda p: (root / p).read_text(encoding="utf-8")
 version = json.loads(read("package.json"))["version"].removesuffix(".0")  # único lugar com o número da versão
 html = read("src/index.html").replace("/*VERSAO*/", version).replace("/*ICON*/", "data:image/png;base64," + base64.b64encode((root / "src/icon.png").read_bytes()).decode()).replace("/*CSS*/", read("src/style.css")).replace("/*SPLASH*/", read("node_modules/.splash.js").strip()).replace("/*JS*/", read("node_modules/.bundle.js"))
+# Barreira: só roda o código que está nesta página (conferido pela soma) e só fala com o GitHub, para ver se há versão nova
+sums = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() + "'" for s in re.findall(r"<script[^>]*>(.*?)</script>", html, re.S))
+html = html.replace("/*CSP*/", f"default-src 'none'; script-src {sums} 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src https://api.github.com data: blob:; frame-src brushforge:; base-uri 'none'; form-action 'none'", 1)
 (root / "BrushForge.html").write_text(html, encoding="utf-8")
 print("Pronto: BrushForge.html,", len(html) // 1024, "KB")
 

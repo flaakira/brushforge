@@ -43,7 +43,8 @@ static class Launcher {
       string exe = browsers.SelectMany(b => roots.Where(r => !string.IsNullOrEmpty(r)).Select(r => Path.Combine(r, b))).FirstOrDefault(File.Exists);
       if (exe == null) { MessageBox.Show("Please install Google Chrome or Microsoft Edge to use BrushForge.", "BrushForge"); return; }
       bool installed = File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "unins000.exe"));
-      ProcessStartInfo info = new ProcessStartInfo(exe, "--app=\"" + new Uri(page).AbsoluteUri + "?app=" + (installed ? "installed" : "portable") + from + "\"");
+      // perfil só do app: outras páginas abertas do computador e extensões do navegador não alcançam o último projeto
+      ProcessStartInfo info = new ProcessStartInfo(exe, "--user-data-dir=\"" + Path.Combine(folder, "profile") + "\" --no-first-run --no-default-browser-check --disable-features=Translate --app=\"" + new Uri(page).AbsoluteUri + "?app=" + (installed ? "installed" : "portable") + from + "\"");
       info.UseShellExecute = false;
       Process.Start(info);
     } catch (Exception e) { MessageBox.Show("Could not open BrushForge.\n\n" + e.Message, "BrushForge"); }

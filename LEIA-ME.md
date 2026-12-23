@@ -27,3 +27,9 @@ Numeração: com menos de 5 mudanças, aumente só o terceiro número (1.4.1); c
 `.github/workflows/online.yml` publica o `BrushForge.html` em https://flaakira.github.io/brushforge/ sempre que ele muda na `main`.
 
 A pasta `online` só vale para a versão online: `count.js` põe o botão de baixar, o aviso de privacidade e a contagem anônima (no Abacus, sem conta); `stats.html` mostra os números; `montar.py` junta tudo na publicação. O app instalado não conta nada.
+
+## Segurança
+
+- Bibliotecas e ferramentas da montagem têm versão e soma travadas (`package-lock.json` e os códigos nos arquivos de `.github/workflows`). Ao trocar uma biblioteca, atualize os dois `package*.json`.
+- `build.py` põe na página uma regra (Content-Security-Policy) com a soma de cada código dela: nenhum outro roda. A versão online aceita também o `count.js`.
+- O app instalado usa um perfil próprio do navegador, em `%LOCALAPPDATA%\BrushForge\profile`; desinstalar apaga essa pasta.

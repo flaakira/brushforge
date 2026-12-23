@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
-import { MeshData, BASE, Notice } from './mesh.js';
+import { MeshData, BASE, Notice, sized } from './mesh.js';
 
 // Todas as funções de leitura devolvem [{ name, data, center, color?, hole? }]
 export function readFile(name, buf, colorIndex) {
@@ -61,7 +61,7 @@ function paintCode(str) {
 // Cores para um 3MF que usa filamentos mas não diz a cor deles
 const SPARE = ['#f4f4f2', '#1c1c1e', '#8a9199', '#c9ced3', '#d62828', '#f3722c', '#f9c22e', '#d4a531', '#3aa655', '#17633a', '#4cb8e8', '#1f4fa8', '#7a3fa0', '#f08cb4', '#7b4a2d', '#e9c9a4'];
 function read3MF(buf, base, colorIndex) {
-  const zip = unzipSync(new Uint8Array(buf), { filter: f => /\.(model|config|rels)$/i.test(f.name) });
+  const zip = unzipSync(new Uint8Array(buf), { filter: sized(f => /\.model$/i.test(f.name) || /^Metadata\/(project|model)_settings\.config$/.test(f.name)) });
   const docs = {}, xml = s => new DOMParser().parseFromString(s, 'application/xml');
   for (const f in zip) if (/\.model$/i.test(f)) docs[f.toLowerCase()] = xml(strFromU8(zip[f]));
   const root = docs['3d/3dmodel.model'] || Object.values(docs)[0];
@@ -76,7 +76,7 @@ function read3MF(buf, base, colorIndex) {
     const id = o.getAttribute('id'), mo = meta(o); extruder[id] = +mo.extruder || 1; names[id] = mo.name;
     for (const p of kids(o)) if (p.localName === 'part') { const mp = meta(p); parts[id + '/' + p.getAttribute('id')] = { type: p.getAttribute('subtype'), ext: +mp.extruder || 0, name: mp.name }; }
   }
-  const filColor = n => colorIndex((filaments[n - 1] || SPARE[(n - 1) % SPARE.length]).slice(0, 7));
+  const filColor = n => colorIndex(String(filaments[n - 1] || SPARE[(n - 1) % SPARE.length]).slice(0, 7));
 
   const index = {}; // arquivo -> { objetos, cores }
   const load = f => {
@@ -89,8 +89,10 @@ function read3MF(buf, base, colorIndex) {
     return (index[f] = r);
   };
 
-  const out = []; let simplified = false;
+  const out = []; let simplified = false, visits = 0, tris = 0; // um arquivo pequeno pode repetir a mesma peça milhões de vezes
+  const many = () => { throw new Notice('Este arquivo tem peças ou triângulos demais para o BrushForge.'); };
   const visit = (file, id, m, top) => {
+    if (++visits > 20000 || out.length >= 5000) many();
     const f = load(file), el = f.obj[id]; if (!el) return;
     const comps = kids(el).find(k => k.localName === 'components'), mesh = kids(el).find(k => k.localName === 'mesh');
     for (const c of kids(comps)) {
@@ -111,6 +113,7 @@ function read3MF(buf, base, colorIndex) {
       else if (code) { const k = paintCode(code); if (k.split) simplified = true; if (k.state) c = filColor(k.state); }
       col.push(c === color ? BASE : c);
     }
+    if ((tris += col.length) > 2e7) many();
     const o = place(part.name || el.getAttribute('name') || names[top] || base, MeshData.fromIndexed(pos, tri, col), new THREE.Matrix4().makeScale(unit, unit, unit).multiply(m));
     out.push({ ...o, color, hole: part.type === 'negative_part' });
   };

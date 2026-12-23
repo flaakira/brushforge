@@ -5,28 +5,39 @@ on:
     tags: ['v*']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   gerar:
     runs-on: windows-latest
+    outputs:
+      soma: ${{ steps.soma.outputs.soma }}
     env:
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund # versões e somas em package-lock.json
       - run: python build.py
-      - run: choco install innosetup -y --no-progress
+      - name: Instalar o Inno Setup (versão e soma travadas)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe -OutFile "$env:RUNNER_TEMP\inno.exe"
+          if ((Get-FileHash "$env:RUNNER_TEMP\inno.exe" -Algorithm SHA256).Hash -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') { throw 'O Inno Setup baixado não confere' }
+          $p = Start-Process "$env:RUNNER_TEMP\inno.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS /DIR=`"$env:RUNNER_TEMP\Inno`"" -Wait -PassThru
+          if ($p.ExitCode) { throw "Inno Setup: $($p.ExitCode)" }
       - name: Montar o instalador
         shell: pwsh
         run: |
           $v = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersao=$v" instalador.iss
+          & "$env:RUNNER_TEMP\Inno\ISCC.exe" "/DVersao=$v" instalador.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Testar o instalador e o atualizador
         shell: pwsh
@@ -49,14 +60,30 @@ jobs:
           foreach ($i in 1..60) { Start-Sleep 2; try { if ((& $ver) -gt [version]'0.9.0.0') { $ok = $true; break } } catch {} }
           if (-not $ok) { throw 'O atualizador não instalou a versão publicada' }
           "Atualizou de 0.9 para $(& $ver)"
-      - uses: actions/upload-artifact@v4
+      - id: soma
+        shell: pwsh
+        run: '"soma=$((Get-FileHash BrushForge-Setup.exe -Algorithm SHA256).Hash.ToLower())" >> $env:GITHUB_OUTPUT'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: BrushForge-Setup
           path: BrushForge-Setup.exe
           if-no-files-found: error
+  # só esta parte pode publicar, e ela não roda nenhuma ferramenta baixada
+  publicar:
+    needs: gerar
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: BrushForge-Setup
       - name: Publicar em Releases
-        if: github.ref_type == 'tag'
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME BrushForge-Setup.exe --title "BrushForge $env:GITHUB_REF_NAME" --generate-notes
+          GH_REPO: ${{ github.repository }}
+          SOMA: ${{ needs.gerar.outputs.soma }}
+        run: |
+          echo "$SOMA  BrushForge-Setup.exe" | sha256sum -c -
+          gh release create "$GITHUB_REF_NAME" BrushForge-Setup.exe --verify-tag --title "BrushForge $GITHUB_REF_NAME" --generate-notes

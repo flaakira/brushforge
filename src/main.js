@@ -1011,7 +1011,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); e.stopPropagation();
 }, true);
 function colorIndex(hex) {
-  hex = hex.toLowerCase(); const v = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), a = v(hex); let best = 0, bd = Infinity;
+  hex = hex.toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(hex)) hex = '#8a9199'; const v = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)), a = v(hex); let best = 0, bd = Infinity;
   palette.forEach((p, i) => { const b = v(p), d = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); if (d < bd) { bd = d; best = i; } });
   if (bd >= 12 && shownColors().length < 32 && palette.length < 250) return allPalette.push(hex), palette.push(hex) - 1;
   gone.delete(best); return best;
