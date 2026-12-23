@@ -2,6 +2,7 @@
 :root[data-theme=dark]{color-scheme:dark;--ink:#e6ebf1;--soft:#a7b3c0;--faint:#8d99a7;--line:#38424e;--edge:#526070;--ring:#8794a3;--bar:#1f262e;--panel:#262e37;--field:#1b2128;--hover:#35404c;--chip:#3a4653;--accent:#5aa9f5;--tint:#1f4468;--view:#3a434e;--toast:#0f1419;--warn:#f0ac62;--note:#43381f;--bad:#ff9d90;--badbg:#54292a;--x:#ff7d7d;--y:#63cf7a;--z:#8da2ff}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bar);transition:opacity .15s}#splash.off{opacity:0}#splash canvas{width:100%;height:100%;display:block}
 body{display:flex;flex-direction:column;font:13px/1.35 "Segoe UI","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:var(--ink);background:var(--bar);overflow:hidden;user-select:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:1px solid transparent;background:none;border-radius:4px;padding:5px 9px;cursor:pointer;white-space:nowrap}

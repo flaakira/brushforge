@@ -3,9 +3,10 @@ import base64, json, os, pathlib, subprocess
 root = pathlib.Path(__file__).parent
 subprocess.run([str(root / "node_modules/@esbuild/win32-x64/esbuild.exe"), "src/main.js", "--bundle", "--minify", "--format=esm",
                 "--target=chrome110", "--loader:.wasm=binary", "--loader:.woff=binary", "--external:node:*", "--external:module", "--outfile=node_modules/.bundle.js", "--log-level=warning"], cwd=root, check=True)
+subprocess.run([str(root / "node_modules/@esbuild/win32-x64/esbuild.exe"), "src/splash.js", "--minify", "--target=chrome110", "--outfile=node_modules/.splash.js", "--log-level=warning"], cwd=root, check=True)
 read = lambda p: (root / p).read_text(encoding="utf-8")
 version = json.loads(read("package.json"))["version"].removesuffix(".0")  # único lugar com o número da versão
-html = read("src/index.html").replace("/*VERSAO*/", version).replace("/*ICON*/", "data:image/png;base64," + base64.b64encode((root / "src/icon.png").read_bytes()).decode()).replace("/*CSS*/", read("src/style.css")).replace("/*JS*/", read("node_modules/.bundle.js"))
+html = read("src/index.html").replace("/*VERSAO*/", version).replace("/*ICON*/", "data:image/png;base64," + base64.b64encode((root / "src/icon.png").read_bytes()).decode()).replace("/*CSS*/", read("src/style.css")).replace("/*SPLASH*/", read("node_modules/.splash.js").strip()).replace("/*JS*/", read("node_modules/.bundle.js"))
 (root / "BrushForge.html").write_text(html, encoding="utf-8")
 print("Pronto: BrushForge.html,", len(html) // 1024, "KB")
 

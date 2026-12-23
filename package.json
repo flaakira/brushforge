@@ -1,7 +1,7 @@
 {
   "name": "brushforge",
   "private": true,
-  "version": "1.4.2",
+  "version": "1.4.3",
   "dependencies": {
     "@esbuild/win32-x64": "0.28.2",
     "@fontsource/bebas-neue": "5.3.1",

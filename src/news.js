@@ -1,6 +1,7 @@
 // O que mudou em cada versão, da mais nova para a mais antiga. Aparece uma vez depois de atualizar.
 // Os textos são em português e precisam de tradução em i18n.js, como os outros textos da tela.
 const NEWS = [
+  ['1.4.3', ['Animação de abertura. Clique ou aperte uma tecla para pular.']],
   ['1.4.2', ['A paleta começa com 10 cores, vai de 2 a 16 e fica como você deixou.', 'Correção: ao salvar, o projeto é conferido para sempre abrir de novo.', 'Projetos que davam erro por causa de uma cor voltam a abrir.']],
   ['1.4.1', ['O nome do arquivo aberto aparece no topo da página.', 'Mensagens claras quando um arquivo está danificado.', 'Palavras aceita letras como Ł, č e Ş.', 'Os cortes não deixam mais pedacinhos soltos.']],
   ['1.4', ['Seis idiomas novos: hindi, árabe, francês, bengali, russo e indonésio.', 'Depois de cada atualização, esta caixa mostra o que mudou.']],
