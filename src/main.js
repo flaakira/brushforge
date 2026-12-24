@@ -1347,8 +1347,10 @@ $('#updnews').hidden = !latest(VERSION).length; $('#updnews').onclick = () => { 
 $('#updbtn').hidden = !['installed', 'portable'].includes(appKind); $('#updbtn').onclick = () => updMenu($('#updmenu').hidden);
 document.addEventListener('pointerdown', e => { if (!$('#updmenu').hidden && !e.target.closest('#updmenu,#updbtn')) updMenu(false); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#updmenu').hidden) { updMenu(false); $('#updbtn').focus(); e.preventDefault(); e.stopPropagation(); } }, true);
-const drawTheme = () => { const b = $('#theme'); b.replaceChildren(icon(dark() ? SUN : MOON), dark() ? 'Claro' : 'Escuro'); b.title = dark() ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'; };
-$('#theme').onclick = () => { const on = !dark(); if (on) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; try { localStorage.paint3dTheme = on ? 'dark' : 'light'; } catch {} buildBed(); drawTheme(); };
+// Até a primeira escolha o botão tem o nome escrito; depois, só o sol ou a lua, como o balão de idiomas
+let themePicked = false; try { themePicked = !!localStorage.paint3dTheme; } catch {}
+const drawTheme = () => { const b = $('#theme'); b.classList.toggle('picked', themePicked); b.replaceChildren(icon(dark() ? SUN : MOON), ...(themePicked ? [] : [dark() ? 'Claro' : 'Escuro'])); b.ariaLabel = b.title = dark() ? 'Mudar para o modo claro' : 'Mudar para o modo escuro'; };
+$('#theme').onclick = () => { const on = !dark(); themePicked = true; if (on) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; try { localStorage.paint3dTheme = on ? 'dark' : 'light'; } catch {} buildBed(); drawTheme(); };
 drawTheme();
 const pickLang = $('#lang'); pickLang.append(...Object.entries(LANGS).map(([k, [name]]) => el('option', { value: k, textContent: name, translate: false }))); 
 // Até a primeira escolha aparece a lista escrita “Idioma”; depois, o ícone do balão (a lista fica por cima dele, invisível)
