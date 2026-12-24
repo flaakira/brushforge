@@ -24,7 +24,7 @@ const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFi
 export function unpack(buf) {
   const bad = m => { throw new Notice(m || 'Este arquivo de projeto está danificado.'); };
   let z, j; try { z = unzipSync(new Uint8Array(buf), { filter: sized(f => /^(project\.json|m\d+\.(pos|tri|col)|f\d+)$/.test(f.name)) }); j = JSON.parse(strFromU8(z['project.json'])); } catch (e) { if (e instanceof Notice) throw e; bad(); }
-  if (j?.app !== 'BrushForge') bad(); if (j.v > 1) bad('Este projeto foi feito numa versão mais nova do BrushForge. Atualize o app para abrir.');
+  if (j?.app !== 'BrushForge') bad(); if (j.v > 1) bad('Este projeto foi feito numa versão mais nova do BrushForge-3D. Atualize o app para abrir.');
   if (j.v !== 1 || !Array.isArray(j.objs) || !j.objs.length || !Array.isArray(j.palette) || !j.palette.length || j.palette.length > 250 || !j.palette.every(c => str(c, 40))) bad();
   const get = (n, Type) => { const b = z[n], s = Type.BYTES_PER_ELEMENT; if (!b || b.length % s) bad(); return new Type(b.slice().buffer); }, color = c => Number.isInteger(c) && c >= 0 && c < j.palette.length, ids = new Set();
   const fonts = (Array.isArray(j.fonts) ? j.fonts : []).map((n, i) => (str(n, 300) && z['f' + i] ? [n, z['f' + i].slice()] : bad()));

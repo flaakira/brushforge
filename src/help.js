@@ -75,10 +75,11 @@ const hush = e => { if (e.title) { stash.push([e, e.title]); e.title = ''; } }; 
 function flash(t) {
   clearTimeout(flashing); document.querySelectorAll('.helpflash').forEach(e => e.classList.remove('helpflash'));
   const own = t.sel ? [...document.querySelectorAll(t.sel)].filter(seen) : [], tool = t.tool && $(`#tools [data-tool=${t.tool.split(':')[0]}]`), list = own.length ? own.slice(0, 24) : tool ? [tool] : [];
-  const mini = !own.length && t.sel && $('#side').classList.contains('mini') && [...document.querySelectorAll(t.sel)].some(e => e.closest('#side')); if (mini) list.splice(0, list.length, $('#sidemini'));
+  const shut = !own.length && t.sel && $('#side').hidden && [...document.querySelectorAll(t.sel)].some(e => e.closest('#side')); if (shut) list.splice(0, list.length, $('#sidebtn'));
+  const mini = !own.length && !shut && t.sel && $('#side').classList.contains('mini') && [...document.querySelectorAll(t.sel)].some(e => e.closest('#side')); if (mini) list.splice(0, list.length, $('#sidemini'));
   if (list[0]) list[0].scrollIntoView({ block: 'nearest' });
   list.forEach(e => e.classList.add('helpflash')); flashing = setTimeout(() => list.forEach(e => e.classList.remove('helpflash')), 4000);
-  return own.length ? 'own' : mini ? 'mini' : tool ? 'tool' : t.sel ? 'none' : '';
+  return own.length ? 'own' : shut ? 'shut' : mini ? 'mini' : tool ? 'tool' : t.sel ? 'none' : '';
 }
 const chip = t => el('button', { type: 'button', textContent: titleOf(t), onclick: () => show(t) });
 const chips = (title, list) => (list.length ? [el('h4', { textContent: tr(title) }), el('div', { className: 'helpchips' }, ...list.map(chip))] : []);
@@ -87,7 +88,7 @@ function show(t, others) {
   const kin = others || TOPICS.filter(o => o !== t && o.tool && t.topic === o.tool.split(':')[0] && o.topic !== t.topic);
   const items = b.steps.map(s => el(b.steps.length > 1 ? 'li' : 'p', { textContent: say(s) }));
   out.replaceChildren(el('h3', { textContent: titleOf(t) }), ...(t.name ? [el('p', { className: 'helpshort', textContent: b.short })] : []), ...[drawing(t)].filter(Boolean), ...(b.steps.length > 1 ? [el('ol', {}, ...items)] : items),
-    ...(where === 'mini' ? [el('p', { className: 'helpnote', textContent: tr('Esta opção está no painel recolhido. Clique no nome em pé, à direita, para abrir.') })] : where === 'tool' && t.sel ? [el('p', { className: 'helpnote', textContent: tr('Esta opção aparece depois que você escolhe a ferramenta que está piscando.') })] : where === 'none' ? [el('p', { className: 'helpnote', textContent: tr('Esta opção ainda não está na tela. Ela aparece quando puder ser usada, por exemplo com uma peça selecionada.') })] : []),
+    ...(where === 'shut' ? [el('p', { className: 'helpnote', textContent: tr('Esta opção está na aba Peças, que está fechada. Clique em Peças, no topo, para abrir.') })] : where === 'mini' ? [el('p', { className: 'helpnote', textContent: tr('Esta opção está no painel recolhido. Clique no nome em pé, à direita, para abrir.') })] : where === 'tool' && t.sel ? [el('p', { className: 'helpnote', textContent: tr('Esta opção aparece depois que você escolhe a ferramenta que está piscando.') })] : where === 'none' ? [el('p', { className: 'helpnote', textContent: tr('Esta opção ainda não está na tela. Ela aparece quando puder ser usada, por exemplo com uma peça selecionada.') })] : []),
     ...chips('Veja também', kin));
   out.scrollTop = 0;
 }

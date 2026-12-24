@@ -51,6 +51,8 @@ jobs:
           Start-Process .\BrushForge-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
           if ((& $ver) -ne [version]((($v + '.0.0').Split('.')[0..3]) -join '.')) { throw "Versão instalada errada: $(& $ver)" }
           if ((Get-ItemProperty 'HKCU:\Software\Classes\brushforge\shell\open\command').'(default)' -ne "`"$exe`" `"%1`"") { throw 'O endereço brushforge: não foi registrado' }
+          if ((Get-ItemProperty 'HKCU:\Software\BrushForge').Language -notmatch '^[a-z]{2}$') { throw 'O idioma da instalação não foi guardado' }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Programs'))\BrushForge-3D.lnk")) { throw 'O atalho BrushForge-3D não foi criado' }
           # finge ser a versão 0.9 e manda atualizar: tem de baixar e instalar a última publicada
           (Get-Content node_modules/.launcher.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', 'AssemblyVersion("0.9.0.0")' | Set-Content node_modules/.velho.cs -Encoding utf8
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe "/out:$exe" '/resource:BrushForge.html,app.html' /reference:System.Windows.Forms.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll node_modules\.velho.cs
@@ -86,4 +88,4 @@ jobs:
           SOMA: ${{ needs.gerar.outputs.soma }}
         run: |
           echo "$SOMA  BrushForge-Setup.exe" | sha256sum -c -
-          gh release create "$GITHUB_REF_NAME" BrushForge-Setup.exe --verify-tag --title "BrushForge $GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" BrushForge-Setup.exe --verify-tag --title "BrushForge-3D $GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,196 @@
+// Abas da direita: Imagem em 3D e Conferir impressão, e também copiar e colar. Os cálculos estão em image.js, print.js, shots.js e no fim de solid.js.
+import * as THREE from 'three';
+import { MeshBVH } from 'three-mesh-bvh';
+import { Notice } from './mesh.js';
+import { combine, colorLayers, touching } from './solid.js';
+import { loadImage, flatten, contour, without, toHex } from './image.js';
+import { model, plans } from './print.js';
+import { tr } from './i18n.js';
+import { photograph, soupOf, beyond, rims } from './shots.js';
+
+const mem = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* sem espaço ou bloqueado: segue sem lembrar */ } } };
+
+export function startLab(A) {
+  const { $, el, run, step, op, add, bounds, apply, move, selected, live, toast, setTool, fit, colorIndex, cutPiece, scene, draw, triInfo } = A;
+  const box = el('aside', { id: 'labbox', hidden: true }); $('#checks').before(box); // aba na lateral direita, como as outras
+  let open = null, leave = null, api = {};
+  const cfg = { img: { n: 4, bg: 'out', size: 80, h: 3, up: 'flat', plate: 0, one: true, line: 1.6, trace: mem.get('paint3dTrace') === 'own' ? 'own' : 'even' } };
+  // ── Peças da tela ──
+  const num = (o, k, label, unit, min, max, st, after) => { const i = el('input', { type: 'number', min, max, step: st, value: o[k], onchange: () => { const v = +i.value; o[k] = i.value !== '' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : o[k]; i.value = o[k]; after?.(); } }); return el('label', {}, el('span', { textContent: label }), i, el('i', { textContent: unit })); };
+  const list = (o, k, label, items, after) => { const s = el('select', { onchange: () => { o[k] = s.value; after?.(); } }, ...items.map(([v, n]) => el('option', { value: v, textContent: n }))); s.value = o[k]; return el('label', {}, el('span', { textContent: label }), s); };
+  const tick = (o, k, label) => el('label', { className: 'chk' }, el('input', { type: 'checkbox', checked: o[k], onchange: e => { o[k] = e.target.checked; } }), ' ' + label);
+  const go = (text, fn, cls = 'primary') => el('button', { className: cls, textContent: text, onclick: fn }), note = t => el('p', { textContent: t });
+  // Mesa apertada: recolhe Etapas aplicadas (e depois a conferência) enquanto houver aba nova aberta; ao fechar, volta como estava
+  const squeezed = new Set();
+  function room(by) { // by: a aba que acabou de abrir
+    const using = e => !e.hidden && !e.classList.contains('mini'); if (by && innerWidth < 700) { const other = by === box ? $('#checks') : box; if (using(other)) { if (other === box) { box.classList.add('mini'); press(); } else tuck(); } }
+    A.tight(innerWidth < 700 && (using(box) || using($('#checks')))); // no celular só cabe um painel aberto
+    if (box.hidden && $('#checks').hidden) { squeezed.forEach(e => e.classList.remove('mini')); squeezed.clear(); return; }
+    for (const e of [$('#hist'), ...(box.hidden || box.classList.contains('mini') ? [] : [$('#checks')])]) if ($('#view').clientWidth < 440 && !e.hidden && !e.classList.contains('mini')) { e.classList.add('mini'); squeezed.add(e); }
+  }
+  const press = () => document.querySelectorAll('[data-lab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lab === open && !box.classList.contains('mini')));
+  const fold = on => { box.classList.toggle('mini', on); press(); room(on ? null : box); };
+  function show(key) {
+    if (key && key === open && box.classList.contains('mini')) return fold(false); // recolhida: o botão do topo abre de novo
+    leave?.(); leave = null; if (key === open || !key) key = null; open = key; box.hidden = !key; box.classList.remove('mini'); press(); if (!key) return room();
+    const [name, , build] = TOOLS[key]; box.replaceChildren(el('button', { className: 'mini-open', title: 'Abrir o painel', onclick: () => fold(false) }, el('b', { textContent: '«' }), el('span', { textContent: name })), el('div', { className: 'checkhead' }, el('h3', { textContent: name }), el('button', { textContent: '»', title: 'Recolher o painel', ariaLabel: 'Recolher o painel', onclick: () => fold(true) }), el('button', { textContent: '×', title: 'Fechar', ariaLabel: 'Fechar', onclick: () => show(null) })), ...build()); box.setAttribute('aria-label', name); box.scrollTop = 0; room(box);
+  }
+  // Põe peças novas ao lado do que já existe, encostadas na mesa. items: { name, data, base }
+  function placeAll(label, items) {
+    const l = items.map(x => { const t = x.data.transformed(new THREE.Matrix4()); return { name: x.name, data: t.data, pos: t.center, base: x.base, frame: new THREE.Matrix4() }; }), b = bounds(l), c = b.getCenter(new THREE.Vector3()), at = A.objs.length ? bounds(A.objs).max.x + 5 + (b.max.x - b.min.x) / 2 : 0;
+    apply(l, move(at - c.x, -c.y, -b.min.z)); step(label, () => { A.sel = new Set(l.map(o => add(o.name, o.data, [...o.pos], { base: o.base, frame: o.frame }).id)); }); setTool('select'); fit();
+  }
+  const join = async (items, name) => { const d = await combine(items.map(x => ({ name, data: x.data, pos: [0, 0, 0], base: x.base })), []); return [{ name, data: d, base: items[0].base }]; };
+
+  // ── 1. Imagem vira peça ──
+  // off: cores vazadas; wiped: partes apagadas na prévia (para desfazer); rounds: grupos de 3 modelos já gerados; made: o que esta imagem pôs na mesa
+  let pic = null, flat = null, picName = '', off = new Set(), wiped = [], rounds = [], seen = 0, made = null;
+  const sameSpot = l => l.every(o => o.frame.elements.every((v, i) => Math.abs(v - l[0].frame.elements[i]) < 1e-6));
+  const onTable = () => { const l = made ? live(made.ids) : []; return made && l.length === made.ids.length && l.every(o => made.nt.includes(o.data.nt)) && sameSpot(l) ? l : null; }; // continua na mesa e não foi cortada nem combinada
+  function put(items, kind, label) { // troca a peça que esta imagem já tinha posto na mesa, no mesmo lugar; se ela mudou, cria outra ao lado
+    const old = onTable(); if (!old) placeAll(label, items); else {
+      const ids = [...made.ids]; step(label, () => { const l = live(ids); if (l.length !== ids.length) return false; const F = l[0].frame; A.objs = A.objs.filter(o => !ids.includes(o.id)); A.sel = new Set(items.map((x, i) => { const t = x.data.transformed(F); return add(x.name, t.data, t.center, { base: x.base, frame: F.clone(), ...(i ? {} : { id: ids[0] }) }).id; })); }); setTool('select');
+    }
+    if (!old || made.kind !== kind) A.fit(); const l = A.objs.filter(o => A.sel.has(o.id)); made = { ids: l.map(o => o.id), nt: l.map(o => o.data.nt), kind };
+  }
+  async function solidOf(map, plate, up, holes) { // mapa de cores → peças 3D
+    const c = cfg.img; let x0 = map.w, x1 = 0, y0 = map.h, y1 = 0; map.label.forEach((k, i) => { if (k < 0) return; const x = i % map.w, y = Math.floor(i / map.w); x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }); if (x1 <= x0) throw new Notice('Não sobrou nada para criar. Traga de volta alguma cor.');
+    const mm = c.size / Math.max(x1 - x0, y1 - y0), n = map.colors.length, r = await colorLayers(map.colors.map((_, k) => contour(map, k, mm)), map.colors.map((_, k) => (up === 'steps' ? c.h * (k + 1) / n : c.h)), plate, 2, .3, holes ? contour(holes, 0, mm) : []), hex = map.colors.map(toHex);
+    let items = r.layers.map((data, k) => data && { name: `${picName} ${hex[k]}`, data, hex: hex[k] }).filter(Boolean); if (!items.length) throw new Notice('Os desenhos ficaram pequenos demais. Aumente o tamanho.');
+    if (r.plate) items.push({ name: `${picName} ${tr('placa')}`, data: r.plate, hex: items[0].hex }); for (const x of items) x.base = colorIndex(x.hex); if (c.one && items.length > 1) items = await join(items, picName); else if (items.length === 1) items[0].name = picName; return items;
+  }
+  // Modelos que a pessoa mais usa: um voto por imagem (o último modelo escolhido). m: letra do modelo, r: variação
+  const VOTES = 'paint3dModels'; let voted = false;
+  const votes = () => { try { const l = JSON.parse(mem.get(VOTES)); return Array.isArray(l) ? l.filter(v => v && ['A', 'B', 'C'].includes(v.m) && Number.isInteger(v.r) && v.r >= 0) : []; } catch { return []; } };
+  const vote = (m, r) => { const l = votes(); if (voted) l.pop(); l.push({ m, r }); voted = true; mem.set(VOTES, JSON.stringify(l.slice(-60))); };
+  const most = l => { const n = new Map(); l.forEach((v, i) => { const q = n.get(v) || [0, 0]; n.set(v, [q[0] + 1, i]); }); return [...n].sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]).map(q => q[0]); }; // do mais usado ao menos usado; empate: o mais recente
+  function suggest(round, width) { // cada modelo começa pela variação preferida e depois segue as outras, sem repetir
+    const l = votes(), order = [...new Set([...most(l.map(v => v.m)), 'A', 'B', 'C'])];
+    return order.map((m, i) => { const fav = most(l.filter(v => v.m === m).map(v => v.r))[0] ?? 0, r = !round ? fav : round <= fav ? round - 1 : round; return { ...plans(r, width).find(p => p.name[0] === m), r, uses: i ? 0 : l.filter(v => v.m === m).length }; });
+  }
+  function imagePanel() {
+    const c = cfg.img, cv = el('canvas', { width: 1, height: 1, title: 'Clique numa parte para apagar' }), chips = el('div', { className: 'chips holes' }), info = note(''), make = go('Criar peça 3D', () => run(build)), back = go('Desfazer o que apaguei', () => { flat.label = wiped.pop(); changed(); }, ''), file = el('input', { type: 'file', accept: '.png,.jpg,.jpeg,.webp,.svg', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) run(() => read(f)); } });
+    const cards = el('div', { className: 'cards' }), nav = el('div', { className: 'trio' }), gen = go('Gerar 3 modelos', () => run(more)); gen.classList.add('gen');
+    leave = () => box.classList.remove('wide');
+    const paint = (canvas, map, tint) => { canvas.width = map.w; canvas.height = map.h; const g = canvas.getContext('2d'), im = g.createImageData(map.w, map.h); map.label.forEach((k, i) => { if (k >= 0) { im.data.set(tint?.[i] ? [255, 120, 20] : map.colors[k], i * 4); im.data[i * 4 + 3] = 255; } }); g.putImageData(im, 0, 0); };
+    function draw() {
+      make.disabled = gen.disabled = !flat; back.hidden = !wiped.length; chips.replaceChildren(); if (!flat) { cv.width = cv.height = 1; if (pic) info.textContent = 'Não sobrou nada depois de tirar o fundo. Mude a opção do fundo.'; return drawCards(); }
+      paint(cv, without(flat, off)); flat.colors.forEach((q, k) => { const b = el('button', { title: off.has(k) ? 'Trazer esta cor de volta' : 'Vazar esta cor', ariaLabel: `Cor da imagem ${toHex(q)}`, onclick: () => { if (A.busy) return; if (off.has(k)) off.delete(k); else if (off.size + 1 < flat.colors.length) off.add(k); else return toast('Pelo menos uma cor precisa ficar.', true); changed(); } }); b.style.background = toHex(q); b.setAttribute('aria-pressed', off.has(k)); chips.append(b); });
+      info.textContent = off.size ? 'As cores com risco viraram vazio. Clique de novo para trazer de volta.' : 'Clique numa cor para vazar. Clique no desenho para apagar uma parte.'; drawCards();
+    }
+    function changed() { rounds = []; draw(); const on = onTable(); if (on && made.kind === 'plain') run(build); else if (on) toast('Prévia atualizada. Gere 3 modelos de novo para trocar a peça da mesa.'); } // a peça da mesa acompanha
+    const reset = () => { off = new Set(); wiped = []; rounds = []; flat = pic && flatten(pic, c.n, c.bg); draw(); };
+    cv.onclick = e => { if (!flat || A.busy) return; const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * flat.w), y = Math.floor((e.clientY - b.top) / b.height * flat.h), s = y * flat.w + x, k = flat.label[s]; if (!(k >= 0) || off.has(k)) return; wiped.push(flat.label); const L = flat.label = flat.label.slice(), q = [s]; L[s] = -1; while (q.length) { const i = q.pop(), X = i % flat.w; for (const j of [X ? i - 1 : -1, X < flat.w - 1 ? i + 1 : -1, i - flat.w, i + flat.w]) if (j >= 0 && j < L.length && L[j] === k) { L[j] = -1; q.push(j); } } if (!without(flat, off).label.some(v => v >= 0)) { flat.label = wiped.pop(); return toast('Essa é a última parte. Ela precisa ficar.', true); } changed(); };
+    async function read(f) { let p; try { p = await loadImage(f); } catch { throw new Notice('Não consegui abrir essa imagem. Use PNG, JPG, WEBP ou SVG.'); } pic = p; made = null; voted = false; picName = f.name.replace(/\.[^.]+$/, ''); reset(); }
+    async function build() {
+      const holes = off.size ? { ...flat, label: flat.label.map(k => (off.has(k) ? 0 : -1)) } : null, items = await solidOf(without(flat, off), c.plate, c.up, holes), parts = items.length === 1 ? items[0].data.parts().n : 0; put(items, 'plain', off.size ? `Imagem ${picName} vazada` : `Imagem ${picName}`);
+      toast(parts > 1 ? `Pronto, mas há ${parts} partes que não se encostam. Use “Gerar 3 modelos” para ligar tudo.` : 'Pronto. Clique nas cores para vazar.');
+    }
+    // Três modelos numa peça só
+    async function more() {
+      const map = without(flat, off); let a = map.w, b = 0, d = map.h, e = 0; map.label.forEach((k, i) => { if (k < 0) return; const x = i % map.w, y = Math.floor(i / map.w); a = Math.min(a, x); b = Math.max(b, x + 1); d = Math.min(d, y); e = Math.max(e, y + 1); }); const pm = Math.max(b - a, e - d) / c.size;
+      const even = c.trace === 'even' && map.colors.length === 1, l = suggest(rounds.length, c.line).map(p => {
+        let m = model(map, pm, p, even); if (p.move === 1) for (let lim = p.lim * 1.5; m && m.parts > 1 && !m.moved && lim < .4; lim *= 1.5) m = model(map, pm, { ...p, lim }, even); // nada perto do contorno: deixa andar mais
+        if (m?.parts === 1 && p.name[0] === 'B') { p.width = Math.max(1.2, +(p.width * .8).toFixed(2)); m = model(map, pm, p, even); } return { ...p, even, map: m }; }); if (l.some(x => !x.map)) throw new Notice('O desenho ficou pequeno demais para imprimir. Aumente o tamanho.');
+      rounds.push(l); seen = rounds.length - 1; drawCards(); cards.scrollIntoView({ block: 'nearest' }); if (l[0].map.parts === 1) toast(off.size || flat.colors.length === 1 ? even ? 'Neste desenho nada fica solto: os modelos mudam só a espessura.' : 'Nada fica solto e o traço é o do desenho: os 3 modelos saem iguais.' : 'Nada fica solto. Para vazar, clique antes na cor que deve sumir (por exemplo, o branco).');
+    }
+    function drawCards() {
+      box.classList.toggle('wide', !!rounds.length); room(); gen.textContent = rounds.length ? 'Atualizar: mais 3 modelos' : 'Gerar 3 modelos'; cards.replaceChildren(); nav.replaceChildren(); if (!rounds.length) return;
+      for (const m of rounds[seen]) { const v = el('canvas'); paint(v, m.map, m.map.leg); const b = el('button', { title: 'Pôr este modelo na mesa', onclick: () => run(async () => { const items = await solidOf(m.map, 0, 'flat'), n = items.length === 1 ? items[0].data.parts().n : 1; put(items, 'model', `Modelo ${m.name.slice(3)}`); rounds.flat().forEach(x => { x.on = x === m; }); vote(m.name[0], m.r); drawCards(); toast(n > 1 ? `Atenção: este modelo ficou com ${n} partes soltas. Escolha outro ou aumente a espessura.` : 'Modelo na mesa, numa peça só.', n > 1); }) }, v, el('b', {}, m.name.slice(0, 3), m.name.slice(3)), ...(m.uses ? [el('em', { textContent: `Mais usado (${m.uses})` })] : []), el('small', {}, ...[m.map.legs ? `${m.map.legs} ${m.map.legs === 1 ? 'perninha' : 'perninhas'}` : 'sem perninhas', m.map.moved ? `${m.map.moved} ${m.map.moved === 1 ? 'parte movida' : 'partes movidas'}` : '', m.even ? `linha ${m.width} mm` : 'traço do desenho', !m.even && m.map.legs ? `perninha ${m.width} mm` : ''].filter(Boolean).flatMap((x, i) => (i ? [' · ', x] : [x])))); b.setAttribute('aria-pressed', !!m.on); cards.append(b); }
+      if (votes().length) { const b = go('Esquecer meus modelos preferidos', () => { mem.set(VOTES, '[]'); voted = false; rounds.flat().forEach(x => { x.uses = 0; }); drawCards(); toast('Pronto. A ordem volta a ser A, B, C.'); }, ''); b.className = 'forget'; nav.append(b); }
+      if (rounds.length > 1) { const turn = (t, d) => { const b = go(t, () => { seen += d; drawCards(); }, ''); b.disabled = !rounds[seen + d]; return b; }; nav.append(turn('‹ Anteriores', -1), el('small', { textContent: `Grupo ${seen + 1} de ${rounds.length}` }), turn('Próximos ›', 1)); }
+    }
+    const fresh = () => { if (rounds.length) { rounds = []; drawCards(); } }; api.readImage = read; api.models = () => rounds; setTimeout(draw);
+    const thick = num(c, 'line', '', 'mm', 1.2, 10, .1, fresh), hint = note(''); // o que já foi gerado continua na tela; a escolha vale para os próximos
+    const traced = () => { const own = c.trace === 'own'; mem.set('paint3dTrace', c.trace); thick.firstChild.textContent = own ? 'Espessura das perninhas' : 'Espessura do traço'; hint.textContent = own ? 'Cada traço fica com o diâmetro do desenho. Só o que é fino demais para imprimir engrossa até 1 mm.' : 'Todos os traços ficam com esta espessura. Com mais de uma cor, vale o traço do desenho.'; if (rounds.length && ready) toast('Vale para os próximos modelos. Clique em “Atualizar”.'); }; let ready = false; traced(); ready = true;
+    return [note('Funciona melhor com logos e desenhos de poucas cores. Foto comum não fica boa.'), go('Escolher imagem…', () => file.click(), ''), file, cv, back, chips, info,
+      list(c, 'bg', 'Fundo', [['out', 'Tirar em volta'], ['all', 'Tirar em tudo'], ['keep', 'Manter']], reset), num(c, 'n', 'Máximo de cores', '', 1, 8, 1, () => { c.n = Math.round(c.n); reset(); }), num(c, 'size', 'Tamanho', 'mm', 5, 1000, 5, fresh), num(c, 'h', 'Altura', 'mm', .2, 100, .2),
+      list(c, 'up', 'Relevo', [['flat', 'Tudo na mesma altura'], ['steps', 'Cada cor num degrau']]), num(c, 'plate', 'Placa embaixo', 'mm', 0, 20, .2), tick(c, 'one', 'Juntar numa peça só, pintada'), make,
+      el('b', { textContent: 'Preparar para impressão' }), note('Liga as partes soltas para sair uma peça só. As perninhas aparecem em laranja na prévia.'), list(c, 'trace', 'Diâmetro do traço', [['even', 'Todos iguais'], ['own', 'Como no desenho']], traced), thick, hint, gen, cards, nav];
+  }
+
+  // ── 2. Conferir antes de imprimir ──
+  let marks = null; const clear = () => { if (marks) { scene.remove(marks); marks.geometry.dispose(); marks.material.dispose(); marks = null; draw(); } };
+  const mark = pts => { clear(); marks = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)), new THREE.MeshBasicMaterial({ color: '#ff2020', side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: .75 })); marks.frustumCulled = false; marks.renderOrder = 9; scene.add(marks); draw(); };
+  // quiet: confere em silêncio, em fatias curtas, e desiste (devolve null) se a pessoa mexer em algo
+  async function inspect(quiet) {
+    let mark0 = performance.now(); const breathe = async () => { if (!quiet || performance.now() - mark0 < 8) return true; await new Promise(r => setTimeout(r)); mark0 = performance.now(); return quiet(); };
+    const out = [], shown = A.objs.filter(o => o.visible && !o.hole); if (!shown.length) throw new Notice('Não há nada na mesa para conferir.');
+    const cutted = [], eaten = []; for (const o of shown) { if (!await breathe()) return null; let c = o; try { c = await cutPiece({ ...o }); } catch { /* malha aberta: avisada abaixo */ } if (c) cutted.push({ o, c }); else eaten.push(o); }
+    const { bad, sets } = await touching(cutted.map(x => x.c)), who = l => (l.length === 1 ? l[0].name : `${l.length} peças`), ids = l => l.map(o => o.id), bed = A.bed, soups = cutted.map(x => soupOf(x.c.data, x.c.pos)), glue = l => { const n = new Float32Array(l.reduce((q, s) => q + s.length, 0)); let at = 0; for (const s of l) { n.set(s, at); at += s.length; } return n; };
+    for (const o of eaten) out.push({ bad: true, text: `${o.name}: apagada pelos negativos`, more: 'Nada dela seria impresso. Mova ou diminua o negativo.', ids: [o.id] });
+    if (!cutted.length) { out.shoot = () => {}; return out; }
+    for (const i of bad) out.push({ bad: true, text: `“${cutted[i].o.name}” tem a malha aberta`, more: 'Repare no Bambu Studio. As outras verificações não valem para ela.', ids: [cutted[i].o.id], pts: rims(cutted[i].c.data, cutted[i].c.pos, bounds([cutted[i].c]).getSize(new THREE.Vector3()).length() * .006) });
+    const all = bounds(cutted.map(x => x.c)); if (all.max.x > bed[0] / 2 + .01 || all.min.x < -bed[0] / 2 - .01 || all.max.y > bed[1] / 2 + .01 || all.min.y < -bed[1] / 2 - .01) out.push({ bad: true, text: 'Há peça fora da mesa', more: `A mesa tem ${bed[0]} × ${bed[1]} mm.`, ids: ids(cutted.filter(x => { const b = bounds([x.c]); return b.max.x > bed[0] / 2 + .01 || b.min.x < -bed[0] / 2 - .01 || b.max.y > bed[1] / 2 + .01 || b.min.y < -bed[1] / 2 - .01; }).map(x => x.o)), view: 'top', frame: 'bed', pts: glue(soups.flatMap(s => [[0, 1], [0, -1], [1, 1], [1, -1]].map(([k, g]) => beyond(s, k, g * bed[k] / 2, g)))) });
+    for (const s of sets) {
+      if (!await breathe()) return null;
+      const of = s.of.map(i => cutted[i].o), d = s.data, P = d.pos, T = d.tri, N = triInfo(d), b = d.bounds(), low = b.min[2], tall = b.max[2] - low, pts = t => [0, 1, 2].flatMap(k => { const v = T[t * 3 + k] * 3; return [P[v], P[v + 1], P[v + 2]]; }), drop = ['Pôr na mesa', () => op('Pôr na mesa', l => apply(l, move(0, 0, -low)), live(ids(of)))];
+      if (low > .05) out.push({ bad: true, text: `${who(of)}: flutuando a ${low.toFixed(1)} mm da mesa`, more: 'Não encosta na mesa nem em outra peça.', ids: ids(of), fix: drop, view: 'level', frame: 'floor', pts: soupOf(d) }); else if (low < -.05) out.push({ bad: true, text: `${who(of)}: ${(-low).toFixed(1)} mm abaixo da mesa`, more: 'Essa parte não seria impressa.', ids: ids(of), fix: drop, view: 'under', frame: 'floor', pts: beyond(soupOf(d), 2, 0, -1) });
+      const over = [], thin = []; let overA = 0, thinA = 0, foot = 0; const flatAt = t => [0, 1, 2].every(k => P[T[t * 3 + k] * 3 + 2] < low + .05);
+      for (let t = 0; t < d.nt; t++) { if (t % 4000 === 3999 && !await breathe()) return null; if (N[t * 4 + 2] < -.72) { if (flatAt(t)) foot += N[t * 4 + 3]; else { overA += N[t * 4 + 3]; over.push(...pts(t)); } } }
+      if (overA > 5) out.push({ text: `${who(of)}: ${Math.round(overA)} mm² podem precisar de suporte`, more: 'São áreas viradas para baixo, sem nada por baixo ou com inclinação forte.', ids: ids(of), pts: over, view: 'under' });
+      if (foot < 15 && tall > 8 && low < .05) out.push({ text: `${who(of)}: encosta pouco na mesa`, more: `São ${foot.toFixed(1)} mm² de apoio. Pode soltar durante a impressão; use aba (brim) ou mude o lado de apoio.`, ids: ids(of), view: 'under', pts: beyond(soupOf(d), 2, low + Math.max(.2, tall * .015), -1) });
+      // Parede fina: de cada triângulo, mede a distância até o outro lado
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P.slice(0, d.nv * 3), 3)); geo.setIndex(new THREE.BufferAttribute(T.slice(0, d.nt * 3), 1)); const bvh = new MeshBVH(geo, { indirect: true }), ray = new THREE.Ray(), jump = Math.max(1, Math.ceil(d.nt / 60000)); let min = 9;
+      const span = b.max.map((v, k) => v - b.min[k]), cell = Math.max(1, Math.max(...span) / 80); let spare = 60000; // triângulos grandes são medidos em pedacinhos, para marcar só o trecho fino
+      for (let t = 0, turn = 0; t < d.nt; t += jump) {
+        if (++turn % 500 === 0 && !await breathe()) return null; const n = new THREE.Vector3(N[t * 4], N[t * 4 + 1], N[t * 4 + 2]); if (N[t * 4 + 3] < 1e-4 || Math.abs(n.z) > .7) continue; const todo = [[pts(t), N[t * 4 + 3]]];
+        while (todo.length) {
+          const [p, area] = todo.pop(), len = [0, 1, 2].map(k => { const i = k * 3, j = (k + 1) % 3 * 3; return Math.hypot(p[i] - p[j], p[i + 1] - p[j + 1], p[i + 2] - p[j + 2]); }), k = len.indexOf(Math.max(...len));
+          if (len[k] > cell * 2 && area > cell * cell && spare > 0) { spare--; const q = i => p.slice(i * 3, i * 3 + 3), A1 = q(k), B1 = q((k + 1) % 3), C1 = q((k + 2) % 3), m = A1.map((v, i) => (v + B1[i]) / 2); todo.push([[...A1, ...m, ...C1], area / 2], [[...m, ...B1, ...C1], area / 2]); continue; }
+          ray.origin.set((p[0] + p[3] + p[6]) / 3, (p[1] + p[4] + p[7]) / 3, (p[2] + p[5] + p[8]) / 3).addScaledVector(n, -1e-3); ray.direction.copy(n).negate(); const h = bvh.raycastFirst(ray, THREE.DoubleSide); if (!h || h.distance > .79) continue;
+          const f = h.faceIndex; if (N[f * 4] * n.x + N[f * 4 + 1] * n.y + N[f * 4 + 2] * n.z > -.8) continue; thinA += area * jump; thin.push(...p); min = Math.min(min, h.distance);
+        }
+      }
+      if (thinA > 2) out.push({ text: `${who(of)}: parede de até ${min.toFixed(2)} mm`, more: 'Com bico de 0,4 mm, menos de 0,8 mm pode falhar ou quebrar.', ids: ids(of), pts: thin });
+    }
+    out.shoot = () => photograph(cutted.map((x, i) => ({ id: x.o.id, soup: soups[i] })), out, bed); return out;
+  }
+  // Botão no canto superior direito: confere sozinho quando a pessoa para de mexer. Nunca impede nada; só mostra um número.
+  const HUGE = 100000, TIP = 'paint3dCheckTip', cb = $('#checkbtn'); let looked = '', timer = 0, down = false, round = 0, tip = null, tipped = false;
+  const table = () => A.bed.join() + '|' + A.objs.filter(o => o.visible).map(o => `${A.dataId(o.data)}@${o.pos}${o.hole ? 'h' : ''}`).join(';');
+  function badge(l, unsure) { const n = l.length, fine = !n && !unsure, none = !A.objs.some(o => o.visible && !o.hole) ? 'Nenhuma peça na mesa' : 'Nenhum problema encontrado'; cb.classList.toggle('fine', fine); const b = cb.querySelector('b'); b.hidden = !n; b.textContent = n; b.className = l.some(x => x.bad) ? 'bad' : ''; cb.title = n ? `${n} ${n === 1 ? 'ponto' : 'pontos'} para ver antes de imprimir. Clique para abrir.` : fine ? `${none}. Clique para abrir a conferência.` : 'Procura problemas antes de imprimir'; cb.setAttribute('aria-label', n ? `Conferir impressão: ${n} ${n === 1 ? 'ponto' : 'pontos'} para ver` : fine ? `Conferir impressão: ${none.toLowerCase()}` : 'Conferir impressão'); }
+  const closeTip = () => { if (tip) { clearTimeout(tip.t); tip.remove(); tip = null; } };
+  function firstTime(n) { // só uma vez na vida: pisca três vezes e explica para que serve
+    if (tipped || mem.get(TIP)) return; tipped = true; mem.set(TIP, '1'); cb.classList.add('blink'); cb.addEventListener('animationend', () => cb.classList.remove('blink'), { once: true });
+    tip = el('div', { id: 'checktip', role: 'status' }, el('b', { textContent: 'O app confere a impressão para você' }), el('p', { textContent: `Encontrei ${n} ${n === 1 ? 'ponto que pode' : 'pontos que podem'} dar problema na impressão. Quando quiser, clique em “Conferir impressão” para ver onde. Você pode continuar trabalhando e salvar normalmente.` }), el('div', {}, go('Ver agora', () => { closeTip(); dock(true); }), go('Entendi', closeTip, '')));
+    document.body.append(tip); const r = cb.getBoundingClientRect(); tip.style.top = r.bottom + 9 + 'px'; tip.style.right = Math.max(8, innerWidth - r.right) + 'px'; tip.t = setTimeout(closeTip, 20000);
+  }
+  function later(ms = 1200) { clearTimeout(timer); timer = setTimeout(silent, ms); }
+  async function silent() {
+    const now = table(); if (now === looked) return; if (A.busy || down || document.querySelector('dialog[open]') || document.hidden) return later(800);
+    const l = A.objs.filter(o => o.visible && !o.hole); if (!l.length) { looked = now; badge([]); if (!pane.hidden) { clear(); res.replaceChildren(note('Ainda não há peça na mesa.')); } return; }
+    if (l.reduce((n, o) => n + o.data.nt, 0) > HUGE) { looked = now; badge([], true); cb.title = 'Peça muito detalhada: clique para conferir.'; if (!pane.hidden) { clear(); res.replaceChildren(el('div', { className: 'old', textContent: 'A mesa mudou. Clique em “Conferir de novo”.' })); } return; } // grande demais para conferir sem travar a tela
+    const id = ++round; let r; try { r = await inspect(() => id === round && !A.busy && !down && table() === now); } catch (e) { console.warn('conferência em silêncio', e); looked = now; badge([], true); return; }
+    if (!r || id !== round || table() !== now) return later(); looked = now; badge(r); if (!pane.hidden) list2(r); else if (r.length) firstTime(r.length);
+  }
+  addEventListener('pointerdown', () => { down = true; }, true); for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { down = false; }, true);
+  // A conferência aberta é uma aba na lateral, como Peças e Etapas aplicadas; acompanha a mesa sozinha
+  const pane = $('#checks'), res = el('div', { className: 'issues' }), see = x => { clear(); A.pick(x.ids); if (x.pts?.length) { mark(x.pts); if (x.dir) A.aim(x.spot, x.dir); } }; 
+  function list2(l) { // mostra os problemas, com fotos, sem perder a posição da rolagem
+    clear(); l.shoot(); api.issues = l; const y = pane.scrollTop;
+    res.replaceChildren(...(l.length ? l.map(x => el('div', { className: x.bad ? 'bad' : '' }, el('b', { textContent: x.text }), el('small', { textContent: x.more }), ...(x.shots ? [el('button', { className: 'shots', title: 'Ver este ponto na mesa', onclick: () => see(x) }, ...x.shots)] : []), el('span', {}, go('Mostrar onde', () => see(x), ''), ...(x.fix ? [go(x.fix[0], () => { x.fix[1](); }, '')] : [])))) : [el('div', { className: 'good' }, el('b', { textContent: 'Tudo certo para imprimir.' }), el('small', { textContent: 'Não encontrei peça flutuando, fora da mesa, parede fina nem área sem apoio.' }))])); pane.scrollTop = y;
+  }
+  const again = () => run(async () => { ++round; const l = await inspect(); looked = table(); badge(l); list2(l); });
+  function dock(on) { // on: aberta; false: fechada
+    pane.hidden = !on; pane.classList.remove('mini'); cb.setAttribute('aria-expanded', on); room(on ? pane : null);
+    if (!on) { clear(); return; } closeTip(); tipped = true; mem.set(TIP, '1'); res.replaceChildren(); if (A.objs.some(o => o.visible && !o.hole)) again(); else res.replaceChildren(note('Ainda não há peça na mesa.'));
+  }
+  $('#checkbody').append(note('O ponto com problema aparece em vermelho. Nada aqui impede você de salvar ou imprimir.'), go('Conferir de novo', again), res);
+  cb.onclick = () => { if (!A.busy) dock(pane.hidden || pane.classList.contains('mini')); }; $('#checkclose').onclick = () => dock(false); const tuck = () => { clear(); pane.classList.add('mini'); cb.setAttribute('aria-expanded', false); room(); }; $('#checkhide').onclick = tuck; $('#checkmini').onclick = () => dock(true); badge([]);
+  $('#lang').addEventListener('change', () => { if (!pane.hidden && !pane.classList.contains('mini') && api.issues?.length && !A.busy) setTimeout(again); }); // a legenda da foto também muda de idioma
+
+  // ── 3. Copiar e colar ──
+  let clip = null, times = 0;
+  addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || !['c', 'v'].includes(e.key.toLowerCase()) || A.busy || document.querySelector('dialog[open]')) return; if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !['range', 'checkbox'].includes(e.target.type)) return;
+    if (e.key.toLowerCase() === 'c') { if (String(getSelection())) return; const l = selected(); if (!l.length) return; clip = l.map(o => ({ name: o.name, data: o.data, pos: [...o.pos], hex: A.palette[o.base], hole: o.hole, frame: o.frame.clone(), born: o.born, word: o.part ? undefined : o.word })); times = 0; toast(l.length === 1 ? 'Peça copiada. Ctrl+V cola.' : `${l.length} peças copiadas. Ctrl+V cola.`); }
+    else { if (!clip) return toast('Nada copiado ainda. Selecione uma peça e use Ctrl+C.'); if (e.repeat) return e.preventDefault(); const k = ++times * 10, l = clip.map(o => ({ ...o, base: colorIndex(o.hex) })); step(`Colar ${l.length === 1 ? l[0].name : l.length + ' peças'}`, () => { A.sel = new Set(l.map(o => add(o.name, o.data, [o.pos[0] + k, o.pos[1] + k, o.pos[2]], { base: o.base, hole: o.hole, frame: move(k, k, 0).multiply(o.frame), born: o.born, word: o.word }).id)); }); setTool('select'); }
+    e.preventDefault();
+  });
+
+  const TOOLS = { img: ['Imagem em 3D', 'Transforma um desenho em peça', imagePanel] };
+  { const b = el('button', { title: TOOLS.img[1], onclick: () => { if (!A.busy) show('img'); } }, A.icon('M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.500 8.500h.01'), TOOLS.img[0]); b.dataset.lab = 'img'; b.setAttribute('aria-pressed', false); $('#modeling').append(b); } // grupo Modelagem, no topo
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') { show(null); e.stopPropagation(); } }); box.addEventListener('pointerdown', e => e.stopPropagation());
+  api = { cfg, show, inspect, yield: () => { if (!box.hidden) fold(true); if (!pane.hidden) tuck(); }, changed: () => { later(); } }; return api;
+}

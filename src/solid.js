@@ -227,3 +227,29 @@ export async function shapeIcon(o, mode) {
     return (groove ? keep(body.subtract(groove)) : body).toPolygons().map(p => 'M' + p.map(q => `${(q[0] + ox).toFixed(1)} ${(oy - q[1]).toFixed(1)}`).join('L') + 'Z').join('');
   } finally { trash.forEach(s => s.delete()); }
 }
+
+// ───────── Imagem em 3D e Conferir impressão ─────────
+const lot = async fn => { await ready; const trash = [], keep = s => (trash.push(s), s); try { return await fn(keep); } finally { trash.forEach(s => s.delete()); } };
+const outer = (cs, keep) => keep(wasm.CrossSection.nonZero(cs.toPolygons().filter(p => p.reduce((a, q, i) => { const r = p[(i + 1) % p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0) > 0))); // sem os buracos
+
+// Imagem: "levels" são contornos acumulados (o de cada cor já inclui os anteriores), então as cores se encostam sem fresta nem sobra
+export const colorLayers = (levels, heights, plate, margin, minArea, holes = []) => lot(keep => {
+  let before = null; const out = [];
+  for (const [k, polys] of levels.entries()) {
+    const all = keep(keep(wasm.CrossSection.evenOdd(polys)).simplify(.03)); let only = before ? keep(all.subtract(before)) : all; before = before ? keep(before.add(all)) : all;
+    const good = only.decompose().map(keep).filter(c => c.area() > minArea); if (!good.length) { out.push(null); continue; }
+    only = keep(wasm.CrossSection.union(good)); out.push(fromSolid(keep(keep(only.extrude(heights[k])).translate(0, 0, plate))));
+  }
+  let floor = null; if (plate && before && !before.isEmpty()) for (let g = 0; g <= 60; g += 2) { floor = outer(keep(keep(before.offset(margin + g, 'Round')).offset(-g, 'Round')), keep); if (floor.decompose().map(keep).length === 1) break; } // cresce e volta até ligar tudo
+  if (floor && holes.length) floor = keep(floor.subtract(keep(wasm.CrossSection.evenOdd(holes)))); // o vazado atravessa a placa também
+  return { layers: out, plate: floor && !floor.isEmpty() && fromSolid(keep(floor.extrude(plate))) };
+});
+
+// Conferência: junta as peças que se encostam e devolve cada conjunto já unido
+export const touching = list => lot(keep => {
+  const bad = [], ok = []; for (const [i, o] of list.entries()) { try { ok.push({ i, s: keep(toSolid(o, false)) }); } catch (e) { if (!(e instanceof Notice)) throw e; bad.push(i); } }
+  const up = ok.map((_, k) => k), root = k => (up[k] === k ? k : (up[k] = root(up[k]))), count = s => s.decompose().map(keep).length, n = ok.map(x => count(x.s)), box = ok.map(x => x.s.boundingBox());
+  for (let a = 0; a < ok.length; a++) for (let b = a + 1; b < ok.length; b++) { if (root(a) === root(b) || [0, 1, 2].some(k => box[a].min[k] > box[b].max[k] + .01 || box[b].min[k] > box[a].max[k] + .01)) continue; if (count(keep(ok[a].s.add(ok[b].s))) < n[a] + n[b]) up[root(b)] = root(a); }
+  const sets = new Map(); ok.forEach((x, k) => { const r = root(k); if (!sets.has(r)) sets.set(r, []); sets.get(r).push(x); });
+  return { bad, sets: [...sets.values()].map(l => ({ of: l.map(x => x.i), data: fromSolid(l.length === 1 ? l[0].s : keep(wasm.Manifold.union(l.map(x => x.s)))) })) };
+});

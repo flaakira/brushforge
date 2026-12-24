@@ -43,21 +43,21 @@ id Membuka proyek atau file STL, 3MF, OBJ = Klik {Abrir} lalu pilih file. / File
 k.id buka membuka file impor muat seret
 # save | #savebtn | | Salvar
 k salvar guardar gravar exportar baixar bambu studio imprimir projeto brushforge stl 3mf sobrescrever save export download print slicer project guardar exportar imprimir proyecto 保存 导出 打印 项目
-pt Salva o projeto ou um arquivo para imprimir = Clique no disquete, em cima. / {Salvar projeto…} guarda tudo editável: peças ocultas, negativos, palavras e cores. / Para imprimir, escolha 3MF, com cores e peças separadas, ou STL, só com a forma. / Abra o 3MF ou o STL no Bambu Studio. O arquivo de projeto só abre no BrushForge. / Se você abriu um arquivo, também dá para salvar por cima dele (Ctrl+S).
-en Saves the project or a file for printing = Click the floppy disk at the top. / {Salvar projeto…} keeps everything editable: hidden parts, negatives, words and colors. / To print, choose 3MF, with colors and separate parts, or STL, shape only. / Open the 3MF or STL in Bambu Studio. The project file only opens in BrushForge. / If you opened a file, you can also save over it (Ctrl+S).
-es Guarda el proyecto o un archivo para imprimir = Haz clic en el disquete, arriba. / {Salvar projeto…} guarda todo editable: piezas ocultas, negativos, palabras y colores. / Para imprimir, elige 3MF, con colores y piezas separadas, o STL, solo la forma. / Abre el 3MF o el STL en Bambu Studio. El archivo de proyecto solo se abre en BrushForge. / Si abriste un archivo, también puedes guardarlo encima (Ctrl+S).
-zh 保存项目或用于打印的文件 = 点击上方的软盘图标。 / {Salvar projeto…} 保留全部可编辑内容：隐藏部件、负体积、文字和颜色。 / 要打印，请选择 3MF（含颜色和独立部件）或 STL（仅形状）。 / 在 Bambu Studio 中打开 3MF 或 STL。项目文件只能用 BrushForge 打开。 / 如果打开过文件，也可以直接覆盖它 (Ctrl+S)。
-hi प्रोजेक्ट या प्रिंट की फ़ाइल सहेजता है = ऊपर फ़्लॉपी डिस्क पर क्लिक करें। / {Salvar projeto…} सब कुछ बदलने लायक रखता है: छिपे पार्ट, नेगेटिव, शब्द और रंग। / प्रिंट के लिए 3MF चुनें, जिसमें रंग और अलग पार्ट रहते हैं, या STL, जिसमें केवल आकृति रहती है। / 3MF या STL को Bambu Studio में खोलें। प्रोजेक्ट फ़ाइल केवल BrushForge में खुलती है। / आपने कोई फ़ाइल खोली हो तो उसी पर भी सहेज सकते हैं (Ctrl+S)।
+pt Salva o projeto ou um arquivo para imprimir = Clique no disquete, em cima. / {Salvar projeto…} guarda tudo editável: peças ocultas, negativos, palavras e cores. / Para imprimir, escolha 3MF, com cores e peças separadas, ou STL, só com a forma. / Abra o 3MF ou o STL no Bambu Studio. O arquivo de projeto só abre no BrushForge-3D. / Se você abriu um arquivo, também dá para salvar por cima dele (Ctrl+S).
+en Saves the project or a file for printing = Click the floppy disk at the top. / {Salvar projeto…} keeps everything editable: hidden parts, negatives, words and colors. / To print, choose 3MF, with colors and separate parts, or STL, shape only. / Open the 3MF or STL in Bambu Studio. The project file only opens in BrushForge-3D. / If you opened a file, you can also save over it (Ctrl+S).
+es Guarda el proyecto o un archivo para imprimir = Haz clic en el disquete, arriba. / {Salvar projeto…} guarda todo editable: piezas ocultas, negativos, palabras y colores. / Para imprimir, elige 3MF, con colores y piezas separadas, o STL, solo la forma. / Abre el 3MF o el STL en Bambu Studio. El archivo de proyecto solo se abre en BrushForge-3D. / Si abriste un archivo, también puedes guardarlo encima (Ctrl+S).
+zh 保存项目或用于打印的文件 = 点击上方的软盘图标。 / {Salvar projeto…} 保留全部可编辑内容：隐藏部件、负体积、文字和颜色。 / 要打印，请选择 3MF（含颜色和独立部件）或 STL（仅形状）。 / 在 Bambu Studio 中打开 3MF 或 STL。项目文件只能用 BrushForge-3D 打开。 / 如果打开过文件，也可以直接覆盖它 (Ctrl+S)。
+hi प्रोजेक्ट या प्रिंट की फ़ाइल सहेजता है = ऊपर फ़्लॉपी डिस्क पर क्लिक करें। / {Salvar projeto…} सब कुछ बदलने लायक रखता है: छिपे पार्ट, नेगेटिव, शब्द और रंग। / प्रिंट के लिए 3MF चुनें, जिसमें रंग और अलग पार्ट रहते हैं, या STL, जिसमें केवल आकृति रहती है। / 3MF या STL को Bambu Studio में खोलें। प्रोजेक्ट फ़ाइल केवल BrushForge-3D में खुलती है। / आपने कोई फ़ाइल खोली हो तो उसी पर भी सहेज सकते हैं (Ctrl+S)।
 k.hi सहेजें सहेजना सहेजूँ सेव निर्यात प्रिंट प्रोजेक्ट डाउनलोड
-ar يحفظ المشروع أو ملفًا للطباعة = انقر رمز القرص المرن في الأعلى. / {Salvar projeto…} يبقي كل شيء قابلًا للتعديل: القطع المخفية والعناصر السالبة والكلمات والألوان. / للطباعة اختر 3MF مع الألوان والقطع المنفصلة، أو STL للشكل فقط. / افتح 3MF أو STL في Bambu Studio. ملف المشروع يُفتح في BrushForge فقط. / إذا فتحت ملفًا فيمكنك أيضًا الحفظ فوقه (Ctrl+S).
+ar يحفظ المشروع أو ملفًا للطباعة = انقر رمز القرص المرن في الأعلى. / {Salvar projeto…} يبقي كل شيء قابلًا للتعديل: القطع المخفية والعناصر السالبة والكلمات والألوان. / للطباعة اختر 3MF مع الألوان والقطع المنفصلة، أو STL للشكل فقط. / افتح 3MF أو STL في Bambu Studio. ملف المشروع يُفتح في BrushForge-3D فقط. / إذا فتحت ملفًا فيمكنك أيضًا الحفظ فوقه (Ctrl+S).
 k.ar حفظ احفظ أحفظ تصدير طباعة مشروع تنزيل
-fr Enregistre le projet ou un fichier à imprimer = Cliquez sur la disquette en haut. / {Salvar projeto…} garde tout modifiable : pièces masquées, négatifs, mots et couleurs. / Pour imprimer, choisissez 3MF, avec couleurs et pièces séparées, ou STL, forme seule. / Ouvrez le 3MF ou le STL dans Bambu Studio. Le fichier de projet ne s'ouvre que dans BrushForge. / Si vous avez ouvert un fichier, vous pouvez aussi l'écraser (Ctrl+S).
+fr Enregistre le projet ou un fichier à imprimer = Cliquez sur la disquette en haut. / {Salvar projeto…} garde tout modifiable : pièces masquées, négatifs, mots et couleurs. / Pour imprimer, choisissez 3MF, avec couleurs et pièces séparées, ou STL, forme seule. / Ouvrez le 3MF ou le STL dans Bambu Studio. Le fichier de projet ne s'ouvre que dans BrushForge-3D. / Si vous avez ouvert un fichier, vous pouvez aussi l'écraser (Ctrl+S).
 k.fr enregistrer sauvegarder sauver exporter imprimer projet télécharger
-bn প্রজেক্ট বা প্রিন্টের ফাইল সেভ করে = উপরে ফ্লপি ডিস্কে ক্লিক করুন। / {Salvar projeto…} সব সম্পাদনাযোগ্য রাখে: লুকানো পার্ট, নেগেটিভ, শব্দ ও রং। / প্রিন্টের জন্য 3MF বাছুন, রং ও আলাদা পার্টসহ, অথবা STL, শুধু আকৃতি। / 3MF বা STL ফাইল Bambu Studio-তে খুলুন। প্রজেক্ট ফাইল শুধু BrushForge-এ খোলে। / কোনো ফাইল খুলে থাকলে তার উপরেও সেভ করা যায় (Ctrl+S)।
+bn প্রজেক্ট বা প্রিন্টের ফাইল সেভ করে = উপরে ফ্লপি ডিস্কে ক্লিক করুন। / {Salvar projeto…} সব সম্পাদনাযোগ্য রাখে: লুকানো পার্ট, নেগেটিভ, শব্দ ও রং। / প্রিন্টের জন্য 3MF বাছুন, রং ও আলাদা পার্টসহ, অথবা STL, শুধু আকৃতি। / 3MF বা STL ফাইল Bambu Studio-তে খুলুন। প্রজেক্ট ফাইল শুধু BrushForge-3D-এ খোলে। / কোনো ফাইল খুলে থাকলে তার উপরেও সেভ করা যায় (Ctrl+S)।
 k.bn সেভ সংরক্ষণ রপ্তানি প্রিন্ট প্রজেক্ট ডাউনলোড
-ru Сохраняет проект или файл для печати = Нажмите дискету вверху. / {Salvar projeto…} оставляет всё редактируемым: скрытые детали, негативы, слова и цвета. / Для печати выберите 3MF, с цветами и отдельными деталями, или STL, только форму. / Откройте 3MF или STL в Bambu Studio. Файл проекта открывается только в BrushForge. / Если вы открыли файл, его можно и перезаписать (Ctrl+S).
+ru Сохраняет проект или файл для печати = Нажмите дискету вверху. / {Salvar projeto…} оставляет всё редактируемым: скрытые детали, негативы, слова и цвета. / Для печати выберите 3MF, с цветами и отдельными деталями, или STL, только форму. / Откройте 3MF или STL в Bambu Studio. Файл проекта открывается только в BrushForge-3D. / Если вы открыли файл, его можно и перезаписать (Ctrl+S).
 k.ru сохранить сохранение экспорт печать напечатать проект скачать
-id Menyimpan proyek atau file untuk dicetak = Klik ikon disket di atas. / {Salvar projeto…} membuat semua tetap bisa diedit: part tersembunyi, negatif, kata, dan warna. / Untuk mencetak, pilih 3MF, dengan warna dan part terpisah, atau STL, hanya bentuk. / Buka 3MF atau STL di Bambu Studio. File proyek hanya terbuka di BrushForge. / Jika Anda membuka file, file itu juga bisa ditimpa (Ctrl+S).
+id Menyimpan proyek atau file untuk dicetak = Klik ikon disket di atas. / {Salvar projeto…} membuat semua tetap bisa diedit: part tersembunyi, negatif, kata, dan warna. / Untuk mencetak, pilih 3MF, dengan warna dan part terpisah, atau STL, hanya bentuk. / Buka 3MF atau STL di Bambu Studio. File proyek hanya terbuka di BrushForge-3D. / Jika Anda membuka file, file itu juga bisa ditimpa (Ctrl+S).
 k.id simpan menyimpan ekspor cetak mencetak proyek unduh
 # center | [data-act=center] | center | Centralizar
 k centralizar centro mesa center middle bed centrar medio cama 居中 中心 中间
@@ -167,23 +167,23 @@ ru Переключает светлую и тёмную тему = Нажмит
 k.ru тёмная светлая тема режим ночь фон
 id Beralih antara layar terang dan gelap = Klik tombol bergambar matahari atau bulan di kanan atas. / Aplikasi mengingat pilihan Anda.
 k.id gelap terang tema mode malam
-# lang | #lang | | Idioma
+# lang | #langbox | | Idioma
 k idioma lingua portugues ingles espanhol chines language english spanish idioma ingles 语言 中文 英文
-pt Troca o idioma do app = Abra a lista em cima, à direita. / Escolha um dos 10 idiomas. A troca é na hora.
-en Changes the app language = Open the list at the top right. / Choose one of the 10 languages. It changes right away.
-es Cambia el idioma de la app = Abre la lista, arriba a la derecha. / Elige uno de los 10 idiomas. El cambio es inmediato.
-zh 更改应用语言 = 打开右上角的列表。 / 从 10 种语言中选择，立即切换。
-hi ऐप की भाषा बदलता है = ऊपर दाईं ओर सूची खोलें। / भाषा चुनें। बदलाव तुरंत होता है।
+pt Troca o idioma do app = Clique no balão com a bandeira, em cima à direita. Antes da primeira escolha, aparece a lista {Idioma}. / Escolha um dos 10 idiomas. A troca é na hora.
+en Changes the app language = Click the balloon with a flag at the top right. Before the first choice, the {Idioma} list is shown. / Choose one of the 10 languages. It changes right away.
+es Cambia el idioma de la app = Haz clic en el globo con la bandera, arriba a la derecha. Antes de la primera elección aparece la lista {Idioma}. / Elige uno de los 10 idiomas. El cambio es inmediato.
+zh 更改应用语言 = 点击右上角的国旗气泡。首次选择前显示 {Idioma} 列表。 / 从 10 种语言中选择，立即切换。
+hi ऐप की भाषा बदलता है = ऊपर दाईं ओर झंडे वाले गुब्बारे पर क्लिक करें। पहली बार चुनने से पहले {Idioma} सूची दिखती है। / भाषा चुनें। बदलाव तुरंत होता है।
 k.hi भाषा हिंदी अंग्रेज़ी अनुवाद
-ar يغيّر لغة التطبيق = افتح القائمة في أعلى اليمين. / اختر لغة. يتم التغيير فورًا.
+ar يغيّر لغة التطبيق = انقر البالون ذا العلم في أعلى اليمين. قبل الاختيار الأول تظهر قائمة {Idioma}. / اختر لغة. يتم التغيير فورًا.
 k.ar لغة اللغة عربي عربية إنجليزي ترجمة
-fr Change la langue de l'app = Ouvrez la liste en haut à droite. / Choisissez une langue. Le changement est immédiat.
+fr Change la langue de l'app = Cliquez sur la bulle au drapeau, en haut à droite. Avant le premier choix, la liste {Idioma} est affichée. / Choisissez une langue. Le changement est immédiat.
 k.fr langue français anglais traduire
-bn অ্যাপের ভাষা বদলায় = উপরে ডানের তালিকাটি খুলুন। / একটি ভাষা বাছুন। সঙ্গে সঙ্গে বদলে যায়।
+bn অ্যাপের ভাষা বদলায় = উপরে ডানে পতাকার বেলুনে ক্লিক করুন। প্রথমবার বাছার আগে {Idioma} তালিকা দেখা যায়। / একটি ভাষা বাছুন। সঙ্গে সঙ্গে বদলে যায়।
 k.bn ভাষা বাংলা ইংরেজি অনুবাদ
-ru Меняет язык приложения = Откройте список справа вверху. / Выберите язык. Он изменится сразу.
+ru Меняет язык приложения = Нажмите на облачко с флагом справа вверху. До первого выбора показан список {Idioma}. / Выберите язык. Он изменится сразу.
 k.ru язык русский английский перевод
-id Mengubah bahasa aplikasi = Buka daftar di kanan atas. / Pilih bahasa. Tampilan langsung berubah.
+id Mengubah bahasa aplikasi = Klik balon bendera di kanan atas. Sebelum pilihan pertama, daftar {Idioma} ditampilkan. / Pilih bahasa. Tampilan langsung berubah.
 k.id bahasa indonesia inggris terjemahan
 # select | #tools [data-tool=select] | move | Selecionar | select
 k selecionar escolher pegar mover arrastar varias pecas shift select pick move drag several multiple seleccionar elegir mover arrastrar varias 选择 移动 拖动 多个
@@ -635,6 +635,60 @@ ru Открывает галерею из 148 фигур = Нажмите {Mais 
 k.ru больше фигуры галерея звезда сердце стрелка контур
 id Membuka galeri dengan 148 bentuk = Klik {Mais formas}. / Pilih bentuk penuh atau hanya kontur, ukuran, dan tinggi. / Klik bentuk yang diinginkan: bintang, hati, panah, balon...
 k.id bentuk lainnya galeri bintang hati panah balon
+# image | [data-lab=img], #labbox | | Imagem em 3D
+k imagem foto desenho logo figura png jpg svg vazar vazado recorte transformar converter 3d image picture photo drawing logo convert cutout imagen dibujo vaciar convertir 图片 图像 照片 标志 镂空 转换
+pt Transforma um logo ou desenho em peça = Clique em {Imagem em 3D} e em {Escolher imagem…}. Logos e desenhos de poucas cores funcionam melhor. / Clique numa cor para virar vazio, ou numa parte do desenho para apagar. / Escolha tamanho, altura e fundo e clique em {Criar peça 3D}. / Se algo ficar solto, use {Gerar 3 modelos}.
+en Turns a logo or drawing into a part = Click {Imagem em 3D}, then {Escolher imagem…}. Logos and drawings with few colors work best. / Click a color to turn it into empty space, or a section of the drawing to erase it. / Choose size, height and background and click {Criar peça 3D}. / If anything is loose, use {Gerar 3 modelos}.
+es Convierte un logo o dibujo en pieza = Haz clic en {Imagem em 3D} y en {Escolher imagem…}. Los logos y dibujos de pocos colores funcionan mejor. / Haz clic en un color para dejarlo vacío, o en una parte del dibujo para borrarla. / Elige tamaño, altura y fondo y haz clic en {Criar peça 3D}. / Si algo queda suelto, usa {Gerar 3 modelos}.
+zh 把标志或图画变成部件 = 点击 {Imagem em 3D}，再点击 {Escolher imagem…}。颜色较少的标志和图画效果最好。 / 点击颜色可将其镂空，点击图画的某一块可擦除。 / 选择大小、高度和背景，然后点击 {Criar peça 3D}。 / 如有松散部分，请使用 {Gerar 3 modelos}。
+hi लोगो या चित्र को पार्ट बनाता है = {Imagem em 3D} और फिर {Escolher imagem…} पर क्लिक करें। कम रंगों वाले लोगो और चित्र सबसे अच्छे रहते हैं। / रंग खाली करने के लिए उस पर, या हिस्सा मिटाने के लिए चित्र पर क्लिक करें। / आकार, ऊँचाई और पृष्ठभूमि चुनकर {Criar peça 3D} पर क्लिक करें। / कुछ अलग रह जाए तो {Gerar 3 modelos} इस्तेमाल करें।
+k.hi चित्र फ़ोटो तस्वीर लोगो खाली बदलना
+ar يحوّل شعارًا أو رسمًا إلى قطعة = انقر {Imagem em 3D} ثم {Escolher imagem…}. الشعارات والرسوم قليلة الألوان تعطي أفضل نتيجة. / انقر لونًا ليصبح فراغًا، أو جزءًا من الرسم لمسحه. / اختر الحجم والارتفاع والخلفية ثم انقر {Criar peça 3D}. / إن بقي شيء منفصل فاستخدم {Gerar 3 modelos}.
+k.ar صورة رسم شعار تحويل تفريغ
+fr Transforme un logo ou un dessin en pièce = Cliquez sur {Imagem em 3D}, puis sur {Escolher imagem…}. Les logos et dessins de peu de couleurs marchent mieux. / Cliquez sur une couleur pour l'évider, ou sur une partie du dessin pour l'effacer. / Choisissez taille, hauteur et fond, puis cliquez sur {Criar peça 3D}. / Si quelque chose est détaché, utilisez {Gerar 3 modelos}.
+k.fr image photo dessin logo convertir évider
+bn লোগো বা ছবিকে পার্ট বানায় = {Imagem em 3D}, তারপর {Escolher imagem…}-এ ক্লিক করুন। কম রঙের লোগো ও ছবি সবচেয়ে ভালো হয়। / রং ফাঁকা করতে তাতে, বা কোনো অংশ মুছতে ছবিতে ক্লিক করুন। / মাপ, উচ্চতা ও পটভূমি বেছে {Criar peça 3D}-এ ক্লিক করুন। / কিছু আলগা থাকলে {Gerar 3 modelos} ব্যবহার করুন।
+k.bn ছবি ফটো লোগো আঁকা ফাঁকা রূপান্তর
+ru Превращает логотип или рисунок в деталь = Нажмите {Imagem em 3D}, затем {Escolher imagem…}. Лучше всего подходят логотипы и рисунки с малым числом цветов. / Щёлкните цвет, чтобы вырезать его, или часть рисунка, чтобы стереть. / Выберите размер, высоту и фон и нажмите {Criar peça 3D}. / Если что-то отделяется, используйте {Gerar 3 modelos}.
+k.ru картинка изображение фото рисунок логотип преобразовать вырезать
+id Mengubah logo atau gambar menjadi part = Klik {Imagem em 3D}, lalu {Escolher imagem…}. Logo dan gambar dengan sedikit warna paling cocok. / Klik warna untuk mengosongkannya, atau bagian gambar untuk menghapusnya. / Pilih ukuran, tinggi, dan latar, lalu klik {Criar peça 3D}. / Jika ada yang lepas, gunakan {Gerar 3 modelos}.
+k.id gambar foto logo ubah lubangi
+# models | #labbox .cards, #labbox .gen | | Gerar 3 modelos
+k modelos variacoes perninhas ligar soltas partes conectar traco espessura models connectors loose link join thickness modelos conectores sueltas unir 方案 连接 松散 粗细
+pt Liga as partes soltas numa peça só = Clique em {Gerar 3 modelos} e depois no modelo preferido para pôr na mesa. / {Perninhas} liga com traços finos, {Aproximar} move as partes e {Mistura} faz um pouco de cada. / {Diâmetro do traço} deixa todos os traços iguais ou como no desenho. / {Atualizar: mais 3 modelos} cria outras opções. O modelo que você mais usa vem primeiro.
+en Links loose sections into one piece = Click {Gerar 3 modelos}, then the model you prefer to put it on the bed. / {Perninhas} links with thin lines, {Aproximar} moves the sections and {Mistura} does a bit of each. / {Diâmetro do traço} makes all lines equal or keeps them as drawn. / {Atualizar: mais 3 modelos} creates other options. The model you use most comes first.
+es Une las partes sueltas en una sola pieza = Haz clic en {Gerar 3 modelos} y luego en el modelo que prefieras para ponerlo en la cama. / {Perninhas} une con trazos finos, {Aproximar} mueve las partes y {Mistura} hace un poco de cada cosa. / {Diâmetro do traço} deja todos los trazos iguales o como en el dibujo. / {Atualizar: mais 3 modelos} crea otras opciones. El modelo que más usas va primero.
+zh 把松散部分连成一个整体 = 点击 {Gerar 3 modelos}，再点击喜欢的方案放到打印板。 / {Perninhas} 用细线连接，{Aproximar} 移动各部分，{Mistura} 两者结合。 / {Diâmetro do traço} 可让所有线条相同，或保持图画原样。 / {Atualizar: mais 3 modelos} 会生成其他方案。您最常用的方案排在最前。
+hi अलग हिस्सों को एक पार्ट में जोड़ता है = {Gerar 3 modelos} पर क्लिक करें, फिर पसंद का मॉडल बेड पर रखने के लिए उस पर क्लिक करें। / {Perninhas} पतली रेखाओं से जोड़ता है, {Aproximar} हिस्से खिसकाता है और {Mistura} दोनों थोड़ा-थोड़ा करता है। / {Diâmetro do traço} सभी रेखाएँ बराबर या चित्र जैसी रखता है। / {Atualizar: mais 3 modelos} नए विकल्प बनाता है। आपका सबसे ज़्यादा इस्तेमाल किया मॉडल पहले आता है।
+k.hi मॉडल जोड़ना अलग हिस्से कनेक्टर मोटाई
+ar يصل الأجزاء المنفصلة في قطعة واحدة = انقر {Gerar 3 modelos} ثم النموذج الذي تفضله لوضعه على اللوح. / {Perninhas} يصل بخطوط رفيعة، و{Aproximar} يحرّك الأجزاء، و{Mistura} يجمع بينهما. / {Diâmetro do traço} يجعل الخطوط متساوية أو كما في الرسم. / {Atualizar: mais 3 modelos} ينشئ خيارات أخرى. النموذج الأكثر استخدامًا يظهر أولًا.
+k.ar نماذج نموذج وصل وصلات منفصلة سمك
+fr Relie les parties détachées = Cliquez sur {Gerar 3 modelos}, puis sur le modèle voulu pour le poser sur le plateau. / {Perninhas} relie par des traits fins, {Aproximar} déplace les parties et {Mistura} fait un peu des deux. / {Diâmetro do traço} rend tous les traits égaux ou les garde comme sur le dessin. / {Atualizar: mais 3 modelos} crée d'autres options. Le modèle que vous utilisez le plus vient en premier.
+k.fr modèles relier liaison détachées épaisseur
+bn আলগা অংশ জুড়ে একটি পার্ট করে = {Gerar 3 modelos}-এ ক্লিক করুন, তারপর পছন্দের মডেলে ক্লিক করে বেডে রাখুন। / {Perninhas} সরু রেখায় জোড়ে, {Aproximar} অংশ সরায় আর {Mistura} দুটোই একটু করে। / {Diâmetro do traço} সব রেখা সমান বা ছবির মতো রাখে। / {Atualizar: mais 3 modelos} অন্য বিকল্প তৈরি করে। আপনি যে মডেল বেশি ব্যবহার করেন সেটি আগে আসে।
+k.bn মডেল জোড়া আলগা সংযোগ পুরুত্ব
+ru Соединяет отдельные части в одну деталь = Нажмите {Gerar 3 modelos}, затем щёлкните нужный вариант, чтобы поставить его на стол. / {Perninhas} соединяет тонкими линиями, {Aproximar} сдвигает части, {Mistura} делает понемногу и то и другое. / {Diâmetro do traço} делает все линии одинаковыми или оставляет как в рисунке. / {Atualizar: mais 3 modelos} создаёт другие варианты. Тот, что вы выбираете чаще, идёт первым.
+k.ru варианты соединить перемычки отдельные толщина
+id Menyambung bagian lepas jadi satu part = Klik {Gerar 3 modelos}, lalu model yang Anda suka untuk menaruhnya di meja. / {Perninhas} menyambung dengan garis tipis, {Aproximar} memindahkan bagian, dan {Mistura} memadukan keduanya. / {Diâmetro do traço} membuat semua garis sama atau tetap sesuai gambar. / {Atualizar: mais 3 modelos} membuat pilihan lain. Model yang paling sering Anda pakai tampil pertama.
+k.id model sambung lepas penghubung tebal
+# check | #checkbtn, #checks, #checktip | | Conferir impressão
+k conferir verificar erro problema impressao suporte flutuando parede fina apoio falha check verify error problem print support floating thin wall overhang revisar problema soporte flotando pared fina 检查 问题 打印 支撑 悬空 薄壁
+pt Procura problemas antes de imprimir = O app confere sozinho quando você para de mexer. O número no botão, em cima à direita, diz quantos pontos achou. / Clique nele para abrir a aba: cada foto mostra o ponto em vermelho. {Mostrar onde} leva até ele. / A impressora com o círculo verde riscado quer dizer que não achou nenhum problema. / É só um aviso: você pode salvar e imprimir mesmo assim.
+en Looks for problems before printing = The app checks by itself when you stop editing. The number on the button, top right, says how many things it found. / Click it to open the tab: each picture shows the spot in red. {Mostrar onde} takes you there. / The printer with the crossed green circle means no problem was found. / It is only a notice: you can still save and print.
+es Busca problemas antes de imprimir = La app revisa sola cuando dejas de editar. El número del botón, arriba a la derecha, dice cuántos puntos encontró. / Haz clic en él para abrir la pestaña: cada foto muestra el punto en rojo. {Mostrar onde} te lleva hasta él. / La impresora con el círculo verde tachado significa que no encontró ningún problema. / Es solo un aviso: puedes guardar e imprimir igual.
+zh 打印前查找问题 = 停止编辑后，应用会自动检查。右上角按钮上的数字表示发现了几处。 / 点击它打开标签页：每张图以红色标出位置，{Mostrar onde} 可带您前往。 / 打印机上有带斜线的绿色圆圈，表示未发现问题。 / 这只是提醒，您仍可保存和打印。
+hi प्रिंट से पहले समस्याएँ ढूँढता है = आप रुकते हैं तो ऐप अपने आप जाँचता है। ऊपर दाईं ओर बटन पर संख्या बताती है कि कितनी बातें मिलीं। / टैब खोलने के लिए उस पर क्लिक करें: हर तस्वीर जगह को लाल में दिखाती है। {Mostrar onde} आपको वहाँ ले जाता है। / कटे हरे घेरे वाला प्रिंटर मतलब कोई समस्या नहीं मिली। / यह केवल सूचना है: आप फिर भी सहेज और प्रिंट कर सकते हैं।
+k.hi जाँच समस्या गलती प्रिंट सपोर्ट पतली दीवार
+ar يبحث عن المشكلات قبل الطباعة = يفحص التطبيق تلقائيًا عندما تتوقف عن التعديل. الرقم على الزر أعلى اليمين هو عدد النقاط التي وجدها. / انقره لفتح علامة التبويب: كل صورة تُظهر الموضع بالأحمر، و{Mostrar onde} ينقلك إليه. / الطابعة ذات الدائرة الخضراء المشطوبة تعني عدم وجود مشكلات. / هذا مجرد تنبيه: يمكنك الحفظ والطباعة على أي حال.
+k.ar فحص مشكلة خطأ طباعة دعامات جدار رقيق
+fr Cherche les problèmes avant d'imprimer = L'app vérifie seule quand vous arrêtez de modifier. Le nombre sur le bouton, en haut à droite, indique combien de points elle a trouvés. / Cliquez dessus pour ouvrir l'onglet : chaque image montre le point en rouge. {Mostrar onde} vous y amène. / L'imprimante au cercle vert barré signifie qu'aucun problème n'a été trouvé. / C'est un simple avis : vous pouvez quand même enregistrer et imprimer.
+k.fr vérifier problème erreur impression support paroi fine
+bn প্রিন্টের আগে সমস্যা খোঁজে = আপনি থামলে অ্যাপ নিজেই যাচাই করে। উপরে ডানের বোতামের সংখ্যা বলে কতটি বিষয় পাওয়া গেছে। / ট্যাব খুলতে তাতে ক্লিক করুন: প্রতিটি ছবিতে জায়গাটি লাল দেখায়। {Mostrar onde} সেখানে নিয়ে যায়। / কাটা সবুজ বৃত্তসহ প্রিন্টার মানে কোনো সমস্যা নেই। / এটি শুধু একটি জানান: আপনি তবুও সেভ ও প্রিন্ট করতে পারেন।
+k.bn যাচাই সমস্যা ভুল প্রিন্ট সাপোর্ট পাতলা দেয়াল
+ru Ищет проблемы перед печатью = Приложение проверяет само, когда вы перестаёте менять модель. Число на кнопке справа вверху показывает, сколько мест найдено. / Нажмите её, чтобы открыть вкладку: на каждом снимке место выделено красным. {Mostrar onde} перенесёт вас туда. / Принтер с перечёркнутым зелёным кругом означает, что проблем нет. / Это только подсказка: сохранять и печатать можно в любом случае.
+k.ru проверка проверить проблема ошибка печать поддержка тонкая стенка
+id Mencari masalah sebelum mencetak = Aplikasi memeriksa sendiri saat Anda berhenti mengubah. Angka pada tombol di kanan atas menunjukkan berapa hal yang ditemukan. / Klik untuk membuka tab: setiap gambar menampilkan titiknya berwarna merah. {Mostrar onde} membawa Anda ke sana. / Printer dengan lingkaran hijau dicoret berarti tidak ada masalah. / Ini hanya pemberitahuan: Anda tetap bisa menyimpan dan mencetak.
+k.id periksa masalah kesalahan cetak penyangga dinding tipis
 # colors | #current, #palette button:not(.add) | color | Cor atual
 k cor cores pintar trocar mudar paleta color colour paint change palette color pintar cambiar paleta 颜色 改变 更改 上色 调色板
 pt Escolhe a cor e pinta o que está selecionado = Selecione uma peça e clique numa cor: ela muda inteira. / Sem nada selecionado, a cor vale para o {Balde} e para as próximas formas. / Duplo clique numa cor da paleta troca a cor.
@@ -671,6 +725,24 @@ ru Добавляет (+) или удаляет (−) цвета = Нажмит�
 k.ru добавить цвет палитра
 id Menambah (+) atau menghapus (−) warna palet = Klik + untuk membuat warna baru, hingga 16. / Klik − lalu warna yang ingin dihapus. Klik − lagi untuk selesai. / Selama − aktif, panah mengembalikan warna yang dihapus.
 k.id tambah hapus warna palet
+# tabs | #sidebtn, #histclose, #sideclose, .checkhead button | |
+k aba abas fechar abrir reabrir sumiu painel pecas x tab tabs close open reopen missing panel pestana cerrar abrir desaparecio 标签页 关闭 打开 不见了
+pt Fecha e abre as abas da direita = Clique no × da aba para fechar, ou no » para só recolher. / Para reabrir, use os botões do topo: {Peças}, {Histórico}, {Conferir impressão} e {Imagem em 3D}. / Clicar de novo no mesmo botão fecha a aba. / As abas {Peças} e {Histórico} voltam quando você abre o app de novo.
+en Closes and opens the tabs on the right = Click × on the tab to close it, or » to just collapse it. / To reopen, use the buttons at the top: {Peças}, {Histórico}, {Conferir impressão} and {Imagem em 3D}. / Clicking the same button again closes the tab. / The {Peças} and {Histórico} tabs come back when you open the app again.
+es Cierra y abre las pestañas de la derecha = Haz clic en la × de la pestaña para cerrarla, o en » para solo contraerla. / Para reabrirla, usa los botones de arriba: {Peças}, {Histórico}, {Conferir impressão} e {Imagem em 3D}. / Otro clic en el mismo botón cierra la pestaña. / Las pestañas {Peças} y {Histórico} vuelven al abrir la app de nuevo.
+zh 关闭和打开右侧标签页 = 点击标签页的 × 关闭，或点击 » 仅收起。 / 要重新打开，请使用顶部按钮：{Peças}、{Histórico}、{Conferir impressão} 和 {Imagem em 3D}。 / 再次点击同一按钮可关闭标签页。 / 重新打开应用后，{Peças} 和 {Histórico} 标签页会恢复。
+hi दाईं ओर के टैब बंद करता और खोलता है = बंद करने के लिए टैब के × पर, या केवल समेटने के लिए » पर क्लिक करें। / फिर खोलने के लिए ऊपर के बटन इस्तेमाल करें: {Peças}, {Histórico}, {Conferir impressão} और {Imagem em 3D}। / उसी बटन पर दोबारा क्लिक करने से टैब बंद होता है। / ऐप फिर खोलने पर {Peças} और {Histórico} टैब लौट आते हैं।
+k.hi टैब बंद खोलना गायब पैनल
+ar يغلق علامات التبويب على اليمين ويفتحها = انقر × لإغلاق علامة التبويب، أو » لطيّها فقط. / لفتحها من جديد استخدم الأزرار العلوية: {Peças} و{Histórico} و{Conferir impressão} و{Imagem em 3D}. / النقر على الزر نفسه مرة أخرى يغلقها. / تعود علامتا {Peças} و{Histórico} عند فتح التطبيق من جديد.
+k.ar تبويب إغلاق فتح اختفت لوحة
+fr Ferme et ouvre les onglets de droite = Cliquez sur × pour fermer l'onglet, ou sur » pour le réduire seulement. / Pour le rouvrir, utilisez les boutons du haut : {Peças}, {Histórico}, {Conferir impressão} et {Imagem em 3D}. / Un nouveau clic sur le même bouton ferme l'onglet. / Les onglets {Peças} et {Histórico} reviennent quand vous rouvrez l'app.
+k.fr onglet fermer ouvrir disparu panneau
+bn ডানের ট্যাব বন্ধ ও খোলে = বন্ধ করতে ট্যাবের ×-এ, বা শুধু গুটাতে »-এ ক্লিক করুন। / আবার খুলতে উপরের বোতাম ব্যবহার করুন: {Peças}, {Histórico}, {Conferir impressão} ও {Imagem em 3D}। / একই বোতামে আবার ক্লিক করলে ট্যাব বন্ধ হয়। / অ্যাপ আবার খুললে {Peças} ও {Histórico} ট্যাব ফিরে আসে।
+k.bn ট্যাব বন্ধ খোলা হারিয়ে প্যানেল
+ru Закрывает и открывает вкладки справа = Нажмите × на вкладке, чтобы закрыть её, или », чтобы только свернуть. / Чтобы открыть снова, используйте кнопки вверху: {Peças}, {Histórico}, {Conferir impressão} и {Imagem em 3D}. / Повторное нажатие той же кнопки закрывает вкладку. / Вкладки {Peças} и {Histórico} вернутся при следующем запуске.
+k.ru вкладка закрыть открыть пропала панель
+id Menutup dan membuka tab di kanan = Klik × pada tab untuk menutupnya, atau » untuk menciutkannya saja. / Untuk membuka lagi, gunakan tombol di atas: {Peças}, {Histórico}, {Conferir impressão}, dan {Imagem em 3D}. / Klik lagi tombol yang sama untuk menutup tab. / Tab {Peças} dan {Histórico} kembali saat aplikasi dibuka lagi.
+k.id tab tutup buka hilang panel
 # panel | .mini-hide, .mini-open | | 
 k painel lateral recolher minimizar esconder abrir espaco celular tela pequena panel side collapse minimize expand space phone small screen lateral ocultar espacio movil pantalla 面板 收起 展开 手机 空间
 pt Recolhe ou abre este painel = Clique em », no alto do painel ou do {Histórico}, para recolher e ganhar espaço. / Fica só o nome, em pé: o do item selecionado ou {Histórico}. Clique nele para abrir de novo. / Na tela do celular, abrir um painel recolhe o outro. / Ao marcar uma área para cortar, o painel abre sozinho, porque os botões do corte ficam nele.
@@ -834,22 +906,22 @@ k.ru повернуть градусы положить поставить вр�
 id Memutar part sebesar derajat yang diketik = Pilih part lalu ketik derajatnya, misalnya 90. / Klik X, Y, atau Z. X dan Y merebahkan atau menegakkannya; Z memutarnya di atas meja. / Lalu gunakan {Pôr na mesa} untuk meletakkannya.
 k.id putar memutar derajat rebahkan tegak
 # dup | [data-act=dup] | | Duplicar
-k duplicar copiar copia repetir ctrl d duplicate copy repeat clone duplicar copiar 复制 副本
-pt Cria uma cópia da peça = Selecione a peça e clique em {Duplicar}, ou use Ctrl+D. / A cópia aparece um pouco ao lado, já selecionada. Arraste para o lugar.
-en Makes a copy of the part = Select the part and click {Duplicar}, or press Ctrl+D. / The copy appears slightly to the side, already selected. Drag it into place.
-es Crea una copia de la pieza = Selecciona la pieza y haz clic en {Duplicar}, o usa Ctrl+D. / La copia aparece un poco al lado, ya seleccionada. Arrástrala a su lugar.
-zh 创建部件的副本 = 选择部件并点击 {Duplicar}，或按 Ctrl+D。 / 副本出现在旁边并已选中，拖到合适位置即可。
-hi पार्ट की कॉपी बनाता है = पार्ट चुनें और {Duplicar} पर क्लिक करें, या Ctrl+D दबाएँ। / कॉपी थोड़ा बगल में, पहले से चुनी हुई दिखती है। उसे जगह पर खींचें।
+k duplicar copiar copia repetir ctrl d duplicate copy repeat clone duplicar copiar 复制 副本 ctrl c v colar paste pegar 粘贴
+pt Cria uma cópia da peça = Selecione a peça e clique em {Duplicar}, ou use Ctrl+D. / A cópia aparece um pouco ao lado, já selecionada. Arraste para o lugar. / Ctrl+C copia e Ctrl+V cola quantas vezes quiser.
+en Makes a copy of the part = Select the part and click {Duplicar}, or press Ctrl+D. / The copy appears slightly to the side, already selected. Drag it into place. / Ctrl+C copies and Ctrl+V pastes as many times as you like.
+es Crea una copia de la pieza = Selecciona la pieza y haz clic en {Duplicar}, o usa Ctrl+D. / La copia aparece un poco al lado, ya seleccionada. Arrástrala a su lugar. / Ctrl+C copia y Ctrl+V pega las veces que quieras.
+zh 创建部件的副本 = 选择部件并点击 {Duplicar}，或按 Ctrl+D。 / 副本出现在旁边并已选中，拖到合适位置即可。 / Ctrl+C 复制，Ctrl+V 可多次粘贴。
+hi पार्ट की कॉपी बनाता है = पार्ट चुनें और {Duplicar} पर क्लिक करें, या Ctrl+D दबाएँ। / कॉपी थोड़ा बगल में, पहले से चुनी हुई दिखती है। उसे जगह पर खींचें। / Ctrl+C कॉपी करता है और Ctrl+V जितनी बार चाहें चिपकाता है।
 k.hi कॉपी नकल दोहराना प्रति
-ar ينشئ نسخة من القطعة = حدد القطعة وانقر {Duplicar} أو اضغط Ctrl+D. / تظهر النسخة إلى الجانب قليلًا وهي محددة. اسحبها إلى مكانها.
+ar ينشئ نسخة من القطعة = حدد القطعة وانقر {Duplicar} أو اضغط Ctrl+D. / تظهر النسخة إلى الجانب قليلًا وهي محددة. اسحبها إلى مكانها. / Ctrl+C ينسخ وCtrl+V يلصق بعدد المرات التي تريدها.
 k.ar تكرار نسخ أنسخ نسخة
-fr Fait une copie de la pièce = Sélectionnez la pièce et cliquez sur {Duplicar}, ou appuyez sur Ctrl+D. / La copie apparaît un peu à côté, déjà sélectionnée. Faites-la glisser à sa place.
+fr Fait une copie de la pièce = Sélectionnez la pièce et cliquez sur {Duplicar}, ou appuyez sur Ctrl+D. / La copie apparaît un peu à côté, déjà sélectionnée. Faites-la glisser à sa place. / Ctrl+C copie et Ctrl+V colle autant de fois que vous voulez.
 k.fr dupliquer copier copie répéter
-bn পার্টের একটি কপি বানায় = পার্ট নির্বাচন করে {Duplicar}-এ ক্লিক করুন, বা Ctrl+D চাপুন। / কপিটি একটু পাশে, নির্বাচিত অবস্থায় আসে। জায়গামতো টানুন।
+bn পার্টের একটি কপি বানায় = পার্ট নির্বাচন করে {Duplicar}-এ ক্লিক করুন, বা Ctrl+D চাপুন। / কপিটি একটু পাশে, নির্বাচিত অবস্থায় আসে। জায়গামতো টানুন। / Ctrl+C কপি করে আর Ctrl+V যতবার খুশি পেস্ট করে।
 k.bn কপি নকল প্রতিলিপি
-ru Делает копию детали = Выберите деталь и нажмите {Duplicar} или Ctrl+D. / Копия появится чуть в стороне, уже выбранная. Перетащите её на место.
+ru Делает копию детали = Выберите деталь и нажмите {Duplicar} или Ctrl+D. / Копия появится чуть в стороне, уже выбранная. Перетащите её на место. / Ctrl+C копирует, Ctrl+V вставляет сколько угодно раз.
 k.ru дублировать копировать копия скопировать
-id Membuat salinan part = Pilih part lalu klik {Duplicar}, atau tekan Ctrl+D. / Salinan muncul sedikit di samping dan sudah terpilih. Seret ke tempatnya.
+id Membuat salinan part = Pilih part lalu klik {Duplicar}, atau tekan Ctrl+D. / Salinan muncul sedikit di samping dan sudah terpilih. Seret ke tempatnya. / Ctrl+C menyalin dan Ctrl+V menempel sebanyak yang Anda mau.
 k.id duplikat salin menyalin salinan gandakan
 # del | [data-act=del] | | Excluir
 k excluir apagar deletar remover delete remove erase borrar eliminar quitar 删除 移除
@@ -1123,39 +1195,39 @@ id Cara membuat gantungan kunci bernama = Buat alasnya: bentuk dari {Mais formas
 k.id gantungan kunci nama label
 # recover | | | 
 k recuperar continuar ultimo fechei fechar perdi trabalho automatico copia recover restore continue last closed close lost work autosave recuperar continuar ultimo cerre cerrar perdi trabajo 恢复 继续 上次 关闭 自动
-pt Como continuar o último projeto = Ao abrir o app, escolha {Continuar o último projeto}. / O app guarda uma cópia do último projeto pouco depois de cada mudança, só neste computador. / O histórico de etapas recomeça. / A cópia some se você limpar os dados do navegador, então use {Salvar projeto…} para o que quiser manter.
-en How to continue the last project = When the app opens, choose {Continuar o último projeto}. / The app stores a copy of the last project shortly after each change, only on this computer. / The list of history steps starts over. / The copy is lost if you clear the browser data, so use {Salvar projeto…} for anything you want to keep.
-es Cómo continuar el último proyecto = Al abrir la app, elige {Continuar o último projeto}. / La app guarda una copia del último proyecto poco después de cada cambio, solo en esta computadora. / El historial de pasos empieza de nuevo. / La copia se pierde si borras los datos del navegador, así que usa {Salvar projeto…} para lo que quieras conservar.
-zh 如何继续上次的项目 = 打开应用时，选择 {Continuar o último projeto}。 / 每次更改后不久，应用会自动保留上次项目的副本，仅存在此电脑上。 / 历史步骤会重新开始。 / 清除浏览器数据会丢失副本，想保留的内容请使用 {Salvar projeto…}。
-hi पिछला प्रोजेक्ट कैसे जारी रखें = ऐप खुलने पर {Continuar o último projeto} चुनें। / ऐप हर बदलाव के थोड़ी देर बाद पिछले प्रोजेक्ट की कॉपी रखता है, केवल इसी कंप्यूटर पर। / चरणों की सूची नए सिरे से शुरू होती है। / ब्राउज़र का डेटा साफ़ करने पर कॉपी चली जाती है, इसलिए जो रखना है उसके लिए {Salvar projeto…} का उपयोग करें।
+pt Como continuar o último projeto = Ao abrir o app, escolha {Continuar o último projeto}. / O app guarda uma cópia do último projeto pouco depois de cada mudança, só neste computador. / O histórico de etapas recomeça. / Na versão online, a cópia do último projeto é apagada depois de 7 dias sem usar o app. / O botão “Apagar a cópia” remove o último projeto do computador na hora. / A cópia some se você limpar os dados do navegador, então use {Salvar projeto…} para o que quiser manter.
+en How to continue the last project = When the app opens, choose {Continuar o último projeto}. / The app stores a copy of the last project shortly after each change, only on this computer. / The list of history steps starts over. / In the online version, the copy of the last project is deleted after 7 days without using the app. / The “Delete the copy” button removes the last project from the computer right away. / The copy is lost if you clear the browser data, so use {Salvar projeto…} for anything you want to keep.
+es Cómo continuar el último proyecto = Al abrir la app, elige {Continuar o último projeto}. / La app guarda una copia del último proyecto poco después de cada cambio, solo en esta computadora. / El historial de pasos empieza de nuevo. / En la versión en línea, la copia del último proyecto se borra después de 7 días sin usar la app. / El botón «Borrar la copia» quita el último proyecto de la computadora al instante. / La copia se pierde si borras los datos del navegador, así que usa {Salvar projeto…} para lo que quieras conservar.
+zh 如何继续上次的项目 = 打开应用时，选择 {Continuar o último projeto}。 / 每次更改后不久，应用会自动保留上次项目的副本，仅存在此电脑上。 / 历史步骤会重新开始。 / 在线版中，7 天未使用应用后，上次项目的副本会被删除。 / “删除副本”按钮可立即从电脑中移除上次的项目。 / 清除浏览器数据会丢失副本，想保留的内容请使用 {Salvar projeto…}。
+hi पिछला प्रोजेक्ट कैसे जारी रखें = ऐप खुलने पर {Continuar o último projeto} चुनें। / ऐप हर बदलाव के थोड़ी देर बाद पिछले प्रोजेक्ट की कॉपी रखता है, केवल इसी कंप्यूटर पर। / चरणों की सूची नए सिरे से शुरू होती है। / ऑनलाइन संस्करण में, 7 दिन तक ऐप का उपयोग न करने पर पिछले प्रोजेक्ट की कॉपी हटा दी जाती है। / “कॉपी हटाएँ” बटन पिछले प्रोजेक्ट को कंप्यूटर से तुरंत हटा देता है। / ब्राउज़र का डेटा साफ़ करने पर कॉपी चली जाती है, इसलिए जो रखना है उसके लिए {Salvar projeto…} का उपयोग करें।
 k.hi पिछला जारी वापस बंद खोया काम
-ar كيفية متابعة المشروع الأخير = عند فتح التطبيق اختر {Continuar o último projeto}. / يحفظ التطبيق نسخة من المشروع الأخير بعد كل تغيير بقليل، على هذا الحاسوب فقط. / تبدأ قائمة الخطوات من جديد. / تضيع النسخة إذا مسحت بيانات المتصفح، لذا استخدم {Salvar projeto…} لما تريد الاحتفاظ به.
+ar كيفية متابعة المشروع الأخير = عند فتح التطبيق اختر {Continuar o último projeto}. / يحفظ التطبيق نسخة من المشروع الأخير بعد كل تغيير بقليل، على هذا الحاسوب فقط. / تبدأ قائمة الخطوات من جديد. / في النسخة عبر الإنترنت، تُحذف نسخة المشروع الأخير بعد 7 أيام دون استخدام التطبيق. / يزيل زر «حذف النسخة» المشروع الأخير من الحاسوب فورًا. / تضيع النسخة إذا مسحت بيانات المتصفح، لذا استخدم {Salvar projeto…} لما تريد الاحتفاظ به.
 k.ar استعادة متابعة أخير أغلقت فقدت عمل تلقائي
-fr Comment continuer le dernier projet = À l'ouverture de l'app, choisissez {Continuar o último projeto}. / L'app garde une copie du dernier projet peu après chaque changement, seulement sur cet ordinateur. / La liste des étapes recommence. / La copie disparaît si vous effacez les données du navigateur : utilisez {Salvar projeto…} pour ce que vous voulez garder.
+fr Comment continuer le dernier projet = À l'ouverture de l'app, choisissez {Continuar o último projeto}. / L'app garde une copie du dernier projet peu après chaque changement, seulement sur cet ordinateur. / La liste des étapes recommence. / Dans la version en ligne, la copie du dernier projet est supprimée après 7 jours sans utiliser l'application. / Le bouton « Supprimer la copie » retire immédiatement le dernier projet de l'ordinateur. / La copie disparaît si vous effacez les données du navigateur : utilisez {Salvar projeto…} pour ce que vous voulez garder.
 k.fr récupérer continuer dernier fermé restaurer perdu travail automatique
-bn শেষ প্রজেক্ট কীভাবে চালিয়ে যাবেন = অ্যাপ খুললে {Continuar o último projeto} বাছুন। / প্রতিটি পরিবর্তনের কিছু পরেই অ্যাপ শেষ প্রজেক্টের কপি রাখে, শুধু এই কম্পিউটারে। / ধাপের তালিকা নতুন করে শুরু হয়। / ব্রাউজারের ডেটা মুছলে কপিটি হারায়, তাই যা রাখতে চান তার জন্য {Salvar projeto…} ব্যবহার করুন।
+bn শেষ প্রজেক্ট কীভাবে চালিয়ে যাবেন = অ্যাপ খুললে {Continuar o último projeto} বাছুন। / প্রতিটি পরিবর্তনের কিছু পরেই অ্যাপ শেষ প্রজেক্টের কপি রাখে, শুধু এই কম্পিউটারে। / ধাপের তালিকা নতুন করে শুরু হয়। / অনলাইন সংস্করণে, ৭ দিন অ্যাপ ব্যবহার না করলে শেষ প্রজেক্টের কপি মুছে যায়। / “কপি মুছুন” বোতাম শেষ প্রজেক্টটি সঙ্গে সঙ্গে কম্পিউটার থেকে সরিয়ে দেয়। / ব্রাউজারের ডেটা মুছলে কপিটি হারায়, তাই যা রাখতে চান তার জন্য {Salvar projeto…} ব্যবহার করুন।
 k.bn শেষ চালিয়ে ফেরানো বন্ধ হারানো কাজ
-ru Как продолжить последний проект = При открытии приложения выберите {Continuar o último projeto}. / Приложение сохраняет копию последнего проекта вскоре после каждого изменения, только на этом компьютере. / Список шагов начинается заново. / Копия пропадёт, если очистить данные браузера, поэтому для важного используйте {Salvar projeto…}.
+ru Как продолжить последний проект = При открытии приложения выберите {Continuar o último projeto}. / Приложение сохраняет копию последнего проекта вскоре после каждого изменения, только на этом компьютере. / Список шагов начинается заново. / В онлайн-версии копия последнего проекта удаляется, если 7 дней не пользоваться приложением. / Кнопка «Удалить копию» сразу убирает последний проект с компьютера. / Копия пропадёт, если очистить данные браузера, поэтому для важного используйте {Salvar projeto…}.
 k.ru восстановить продолжить последний закрыл потерял работа
-id Cara melanjutkan proyek terakhir = Saat aplikasi terbuka, pilih {Continuar o último projeto}. / Aplikasi menyimpan salinan proyek terakhir sesaat setelah setiap perubahan, hanya di komputer ini. / Daftar langkah dimulai dari awal. / Salinan hilang jika data browser dihapus, jadi gunakan {Salvar projeto…} untuk yang ingin Anda simpan.
+id Cara melanjutkan proyek terakhir = Saat aplikasi terbuka, pilih {Continuar o último projeto}. / Aplikasi menyimpan salinan proyek terakhir sesaat setelah setiap perubahan, hanya di komputer ini. / Daftar langkah dimulai dari awal. / Di versi online, salinan proyek terakhir dihapus setelah 7 hari aplikasi tidak digunakan. / Tombol “Hapus salinan” langsung menghapus proyek terakhir dari komputer. / Salinan hilang jika data browser dihapus, jadi gunakan {Salvar projeto…} untuk yang ingin Anda simpan.
 k.id pulihkan memulihkan lanjutkan melanjutkan terakhir tertutup otomatis
 # broken | | | 
 k malha aberta defeito erro reparar conserta falha nao corta mesh open broken error repair fix malla abierta defecto reparar 网格 破损 修复 错误
-pt O que fazer com "malha aberta" = O arquivo tem falhas na superfície, e por isso alguns cortes não funcionam. / Abra-o no Bambu Studio, clique com o botão direito na peça e escolha reparar. / Salve e abra de novo no BrushForge.
-en What to do about an "open mesh" = The file has gaps in its surface, so some cuts do not work. / Open it in Bambu Studio, right-click the part and choose repair. / Save it and open it again in BrushForge.
-es Qué hacer con una "malla abierta" = El archivo tiene fallos en la superficie y por eso algunos cortes no funcionan. / Ábrelo en Bambu Studio, haz clic derecho en la pieza y elige reparar. / Guárdalo y ábrelo otra vez en BrushForge.
-zh 遇到"网格不封闭"怎么办 = 文件表面有缺陷，因此部分切割无法进行。 / 在 Bambu Studio 中打开，右键点击部件并选择修复。 / 保存后重新在 BrushForge 中打开。
-hi "खुले मेश" का क्या करें = फ़ाइल की सतह में दरारें हैं, इसलिए कुछ कटाई काम नहीं करती। / उसे Bambu Studio में खोलें, पार्ट पर राइट-क्लिक करें और Repair चुनें। / सहेजें और BrushForge में फिर खोलें।
+pt O que fazer com "malha aberta" = O arquivo tem falhas na superfície, e por isso alguns cortes não funcionam. / Abra-o no Bambu Studio, clique com o botão direito na peça e escolha reparar. / Salve e abra de novo no BrushForge-3D.
+en What to do about an "open mesh" = The file has gaps in its surface, so some cuts do not work. / Open it in Bambu Studio, right-click the part and choose repair. / Save it and open it again in BrushForge-3D.
+es Qué hacer con una "malla abierta" = El archivo tiene fallos en la superficie y por eso algunos cortes no funcionan. / Ábrelo en Bambu Studio, haz clic derecho en la pieza y elige reparar. / Guárdalo y ábrelo otra vez en BrushForge-3D.
+zh 遇到"网格不封闭"怎么办 = 文件表面有缺陷，因此部分切割无法进行。 / 在 Bambu Studio 中打开，右键点击部件并选择修复。 / 保存后重新在 BrushForge-3D 中打开。
+hi "खुले मेश" का क्या करें = फ़ाइल की सतह में दरारें हैं, इसलिए कुछ कटाई काम नहीं करती। / उसे Bambu Studio में खोलें, पार्ट पर राइट-क्लिक करें और Repair चुनें। / सहेजें और BrushForge-3D में फिर खोलें।
 k.hi मेश खुला ख़राब ठीक त्रुटि
-ar ما العمل مع «شبكة مفتوحة» = في سطح الملف فجوات، لذلك لا تعمل بعض عمليات القص. / افتحه في Bambu Studio وانقر القطعة بالزر الأيمن واختر الإصلاح. / احفظه وافتحه من جديد في BrushForge.
+ar ما العمل مع «شبكة مفتوحة» = في سطح الملف فجوات، لذلك لا تعمل بعض عمليات القص. / افتحه في Bambu Studio وانقر القطعة بالزر الأيمن واختر الإصلاح. / احفظه وافتحه من جديد في BrushForge-3D.
 k.ar شبكة مفتوحة خطأ إصلاح تالف
-fr Que faire d'un « maillage ouvert » = Le fichier a des trous dans sa surface, donc certaines coupes échouent. / Ouvrez-le dans Bambu Studio, faites un clic droit sur la pièce et choisissez réparer. / Enregistrez et rouvrez-le dans BrushForge.
+fr Que faire d'un « maillage ouvert » = Le fichier a des trous dans sa surface, donc certaines coupes échouent. / Ouvrez-le dans Bambu Studio, faites un clic droit sur la pièce et choisissez réparer. / Enregistrez et rouvrez-le dans BrushForge-3D.
 k.fr maillage ouvert erreur réparer défaut
-bn "খোলা মেশ" হলে কী করবেন = ফাইলের পৃষ্ঠে ফাঁক আছে, তাই কিছু কাটা কাজ করে না। / Bambu Studio-তে খুলে পার্টে রাইট-ক্লিক করুন এবং Repair বাছুন। / সেভ করে BrushForge-এ আবার খুলুন।
+bn "খোলা মেশ" হলে কী করবেন = ফাইলের পৃষ্ঠে ফাঁক আছে, তাই কিছু কাটা কাজ করে না। / Bambu Studio-তে খুলে পার্টে রাইট-ক্লিক করুন এবং Repair বাছুন। / সেভ করে BrushForge-3D-এ আবার খুলুন।
 k.bn মেশ খোলা ত্রুটি মেরামত নষ্ট
-ru Что делать с «открытой сеткой» = В поверхности файла есть разрывы, поэтому некоторые разрезы не работают. / Откройте файл в Bambu Studio, щёлкните деталь правой кнопкой и выберите исправление. / Сохраните и снова откройте в BrushForge.
+ru Что делать с «открытой сеткой» = В поверхности файла есть разрывы, поэтому некоторые разрезы не работают. / Откройте файл в Bambu Studio, щёлкните деталь правой кнопкой и выберите исправление. / Сохраните и снова откройте в BrushForge-3D.
 k.ru сетка открытая ошибка исправить повреждена
-id Yang harus dilakukan pada "mesh terbuka" = Permukaan file memiliki celah, sehingga beberapa potongan gagal. / Buka di Bambu Studio, klik kanan part, lalu pilih perbaiki. / Simpan dan buka lagi di BrushForge.
+id Yang harus dilakukan pada "mesh terbuka" = Permukaan file memiliki celah, sehingga beberapa potongan gagal. / Buka di Bambu Studio, klik kanan part, lalu pilih perbaiki. / Simpan dan buka lagi di BrushForge-3D.
 k.id mesh terbuka rusak kesalahan perbaiki
 # privacy | | | 
 k privacidade internet offline enviar nuvem seguro privacy internet offline upload cloud safe privacidad subir nube seguro 隐私 离线 上传 网络

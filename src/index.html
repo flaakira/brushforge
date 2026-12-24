@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="/*CSP*/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BrushForge</title>
+<title>BrushForge-3D</title>
 <link rel="icon" href="/*ICON*/">
 <script>try{if(localStorage.paint3dTheme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <style>/*CSS*/</style>
@@ -13,7 +13,7 @@
 <script>/*SPLASH*/</script>
 <header>
   <div>
-  <strong>BrushForge</strong>
+  <strong>BrushForge-3D</strong>
   <button data-act="new">Novo</button>
   <button data-act="open">Abrir</button>
   <button data-act="save" id="savebtn" aria-label="Salvar" aria-haspopup="true" aria-expanded="false" title="Salvar (Ctrl+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M7 20v-7h10v7"/></svg></button>
@@ -25,12 +25,14 @@
     <span class="sep"></span>
   </span>
   <button data-act="hist" id="histbtn" aria-expanded="true" title="Mostra ou esconde as etapas. Ctrl+Z desfaz, Ctrl+Y refaz.">Histórico</button>
+  <button data-act="side" id="sidebtn" aria-expanded="true" aria-controls="side" title="Mostra ou esconde a aba Peças">Peças</button>
   </div>
   <span id="fname" translate="no" hidden><b></b><i></i></span>
   <div>
   <button id="updbtn" aria-haspopup="true" aria-expanded="false" title="Verificar se há uma versão nova" aria-label="Atualizações" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.500-3.500L3 10M3 4v6h6M4 13a8 8 0 0 0 14.500 3.500L21 14M21 20v-6h-6"/></svg><span>Atualizações</span></button>
+  <button id="checkbtn" aria-expanded="false" aria-controls="checks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 13h10v8H7zM9.500 17l1.700 1.700 3.300-3.300"/></svg><svg class="none" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 13V9h8v4M12 20h-2.500v-7h13v7H20M12 18h8v5h-8z"/><path class="ban" d="M16 2.500a13.500 13.500 0 100 27 13.500 13.500 0 000-27zM6.500 6.500l19 19"/></svg><span>Conferir impressão</span><b hidden></b></button>
   <button id="theme"></button>
-  <select id="lang" aria-label="Idioma" title="Idioma"></select>
+  <span id="langbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4.500V17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.500 14V6.200M8.500 6.500c2.300-1.300 4.200 1.200 7 0v4.500c-2.800 1.200-4.700-1.300-7 0"/></svg><select id="lang" aria-label="Idioma" title="Idioma"></select></span>
   <input type="file" id="file" accept=".brushforge,.stl,.obj,.3mf" multiple hidden>
   <input type="file" id="fontfile" accept=".ttf,.otf,.woff" hidden>
   </div>
@@ -55,6 +57,7 @@
   <section><div class="tools" id="tools"></div><h2>Ferramentas</h2></section>
   <section class="opts"><div id="opts"></div><h2 id="optname">Opções</h2></section>
   <section><div class="shapes" id="shapes"></div><h2>Formas</h2></section>
+  <section><div class="tools" id="modeling"></div><h2>Modelagem</h2></section>
   <section><div class="colors"><div id="current" title="Cor atual"></div><div id="palette"></div></div><h2 id="colorhint">Cores (duplo clique muda a cor)</h2></section>
 </nav>
 <main>
@@ -62,15 +65,22 @@
     <div id="empty"><b>Arraste um STL, 3MF ou OBJ para cá</b><span>ou clique numa forma para começar do zero</span></div>
     <div id="toast" role="status"></div>
   </div>
+  <aside id="checks" aria-label="Conferir impressão" hidden>
+    <button id="checkmini" class="mini-open" title="Abrir o painel" aria-expanded="false" aria-controls="checks"><b aria-hidden="true">«</b><span>Conferir impressão</span></button>
+    <div class="checkhead"><h3>Conferir impressão</h3><button id="checkhide" title="Recolher o painel" aria-label="Recolher o painel">»</button><button id="checkclose" title="Fechar" aria-label="Fechar">×</button></div>
+    <div id="checkbody"></div>
+  </aside>
   <aside id="hist" aria-label="Histórico">
     <button id="histmini" class="mini-open" title="Abrir o painel" aria-expanded="false" aria-controls="hist"><b aria-hidden="true">«</b><span id="histname" translate="no"></span></button>
     <button id="histhide" class="mini-hide" title="Recolher o painel" aria-label="Recolher o painel" aria-expanded="true" aria-controls="hist">»</button>
+    <button id="histclose" title="Fechar" aria-label="Fechar">×</button>
     <h3>Etapas aplicadas</h3>
     <ol id="steps"></ol>
     <div id="histnote" hidden></div>
   </aside>
   <aside id="side">
     <button id="sidemini" class="mini-open" title="Abrir o painel" aria-expanded="false" aria-controls="side"><b aria-hidden="true">«</b><i></i><span id="sidename" translate="no"></span></button>
+    <button id="sideclose" class="mini-hide" title="Fechar" aria-label="Fechar">×</button>
     <button id="sidehide" class="mini-hide" title="Recolher o painel" aria-label="Recolher o painel" aria-expanded="true" aria-controls="side">»</button>
     <div id="cutbox" hidden>
       <h3>Tamanho do corte</h3>
@@ -127,16 +137,18 @@
   <h2 id="againtitle">Bem-vindo de volta</h2>
   <button id="againgo" class="primary"><b>Continuar o último projeto</b><span id="againname" translate="no"></span><small id="againinfo" translate="no"></small></button>
   <button id="againnew"><b>Começar um projeto novo</b><small>O último continua guardado até você criar algo novo.</small></button>
+  <button id="againwipe" class="wipe"><b>Apagar a cópia</b><small></small></button>
 </dialog>
 <dialog id="bye" class="ask" aria-labelledby="byetitle">
   <h2 id="byetitle">Deseja fechar sem salvar?</h2>
   <p id="byetext"></p><p id="byelist"></p>
   <button id="byesave" class="primary"><b>Salvar e fechar</b></button>
   <button id="byeskip"><b>Fechar sem salvar</b><small id="byecopy">Uma cópia fica neste computador para continuar depois.</small></button>
+  <button id="byewipe" class="wipe"><b>Fechar e apagar a cópia</b><small></small></button>
   <button id="byeback"><b>Voltar ao projeto</b></button>
 </dialog>
 <dialog id="news" class="ask" aria-labelledby="newstitle">
-  <h2 id="newstitle">O que mudou no BrushForge</h2>
+  <h2 id="newstitle">O que mudou no BrushForge-3D</h2>
   <p id="newsdone"></p><div id="newslist" tabindex="0" role="region" aria-labelledby="newstitle"></div>
   <button id="newsok" class="primary"><b>Entendi</b></button>
 </dialog>

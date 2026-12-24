@@ -90,7 +90,7 @@ function read3MF(buf, base, colorIndex) {
   };
 
   const out = []; let simplified = false, visits = 0, tris = 0; // um arquivo pequeno pode repetir a mesma peça milhões de vezes
-  const many = () => { throw new Notice('Este arquivo tem peças ou triângulos demais para o BrushForge.'); };
+  const many = () => { throw new Notice('Este arquivo tem peças ou triângulos demais para o BrushForge-3D.'); };
   const visit = (file, id, m, top) => {
     if (++visits > 20000 || out.length >= 5000) many();
     const f = load(file), el = f.obj[id]; if (!el) return;
@@ -150,7 +150,7 @@ export function write3MF(objs, palette, bed) {
   const code = i => (i === 0 ? '4' : i === 1 ? '8' : ((i - 2) % 15).toString(16).toUpperCase() + 'F'.repeat(Math.floor((i - 2) / 15)) + 'C'); // filamento i+1, no código de pintura do Bambu Studio (…EC, 0FC, 1FC…)
   const x = [`<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">
-<metadata name="Application">BrushForge</metadata>
+<metadata name="Application">BrushForge-3D</metadata>
 <resources>
 <m:colorgroup id="1">${used.map(c => `<m:color color="${palette[c].toUpperCase()}FF"/>`).join('')}</m:colorgroup>
 `];

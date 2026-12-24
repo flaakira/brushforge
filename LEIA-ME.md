@@ -1,4 +1,4 @@
-# BrushForge
+# BrushForge-3D
 
 Abra `BrushForge.exe` com duplo clique (janela própria) ou `BrushForge.html` no navegador. Precisa do Chrome ou do Edge instalado. Funciona sem internet e nenhum arquivo sai do computador.
 
@@ -6,6 +6,9 @@ Abra `BrushForge.exe` com duplo clique (janela própria) ou `BrushForge.html` no
 - `src/mesh.js`: malha e balde
 - `src/i18n.js`: idiomas (tabela com os 10 idiomas)
 - `src/solid.js`: combinar, furar, cortar e texto
+- `src/lab.js`: abas Imagem em 3D e Conferir impressão, copiar e colar
+- `src/image.js` e `src/print.js`: imagem em poucas cores e os 3 modelos que ligam as partes soltas
+- `src/shots.js`: fotos dos problemas, com o ponto em vermelho
 - `src/io.js`: abrir e salvar STL, 3MF e OBJ
 - `src/project.js`: arquivo de projeto (`.brushforge`), com tudo editável
 - `src/news.js`: novidades de cada versão, mostradas depois de atualizar
