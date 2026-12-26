@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       # a versão online leva a mais o contador de visitas e o botão de baixar (pasta online); o app instalado não
       - run: |
-          mkdir site && cp LICENCAS.txt site/licenses.txt && cp online/count.js online/stats.html site/
+          mkdir site && cp LICENCAS.txt site/licenses.txt && cp online/count.js online/stats.html online/privacy.html site/
           python3 online/montar.py BrushForge.html site/index.html
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:

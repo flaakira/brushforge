@@ -24,9 +24,15 @@ using Microsoft.Win32;
 static class Launcher {
   [STAThread]
   static void Main(string[] args) {
+#if !LOJA
     if (args.Length > 0 && args[0].StartsWith("brushforge:", StringComparison.OrdinalIgnoreCase)) { Updater.Run(args[0]); return; }
+#endif
     try {
+#if LOJA
+      string folder = StoreFolder();
+#else
       string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BrushForge");
+#endif
       string page = Path.Combine(folder, "BrushForge.html");
       byte[] html;
       using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.html"))
@@ -47,14 +53,28 @@ static class Launcher {
       string chosen = installed ? Registry.GetValue(@"HKEY_CURRENT_USER\Software\BrushForge", "Language", "") as string : null; // idioma da instalação; o que for escolhido no app vale mais
       string lang = chosen != null && Regex.IsMatch(chosen, "^[a-z]{2}$") ? "&lang=" + chosen : "";
       // perfil só do app: outras páginas abertas do computador e extensões do navegador não alcançam o último projeto
-      ProcessStartInfo info = new ProcessStartInfo(exe, "--user-data-dir=\"" + Path.Combine(folder, "profile") + "\" --no-first-run --no-default-browser-check --disable-features=Translate --app=\"" + new Uri(page).AbsoluteUri + "?app=" + (installed ? "installed" : "portable") + from + lang + "\"");
+      ProcessStartInfo info = new ProcessStartInfo(exe, "--user-data-dir=\"" + Path.Combine(folder, "profile") + "\" --no-first-run --no-default-browser-check --disable-features=Translate --app=\"" + new Uri(page).AbsoluteUri + "?app=" + Kind(installed) + from + lang + "\"");
       info.UseShellExecute = false;
       Process.Start(info);
     } catch (Exception e) { MessageBox.Show("Could not open BrushForge-3D.\n\n" + e.Message, "BrushForge-3D"); }
   }
+#if LOJA
+  // Versão da Microsoft Store: quem atualiza é a loja, e os dados ficam na pasta própria do pacote, apagada na desinstalação
+  [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+  static extern int GetCurrentPackageFamilyName(ref uint length, StringBuilder name);
+  static string StoreFolder() {
+    uint n = 256; StringBuilder name = new StringBuilder(256); int error = GetCurrentPackageFamilyName(ref n, name);
+    if (error != 0) throw new Exception("Please install BrushForge-3D from the Microsoft Store. (" + error + ")");
+    return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages", name.ToString(), "LocalCache", "Local", "BrushForge");
+  }
+  static string Kind(bool installed) { return "store"; }
+#else
+  static string Kind(bool installed) { return installed ? "installed" : "portable"; }
+#endif
   static string VersionOf(byte[] html) { return Regex.Match(Encoding.UTF8.GetString(html), "data-version=\"([0-9.]{1,12})\"").Groups[1].Value; }
 }
 
+#if !LOJA
 static class Updater {
   const string Api = "https://api.github.com/repos/flaakira/brushforge/releases/latest";
   const string Files = "https://github.com/flaakira/brushforge/releases/download/"; // só aceita arquivo daqui
@@ -136,3 +156,4 @@ static class Updater {
     Directory.Delete(folder, true); if (stop()) return null; throw new Exception(t[3]);
   }
 }
+#endif

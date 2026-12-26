@@ -1082,7 +1082,7 @@ function bringBack(k, label = 'Projeto recuperado') {
 }
 // Na versão online, muitas vezes em computador dividido, a cópia some depois de 7 dias sem abrir o app. Uma página fechada
 // não roda nada: quem apaga é a próxima abertura, antes de oferecer o projeto.
-const online = !['installed', 'portable'].includes(new URLSearchParams(location.search).get('app')), KEEP_DAYS = 7;
+const online = !['installed', 'portable', 'store'].includes(new URLSearchParams(location.search).get('app')), KEEP_DAYS = 7;
 const stamp = () => { try { localStorage.paint3dUsed = Date.now(); } catch {} };
 const cleaned = (async () => {
   if (!online) return; let last = NaN; try { last = Number(localStorage.paint3dUsed); } catch {}

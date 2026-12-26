@@ -2,3 +2,5 @@ node_modules/
 .claude/
 BrushForge.exe
 BrushForge-Setup.exe
+loja/pacote/
+loja/*.msix

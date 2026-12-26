@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+  <Identity Name="FlavioAkira.BrushForge-3D" Publisher="CN=87C872B0-22A5-4FB7-94B2-E3DE50D2E9C9" Version="0.0.0.0" ProcessorArchitecture="neutral" />
+  <Properties>
+    <DisplayName>BrushForge-3D</DisplayName>
+    <PublisherDisplayName>Flavio Akira</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="pt-br" />
+    <Resource Language="es-es" />
+    <Resource Language="zh-cn" />
+    <Resource Language="hi-in" />
+    <Resource Language="ar-sa" />
+    <Resource Language="fr-fr" />
+    <Resource Language="bn-bd" />
+    <Resource Language="ru-ru" />
+    <Resource Language="id-id" />
+  </Resources>
+  <Applications>
+    <Application Id="BrushForge3D" Executable="BrushForge.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="BrushForge-3D" Description="Simple editor for 3D print files" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

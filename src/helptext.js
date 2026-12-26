@@ -3,6 +3,7 @@
 //   k palavras para a busca, em qualquer idioma
 //   k.fr, k.ru...  palavras para a busca só naquele idioma
 //   pt/en/es/zh/hi/ar/fr/bn/ru/id  explicação curta (até 50 caracteres) = passo / passo / passo
+//   loja.pt, loja.en...  na versão da Microsoft Store: com " = ", troca a explicação e os passos; sem, troca só o último passo
 // {Nome} vira o nome do botão no idioma da tela, sempre igual ao que aparece no app.
 export default `
 # new | [data-act=new] | | Novo
@@ -149,6 +150,16 @@ ru Проверяет новую версию = Нажмите {Atualizações}.
 k.ru обновить обновление версия новая
 id Memeriksa versi baru = Klik {Atualizações}. Aplikasi hanya terhubung ke internet saat itu. / Jika ada versi baru, simpan pekerjaan lalu klik {Atualizar agora}. / Tombol ini hanya ada di aplikasi Windows; versi online diperbarui sendiri.
 k.id perbarui pembaruan memperbarui versi
+loja.pt Como atualizar o app = A Microsoft Store atualiza o app sozinha. / Para verificar na hora, abra a Microsoft Store e procure as atualizações por lá. / Seus arquivos salvos não mudam.
+loja.en How to update the app = The Microsoft Store updates the app by itself. / To check right away, open the Microsoft Store and look for updates there. / Your saved files do not change.
+loja.es Cómo actualizar la app = Microsoft Store actualiza la app sola. / Para comprobarlo al momento, abre Microsoft Store y busca allí las actualizaciones. / Tus archivos guardados no cambian.
+loja.zh 如何更新应用 = Microsoft Store 会自动更新应用。 / 想立即检查，请打开 Microsoft Store 查看更新。 / 您已保存的文件不会改变。
+loja.hi ऐप कैसे अपडेट करें = Microsoft Store ऐप को अपने आप अपडेट करता है। / तुरंत जाँचने के लिए Microsoft Store खोलें और वहाँ अपडेट देखें। / आपकी सहेजी फ़ाइलें नहीं बदलतीं।
+loja.ar كيفية تحديث التطبيق = يحدّث Microsoft Store التطبيق تلقائيًا. / للتحقق فورًا، افتح Microsoft Store وابحث عن التحديثات هناك. / ملفاتك المحفوظة لا تتغير.
+loja.fr Comment mettre à jour l'app = Le Microsoft Store met l'app à jour tout seul. / Pour vérifier tout de suite, ouvrez le Microsoft Store et cherchez-y les mises à jour. / Vos fichiers enregistrés ne changent pas.
+loja.bn অ্যাপ কীভাবে আপডেট করবেন = Microsoft Store নিজেই অ্যাপ আপডেট করে। / এখনই দেখতে Microsoft Store খুলে সেখানে আপডেট খুঁজুন। / আপনার সেভ করা ফাইল বদলায় না।
+loja.ru Как обновить приложение = Microsoft Store обновляет приложение сам. / Чтобы проверить сразу, откройте Microsoft Store и поищите обновления там. / Сохранённые файлы не меняются.
+loja.id Cara memperbarui aplikasi = Microsoft Store memperbarui aplikasi secara otomatis. / Untuk memeriksa sekarang, buka Microsoft Store dan cari pembaruan di sana. / File yang Anda simpan tidak berubah.
 # theme | #theme | | 
 k escuro claro tema modo noite cor fundo dark light theme mode night oscuro claro tema 深色 浅色 主题
 pt Muda entre tela clara e escura = Clique no botão com o sol ou a lua, em cima à direita. / O app lembra a sua escolha.
@@ -1247,4 +1258,14 @@ ru Мои файлы отправляются в интернет? = Нет. В�
 k.ru приватность интернет отправляются безопасно
 id Apakah file saya dikirim ke internet? = Tidak. Semua dikerjakan di komputer Anda, termasuk pada versi online. / Pertanyaan di bantuan ini juga tidak dikirim. / Aplikasi terpasang hanya terhubung saat Anda mengklik {Atualizações}.
 k.id privasi internet luring kirim aman
+loja.pt O app não acessa a internet: quem cuida das atualizações é a Microsoft Store.
+loja.en The app does not go online: the Microsoft Store takes care of updates.
+loja.es La app no se conecta a internet: Microsoft Store se encarga de las actualizaciones.
+loja.zh 应用不会联网：更新由 Microsoft Store 负责。
+loja.hi ऐप इंटरनेट से नहीं जुड़ता: अपडेट Microsoft Store संभालता है।
+loja.ar لا يتصل التطبيق بالإنترنت: يتولى Microsoft Store التحديثات.
+loja.fr L'app ne va pas en ligne : le Microsoft Store s'occupe des mises à jour.
+loja.bn অ্যাপ ইন্টারনেটে যায় না: আপডেটের দায়িত্ব Microsoft Store-এর।
+loja.ru Приложение не выходит в интернет: обновлениями занимается Microsoft Store.
+loja.id Aplikasi tidak terhubung ke internet: pembaruan diurus Microsoft Store.
 `;

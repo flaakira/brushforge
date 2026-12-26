@@ -1,11 +1,15 @@
 import TEXT from './helptext.js';
 // (o nome do assunto fica em `topic`, porque `id` é o código do indonésio)
 // Lê os textos e procura o assunto que melhor combina com a pergunta. Tudo no computador, sem internet.
+// Na versão da Microsoft Store não existe o botão Atualizações: o assunto deixa de apontar para ele
+const STORE = new URLSearchParams(globalThis.location?.search).get('app') === 'store';
+const steps = s => s.split(' / ').map(x => x.trim());
+const forStore = (t, lang, v) => { const i = v.indexOf(' = '); if (i < 0) return void t[lang].steps.splice(-1, 1, v); t[lang] = { short: v.slice(0, i), steps: steps(v.slice(i + 3)) }; t.sel = t.name = ''; };
 export const TOPICS = TEXT.trim().split(/^# /m).slice(1).map(block => {
   const [head, ...rows] = block.trim().split('\n'), [id, sel, art, name = '', tool = ''] = head.split('|').map(s => s.trim()), t = { topic: id, sel, art, name, tool, keys: '' };
   for (const row of rows) {
     const k = row.split(' ', 1)[0], v = row.slice(k.length + 1).trim();
-    if (k === 'k') t.keys = v; else if (k.startsWith('k.')) t[k] = v; else { const i = v.indexOf(' = '); t[k] = { short: v.slice(0, i).trim(), steps: v.slice(i + 3).split(' / ').map(s => s.trim()) }; }
+    if (k.startsWith('loja.')) { if (STORE) forStore(t, k.slice(5), v); } else if (k === 'k') t.keys = v; else if (k.startsWith('k.')) t[k] = v; else { const i = v.indexOf(' = '); t[k] = { short: v.slice(0, i).trim(), steps: steps(v.slice(i + 3)) }; }
   }
   return t;
 });
