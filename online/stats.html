@@ -6,13 +6,13 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#161b21);--panel:light-dark(#fff,#222a33);--ink:light-dark(#1d2733,#e6ebf1);--soft:light-dark(#5b6878,#a7b3c0);--line:light-dark(#d3dae2,#38424e);--bar:light-dark(#6a4cf0,#8f78ff)}
 *{box-sizing:border-box}body{margin:0;padding:28px 16px;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}main{max-width:720px;margin:auto}
-h1{font-size:24px;margin:0}h2{font-size:16px;margin:28px 0 8px}p{margin:6px 0;color:var(--soft)}
-#cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:18px}#cards div{grid-column:span 2}#cards div:nth-child(n+4){grid-column:span 3}@media(max-width:560px){#cards div:nth-child(n){grid-column:span 6}}#cards div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}#cards b{display:block;font-size:30px;line-height:1.2}#cards span{color:var(--soft);font-size:13px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}h1{font-size:24px;margin:0}button{font:inherit;font-weight:600;padding:7px 16px;border:1px solid var(--bar);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}button:hover:enabled{background:var(--bar);color:light-dark(#fff,#161b21)}button:disabled{opacity:.55;cursor:default}h2{font-size:16px;margin:28px 0 8px}p{margin:6px 0;color:var(--soft)}
+#cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:18px}#cards div{grid-column:span 2}#cards div:nth-child(n+4){grid-column:span 3}@media(max-width:560px){#cards div:nth-child(n){grid-column:span 6}}#cards div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}#cards b{display:block;font-size:30px;line-height:1.2}#cards span{color:var(--soft);font-size:13px}#cards a{display:block;margin-top:6px;color:var(--bar);font-size:13px;font-weight:600}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}th,td{padding:7px 12px;text-align:right;border-top:1px solid var(--line)}thead th{border:0;font-size:13px;color:var(--soft);font-weight:600}th:first-child,td:first-child{text-align:left}td.g{width:30%}td.g i{display:block;height:8px;border-radius:4px;background:var(--bar)}
 </style>
 </head>
 <body><main>
-<h1>BrushForge-3D: números</h1><p id="state" role="status">Carregando…</p>
+<header><h1>BrushForge-3D: números</h1><button id="refresh" type="button" disabled>Atualizar</button></header><p id="state" role="status">Carregando…</p>
 <div id="cards"></div>
 <h2>Downloads do instalador por versão</h2><p id="nover" hidden>Não consegui ler os downloads do GitHub agora. Tente de novo mais tarde.</p><table id="vertable"><thead><tr><th>Versão</th><th></th><th>Downloads</th></tr></thead><tbody id="versions"></tbody></table>
 <h2>Por país</h2><table><thead><tr><th>País</th><th></th><th>Visitas</th><th>Baixar</th></tr></thead><tbody id="places"></tbody></table>
@@ -20,6 +20,7 @@ table{width:100%;border-collapse:collapse;background:var(--panel);border:1px sol
 <h2>Como ler</h2>
 <p>Visita é cada abertura da versão online, não cada pessoa. O país é aproximado, pelo fuso horário do computador.</p>
 <p>“Baixar” conta os cliques no botão da versão online. O total do GitHub inclui todos os downloads do instalador, também as atualizações do app.</p>
+<p>O botão Atualizar busca na hora os números do GitHub e das visitas. O da loja muda só quando um novo é publicado aqui; o link do quadro abre o relatório da Microsoft, que pede a conta do dono do app.</p>
 <p>O número da Microsoft Store é de quantas vezes o app foi adquirido na loja. Ele é atualizado à mão, de tempos em tempos, porque a Microsoft só o mostra ao dono do app.</p>
 <p>O total soma o GitHub e a loja, e é aproximado: uma mesma pessoa pode aparecer mais de uma vez.</p>
 <p>O contador é público e gratuito: serve para ter uma ideia, não como número oficial. Um número sem movimento por cerca de 5 meses e meio é apagado pelo serviço.</p>
@@ -30,6 +31,7 @@ const STORE = { downloads: null, date: null };
 const BASE = 'https://abacus.jasoncameron.dev/get/brushforge-online/', ORDER = 'ZZ BR US DE GB FR ES IT CA AU NL PL MX IN CN JP KR PT AR CL CO PE SE NO DK FI BE CH AT CZ HU RO GR TR RU UA ID PH TH VN MY SG TW HK NZ IE IL ZA EG SA AE BD PK NG KE MA DZ TN HR SK SI BG RS LT LV EE UY PY BO EC VE CR PA GT DO PR AD AF AG AI AL AM AO AQ AS AW AX AZ BA BB BF BH BI BJ BL BM BN BQ BS BT BW BY BZ CC CD CF CG CI CK CM CU CV CW CX CY DJ DM EH ER ET FJ FK FM FO GA GD GE GF GG GH GI GL GM GN GP GQ GS GU GW GY HN HT IM IO IQ IR IS JE JM JO KG KH KI KM KN KP KW KY KZ LA LB LC LI LK LR LS LU LY MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MZ NA NC NE NF NI NP NR NU OM PF PG PM PN PS PW QA RE RW SB SC SD SH SJ SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TJ TK TL TM TO TT TV TZ UG UM UZ VA VC VG VI VU WF WS YE YT ZM ZW'.split(' ');
 const $ = id => document.getElementById(id), num = n => n == null ? '?' : n.toLocaleString('pt-BR'), names = new Intl.DisplayNames('pt-BR', { type: 'region' }), wait = ms => new Promise(r => setTimeout(r, ms));
 const say = t => { $('state').textContent = t; };
+$('refresh').onclick = () => { $('refresh').disabled = true; location.reload(); }; // recarregar traz também o último número publicado da loja
 let sent = [];
 async function read(key) { // o serviço aceita 30 consultas a cada 10 segundos
   for (let tries = 0; tries < 4; tries++) {
@@ -44,7 +46,7 @@ function rows(id, list) { // list: [nome, valor, outro valor]
 }
 function cards(v, d, g) {
   const ready = STORE.downloads != null, day = ready && new Date(STORE.date + 'T12:00').toLocaleDateString('pt-BR');
-  $('cards').replaceChildren(...[[num(g), 'downloads no GitHub'], [ready ? num(STORE.downloads) : 'Em análise', 'Microsoft Store' + (ready ? ' (atualizado em ' + day + ')' : '')], [num(g == null ? null : g + (STORE.downloads || 0)), 'total de downloads'], [num(v), 'visitas à versão online'], [num(d), 'cliques em Baixar']].map(([n, t]) => { const e = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = n; s.textContent = t; e.append(b, s); return e; }));
+  $('cards').replaceChildren(...[[num(g), 'downloads no GitHub'], [ready ? num(STORE.downloads) : 'Em análise', 'Microsoft Store' + (ready ? ' (atualizado em ' + day + ')' : ''), 'https://partner.microsoft.com/en-us/dashboard/insights/analytics/reports/acquisitions'], [num(g == null ? null : g + (STORE.downloads || 0)), 'total de downloads'], [num(v), 'visitas à versão online'], [num(d), 'cliques em Baixar']].map(([n, t, link]) => { const e = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = n; s.textContent = t; e.append(b, s); if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver no Partner Center ↗'; e.append(a); } return e; }));
 }
 (async () => {
   const list = await fetch('https://api.github.com/repos/flaakira/brushforge/releases?per_page=100').then(r => r.ok ? r.json() : null).catch(() => null);
@@ -65,6 +67,7 @@ function cards(v, d, g) {
     try { localStorage.brushforgeStats = JSON.stringify({ known: found.map(f => f[0]), gap: Math.max(0, visits - sum) }); } catch {}
     say(visits ? 'Atualizado em ' + new Date().toLocaleString('pt-BR') : 'Ainda não há visitas contadas.');
   } catch (e) { console.warn(e); say('Não consegui ler o contador agora. Tente de novo daqui a pouco.'); }
+  $('refresh').disabled = false;
 })();
 </script>
 </body></html>
