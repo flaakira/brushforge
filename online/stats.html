@@ -7,7 +7,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f7fa,#161b21);--panel:light-dark(#fff,#222a33);--ink:light-dark(#1d2733,#e6ebf1);--soft:light-dark(#5b6878,#a7b3c0);--line:light-dark(#d3dae2,#38424e);--bar:light-dark(#6a4cf0,#8f78ff)}
 *{box-sizing:border-box}body{margin:0;padding:28px 16px;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}main{max-width:720px;margin:auto}
 h1{font-size:24px;margin:0}h2{font-size:16px;margin:28px 0 8px}p{margin:6px 0;color:var(--soft)}
-#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:18px}#cards div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}#cards b{display:block;font-size:30px;line-height:1.2}#cards span{color:var(--soft);font-size:13px}
+#cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:18px}#cards div{grid-column:span 2}#cards div:nth-child(n+4){grid-column:span 3}@media(max-width:560px){#cards div:nth-child(n){grid-column:span 6}}#cards div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}#cards b{display:block;font-size:30px;line-height:1.2}#cards span{color:var(--soft);font-size:13px}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-variant-numeric:tabular-nums}th,td{padding:7px 12px;text-align:right;border-top:1px solid var(--line)}thead th{border:0;font-size:13px;color:var(--soft);font-weight:600}th:first-child,td:first-child{text-align:left}td.g{width:30%}td.g i{display:block;height:8px;border-radius:4px;background:var(--bar)}
 </style>
 </head>
@@ -20,10 +20,13 @@ table{width:100%;border-collapse:collapse;background:var(--panel);border:1px sol
 <h2>Como ler</h2>
 <p>Visita é cada abertura da versão online, não cada pessoa. O país é aproximado, pelo fuso horário do computador.</p>
 <p>“Baixar” conta os cliques no botão da versão online. O total do GitHub inclui todos os downloads do instalador, também as atualizações do app.</p>
-<p>Os downloads da Microsoft Store não entram aqui: a Microsoft só mostra esse número ao dono do app, no Partner Center.</p>
+<p>O número da Microsoft Store é de quantas vezes o app foi adquirido na loja. Ele é atualizado à mão, de tempos em tempos, porque a Microsoft só o mostra ao dono do app.</p>
+<p>O total soma o GitHub e a loja, e é aproximado: uma mesma pessoa pode aparecer mais de uma vez.</p>
 <p>O contador é público e gratuito: serve para ter uma ideia, não como número oficial. Um número sem movimento por cerca de 5 meses e meio é apagado pelo serviço.</p>
 </main>
 <script>
+// Microsoft Store: número lido à mão no Partner Center (Insights > Acquisitions). downloads: null = app ainda em análise; date: 'AAAA-MM-DD'
+const STORE = { downloads: null, date: null };
 const BASE = 'https://abacus.jasoncameron.dev/get/brushforge-online/', ORDER = 'ZZ BR US DE GB FR ES IT CA AU NL PL MX IN CN JP KR PT AR CL CO PE SE NO DK FI BE CH AT CZ HU RO GR TR RU UA ID PH TH VN MY SG TW HK NZ IE IL ZA EG SA AE BD PK NG KE MA DZ TN HR SK SI BG RS LT LV EE UY PY BO EC VE CR PA GT DO PR AD AF AG AI AL AM AO AQ AS AW AX AZ BA BB BF BH BI BJ BL BM BN BQ BS BT BW BY BZ CC CD CF CG CI CK CM CU CV CW CX CY DJ DM EH ER ET FJ FK FM FO GA GD GE GF GG GH GI GL GM GN GP GQ GS GU GW GY HN HT IM IO IQ IR IS JE JM JO KG KH KI KM KN KP KW KY KZ LA LB LC LI LK LR LS LU LY MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MZ NA NC NE NF NI NP NR NU OM PF PG PM PN PS PW QA RE RW SB SC SD SH SJ SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TJ TK TL TM TO TT TV TZ UG UM UZ VA VC VG VI VU WF WS YE YT ZM ZW'.split(' ');
 const $ = id => document.getElementById(id), num = n => n == null ? '?' : n.toLocaleString('pt-BR'), names = new Intl.DisplayNames('pt-BR', { type: 'region' }), wait = ms => new Promise(r => setTimeout(r, ms));
 const say = t => { $('state').textContent = t; };
@@ -39,7 +42,10 @@ async function read(key) { // o serviço aceita 30 consultas a cada 10 segundos
 function rows(id, list) { // list: [nome, valor, outro valor]
   const top = Math.max(1, ...list.map(r => r[1])); $(id).replaceChildren(...list.map(([name, a, b]) => { const tr = document.createElement('tr'), bar = document.createElement('i'), cells = [name, null, num(a), ...(b === undefined ? [] : [num(b)])].map(v => { const td = document.createElement('td'); if (v === null) { td.className = 'g'; bar.style.width = a / top * 100 + '%'; td.append(bar); } else td.textContent = v; return td; }); tr.append(...cells); return tr; }));
 }
-function cards(v, d, g) { $('cards').replaceChildren(...[[v, 'visitas à versão online'], [d, 'cliques em Baixar'], [g, 'downloads no GitHub (total)']].map(([n, t]) => { const e = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = num(n); s.textContent = t; e.append(b, s); return e; })); }
+function cards(v, d, g) {
+  const ready = STORE.downloads != null, day = ready && new Date(STORE.date + 'T12:00').toLocaleDateString('pt-BR');
+  $('cards').replaceChildren(...[[num(g), 'downloads no GitHub'], [ready ? num(STORE.downloads) : 'Em análise', 'Microsoft Store' + (ready ? ' (atualizado em ' + day + ')' : '')], [num(g == null ? null : g + (STORE.downloads || 0)), 'total de downloads'], [num(v), 'visitas à versão online'], [num(d), 'cliques em Baixar']].map(([n, t]) => { const e = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = n; s.textContent = t; e.append(b, s); return e; }));
+}
 (async () => {
   const list = await fetch('https://api.github.com/repos/flaakira/brushforge/releases?per_page=100').then(r => r.ok ? r.json() : null).catch(() => null);
   const versions = (list || []).map(r => [r.tag_name.replace(/^v/, '') + ' (' + new Date(r.published_at).toLocaleDateString('pt-BR') + ')', r.assets.reduce((s, a) => s + a.download_count, 0)]), github = list && versions.reduce((s, v) => s + v[1], 0);
