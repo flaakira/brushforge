@@ -14,11 +14,13 @@ table{width:100%;border-collapse:collapse;background:var(--panel);border:1px sol
 <body><main>
 <h1>BrushForge-3D: números</h1><p id="state" role="status">Carregando…</p>
 <div id="cards"></div>
+<h2>Downloads do instalador por versão</h2><p id="nover" hidden>Não consegui ler os downloads do GitHub agora. Tente de novo mais tarde.</p><table id="vertable"><thead><tr><th>Versão</th><th></th><th>Downloads</th></tr></thead><tbody id="versions"></tbody></table>
 <h2>Por país</h2><table><thead><tr><th>País</th><th></th><th>Visitas</th><th>Baixar</th></tr></thead><tbody id="places"></tbody></table>
 <h2>Visitas por mês</h2><table><thead><tr><th>Mês</th><th></th><th>Visitas</th></tr></thead><tbody id="months"></tbody></table>
 <h2>Como ler</h2>
 <p>Visita é cada abertura da versão online, não cada pessoa. O país é aproximado, pelo fuso horário do computador.</p>
 <p>“Baixar” conta os cliques no botão da versão online. O total do GitHub inclui todos os downloads do instalador, também as atualizações do app.</p>
+<p>Os downloads da Microsoft Store não entram aqui: a Microsoft só mostra esse número ao dono do app, no Partner Center.</p>
 <p>O contador é público e gratuito: serve para ter uma ideia, não como número oficial. Um número sem movimento por cerca de 5 meses e meio é apagado pelo serviço.</p>
 </main>
 <script>
@@ -39,15 +41,17 @@ function rows(id, list) { // list: [nome, valor, outro valor]
 }
 function cards(v, d, g) { $('cards').replaceChildren(...[[v, 'visitas à versão online'], [d, 'cliques em Baixar'], [g, 'downloads no GitHub (total)']].map(([n, t]) => { const e = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = num(n); s.textContent = t; e.append(b, s); return e; })); }
 (async () => {
-  const github = await fetch('https://api.github.com/repos/flaakira/brushforge/releases?per_page=100').then(r => r.ok ? r.json() : null).then(l => l && l.flatMap(r => r.assets).reduce((s, a) => s + a.download_count, 0)).catch(() => null);
+  const list = await fetch('https://api.github.com/repos/flaakira/brushforge/releases?per_page=100').then(r => r.ok ? r.json() : null).catch(() => null);
+  const versions = (list || []).map(r => [r.tag_name.replace(/^v/, '') + ' (' + new Date(r.published_at).toLocaleDateString('pt-BR') + ')', r.assets.reduce((s, a) => s + a.download_count, 0)]), github = list && versions.reduce((s, v) => s + v[1], 0);
+  rows('versions', versions); $('nover').hidden = !!list; $('vertable').hidden = !list;
   cards(null, null, github);
   try {
     const visits = await read('visits'), downs = await read('downloads'); cards(visits, downs, github);
     const now = new Date(), months = []; for (let i = 0; i < 6; i++) { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)); months.push([d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }), await read('visits-' + d.toISOString().slice(0, 7))]); }
     rows('months', months.filter((m, i) => !i || m[1]));
     let known = [], gap = 0; try { ({ known, gap } = JSON.parse(localStorage.brushforgeStats)); } catch {} // gap: contagens perdidas, que não têm país
-    const found = []; let sum = 0, looked = 0; const list = [...new Set([...known.filter(c => ORDER.includes(c)), ...ORDER])];
-    for (const c of list) { // procura os países até a soma bater com o total
+    const found = []; let sum = 0, looked = 0; const order = [...new Set([...known.filter(c => ORDER.includes(c)), ...ORDER])];
+    for (const c of order) { // procura os países até a soma bater com o total
       if (sum >= visits - gap) break;
       const v = await read('visits-' + c); looked++; if (v) { sum += v; found.push([c, v, downs ? await read('downloads-' + c) : 0]); found.sort((a, b) => b[1] - a[1]); rows('places', found.map(([k, a, b]) => [k === 'ZZ' ? 'Não identificado' : names.of(k), a, b])); }
       say(`Procurando os países: ${num(sum)} de ${num(visits)} visitas. Um país novo pode levar até 3 minutos na primeira vez.`);
