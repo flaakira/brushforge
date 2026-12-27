@@ -1,6 +1,6 @@
 // Prepara um desenho para sair numa peça só. Tudo em pixels; "pm" = pixels por mm.
 // Distância (ao quadrado) de cada pixel ao ponto marcado mais próximo, e qual ponto é esse
-function near(mask, w, h) {
+export function near(mask, w, h) {
   const n = w * h, INF = 1e12, D = new Float64Array(n), F = new Int32Array(n).fill(-1), m = Math.max(w, h), f = new Float64Array(m), g = new Int32Array(m), v = new Int32Array(m), z = new Float64Array(m + 1);
   for (let i = 0; i < n; i++) { D[i] = mask[i] ? 0 : INF; if (mask[i]) F[i] = i; }
   const line = (at, step, len) => {
@@ -10,16 +10,16 @@ function near(mask, w, h) {
   };
   for (let x = 0; x < w; x++) line(x, w, h); for (let y = 0; y < h; y++) line(y * w, 1, w); return { D, F };
 }
-const not = m => m.map(v => (v ? 0 : 1)), fat = (m, w, h, r) => { const { D } = near(m, w, h); return Uint8Array.from(D, d => (d <= r * r ? 1 : 0)); };
+export const not = m => m.map(v => (v ? 0 : 1)), fat = (m, w, h, r) => { const { D } = near(m, w, h); return Uint8Array.from(D, d => (d <= r * r ? 1 : 0)); };
 // Ilhas: grupos de pixels que se encostam
-function islands(m, w, h, diag = true) {
+export function islands(m, w, h, diag = true) {
   const of = new Int32Array(w * h).fill(-1), list = [];
   for (let s = 0; s < m.length; s++) { if (!m[s] || of[s] >= 0) continue; const id = list.length, px = [s]; of[s] = id; let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let q = 0; q < px.length; q++) { const i = px[q], x = i % w, y = (i - x) / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy || !diag && dx && dy) continue; const X = x + dx, Y = y + dy, j = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && m[j] && of[j] < 0) { of[j] = id; px.push(j); } } } list.push({ id, px, x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 }); }
   return { of, list };
 }
-const plug = (m, w, h, max) => { for (const c of islands(not(m), w, h, false).list) if (c.px.length < max) for (const i of c.px) m[i] = 1; return m; }; // preenche buraquinhos
+export const plug = (m, w, h, max) => { for (const c of islands(not(m), w, h, false).list) if (c.px.length < max) for (const i of c.px) m[i] = 1; return m; }; // preenche buraquinhos
 // Esqueleto de 1 pixel (Zhang-Suen), olhando só a borda a cada volta
-function bones(src, w, h) {
+function thin(src, w) {
   const m = Uint8Array.from(src), N = [-w, -w + 1, 1, w + 1, w, w - 1, -1, -w - 1]; let edge = []; for (let i = 0; i < m.length; i++) if (m[i] && N.some(d => !m[i + d])) edge.push(i);
   for (let idle = 0, pass = 0; idle < 2; pass ^= 1) {
     const out = []; for (const i of edge) { if (!m[i]) continue; const p = N.map(d => m[i + d]), b = p.reduce((a, v) => a + v, 0); if (b < 2 || b > 6) continue; let a = 0; for (let k = 0; k < 8; k++) if (!p[k] && p[(k + 1) % 8]) a++; if (a !== 1) continue; if (pass ? p[0] * p[2] * p[6] || p[0] * p[4] * p[6] : p[0] * p[2] * p[4] || p[2] * p[4] * p[6]) continue; out.push(i); }
@@ -27,13 +27,25 @@ function bones(src, w, h) {
   }
   return m;
 }
+// O mesmo, um pixel por vez, da borda para o meio e sem nunca apagar uma ponta
+function peel(src, w, depth) {
+  const m = Uint8Array.from(src), N = [-w, -w + 1, 1, w + 1, w, w - 1, -1, -w - 1], l = []; for (let i = 0; i < m.length; i++) if (m[i]) l.push(i); l.sort((a, b) => depth[a] - depth[b] || a - b);
+  for (let on = true; on;) { on = false; for (const i of l) { if (!m[i]) continue; let b = 0, x = 0; for (let k = 0; k < 8; k++) b += m[i + N[k]]; if (b < 3) continue; for (let k = 0; k < 8; k += 2) if (!m[i + N[k]] && (m[i + N[k + 1]] || m[i + N[(k + 2) % 8]])) x++; if (x === 1) { m[i] = 0; on = true; } } }
+  return m;
+}
+// O primeiro sai mais limpo, mas pode sumir com uma linha inclinada; as linhas que ele perdeu vêm do segundo
+export function bones(src, w, h) {
+  const A = thin(src, w), depth = near(not(src), w, h).D, B = peel(src, w, depth), { D, F } = near(A, w, h), lost = Uint8Array.from(B, (v, i) => (v && D[i] > 9 ? 1 : 0));
+  for (const c of islands(lost, w, h).list) { let deep = 0; for (const i of c.px) deep = Math.max(deep, depth[i]); if (c.px.length < Math.max(6, 2.3 * Math.sqrt(deep))) continue; for (const i of c.px) for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const j = i + y * w + x; if (B[j]) A[j] = 1; } const i = c.px.reduce((a, b) => (D[b] < D[a] ? b : a)); if (F[i] >= 0 && D[i] < (Math.sqrt(deep) + 4) ** 2) stroke(A, w, h, i, F[i], .8); }
+  return A;
+}
 const around = (m, i, w) => [-w, 1, w, -1, -w + 1, w + 1, w - 1, -w - 1].map(d => i + d).filter(j => m[j]);
 const ends = (m, w) => { const l = []; for (let i = 0; i < m.length; i++) if (m[i] && around(m, i, w).length === 1) l.push(i); return l; };
 function trim(m, w, min) { // tira as pontinhas curtas que saem de uma linha
   const bg = islands(not(m), w, m.length / w, false).of, ring = i => { let a = -1; for (const d of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) { const b = bg[i + d]; if (b >= 0) { if (a >= 0 && a !== b) return true; a = b; } } return false; }; // faz parte de um laço fechado (dentro e fora são regiões diferentes): nunca cortar
   for (const e of ends(m, w)) { if (ring(e)) continue; const path = [e], seen = new Set(path); let i = e, fork = false; while (path.length <= min) { let l = around(m, i, w).filter(j => !seen.has(j)); if (!l.length) break; if (l.length > 1) { const x = l[0], beside = l.every(j => j === x || Math.abs(j % w - x % w) <= 1 && Math.abs(Math.floor(j / w) - Math.floor(x / w)) <= 1); if (!beside || l.length > 2) { fork = true; break; } for (const j of l) seen.add(j); } if (l.some(ring)) { fork = true; break; } i = l[0]; seen.add(i); path.push(i); } if (fork && path.length < min) { for (const j of path) m[j] = 0; if (path.some(j => around(m, j, w).some(q => around(m, q, w).length < 2))) for (const j of path) m[j] = 1; } }
 }
-function stroke(m, w, h, a, b, r, put) { // risco de ponta redonda entre dois pixels
+export function stroke(m, w, h, a, b, r, put) { // risco de ponta redonda entre dois pixels
   const ax = a % w, ay = Math.floor(a / w), dx = b % w - ax, dy = Math.floor(b / w) - ay, L = dx * dx + dy * dy || 1, R = Math.ceil(r);
   for (let y = Math.max(1, Math.min(ay, ay + dy) - R); y <= Math.min(h - 2, Math.max(ay, ay + dy) + R); y++) for (let x = Math.max(1, Math.min(ax, ax + dx) - R); x <= Math.min(w - 2, Math.max(ax, ax + dx) + R); x++) { const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)); if ((x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2 <= r * r) { m[y * w + x] = 1; put?.(y * w + x); } }
 }

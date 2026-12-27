@@ -19,7 +19,7 @@ Abra `BrushForge.exe` com duplo clique (janela própria) ou `BrushForge.html` no
 
 ## Instalador pelo GitHub
 
-`.github/workflows/instalador.yml` gera o `BrushForge-Setup.exe` nos computadores do GitHub (com o Inno Setup, seguindo o `instalador.iss`). Enviar uma etiqueta como `v1.0` publica o instalador em "Releases"; dá também para gerar sem publicar, na aba "Actions".
+`.github/workflows/instalador.yml` gera o `BrushForge-Setup.exe` nos computadores do GitHub (com o Inno Setup, seguindo o `instalador.iss`). Enviar uma etiqueta como `v1.0` publica o instalador em "Releases", junto com uma cópia chamada `BrushForge-Update.exe`, que o app baixa ao se atualizar (assim o GitHub conta as atualizações à parte); dá também para gerar sem publicar, na aba "Actions".
 
 Para publicar uma versão nova: escreva as novidades em `src/news.js` (com tradução em `src/i18n.js`), mude o número em `package.json` (é o único lugar), gere o app, envie e crie a etiqueta com o mesmo número. Antes de publicar, o GitHub instala o app e testa a atualização. O botão "Atualizações" do app instalado compara o número dele com a última versão em "Releases".
 

@@ -24,7 +24,7 @@ nav h2{font-size:11px;font-weight:400;color:var(--soft);text-align:center;margin
 .tools{display:grid;grid-template-columns:repeat(3,auto);gap:2px}
 .tools button{padding:5px 6px;display:flex;align-items:center;gap:6px;text-align:start}
 .tools button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
-#modeling{grid-template-columns:auto}
+#modeling{grid-template-columns:auto auto}
 .tools svg,.shapes svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .opts{width:296px}
 #opts{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;height:66px;align-content:center}
@@ -153,8 +153,9 @@ html:lang(ar) :is(input[type=number],input[type=range],canvas,#palette,.mini-hid
 #labbox>button{display:block;width:100%;margin-top:8px;border-color:var(--edge)}#labbox canvas{position:static;display:block;max-width:100%;max-height:170px;margin:8px auto 4px;cursor:crosshair;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/14px 14px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.chips>*{width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--ring)}.chips button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
 .issues>div{margin-top:8px;padding:8px;border:1px solid var(--edge);border-left:4px solid #e0a000;border-radius:5px}.issues>.bad{border-left-color:#d62828}.issues>.good{border-left-color:#3aa655}.issues>.old{border-left-color:var(--ring);color:var(--soft)}.issues small{display:block;margin:2px 0 6px;color:var(--soft)}.issues button{border-color:var(--edge);margin-right:5px;padding:3px 8px}
+#labbox canvas.gyro{width:100%;max-height:none;aspect-ratio:1;touch-action:none;background:var(--field)}#labbox[data-open=gyro]{width:330px}#labbox .trio button[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}.okays{list-style:none;margin:6px 0;padding:0;font-size:12px}.okays:empty{display:none}.okays li{padding:2px 0 2px 20px;position:relative}.okays li::before{position:absolute;left:2px;font-weight:700}.okays .ok::before{content:"✓";color:#2e9b4f}.okays .bad::before{content:"!";color:#d62828;left:6px}.okays .bad{font-weight:600}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}.trio span{grid-column:1/-1;color:var(--soft);font-size:12px}.trio button{border-color:var(--edge);padding:5px 2px}
-#labbox.wide{width:372px}#labbox>button[hidden]{display:none}
+#labbox.wide{width:372px}#labbox>[hidden]{display:none}
 .chips.holes button{width:28px;height:28px;position:relative;overflow:hidden}.chips.holes button[aria-pressed=true]{outline:none;opacity:.75}.chips.holes button[aria-pressed=true]::after{content:"";position:absolute;left:-4px;right:-4px;top:11px;height:4px;background:#d62828;border:1px solid #fff;transform:rotate(-45deg)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.cards:empty{display:none}.cards button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:5px;border-color:var(--edge);white-space:normal;text-align:center}.cards button[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}.cards small{font-size:11px;color:var(--soft)}
 #labbox .cards canvas{cursor:pointer;margin:0 0 3px;max-height:150px}.trio small{align-self:center;text-align:center}
@@ -168,3 +169,5 @@ html:lang(ar) :is(input[type=number],input[type=range],canvas,#palette,.mini-hid
 #labbox>.mini-open{display:none;margin:0;border:0}#labbox .chk{display:block}
 .checkhead{box-shadow:0 -10px 0 var(--panel)}
 @media(max-width:1700px){.helping #labbox:not([hidden],.mini)~#hist,.helping #checks:not([hidden],.mini)~#hist{display:none}}@media(max-width:1500px){.helping #labbox:not([hidden],.mini)~#checks{display:none}}
+#labbox .zoom{display:block;width:100%;margin:2px 0 8px;accent-color:var(--accent)}
+#labbox .plus{margin:6px 0 8px;padding:9px;border:1px solid #d9822b;border-radius:6px;background:#d9822b1f}#labbox .plus b{display:block;font-weight:600;margin-bottom:7px}#labbox .plus.done{border-color:var(--edge);background:none}#labbox .plus span{display:block;margin-bottom:6px}

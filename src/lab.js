@@ -6,6 +6,7 @@ import { combine, colorLayers, touching } from './solid.js';
 import { loadImage, flatten, contour, without, toHex } from './image.js';
 import { model, plans } from './print.js';
 import { tr } from './i18n.js';
+import { gyroPanel } from './gyrolab.js';
 import { photograph, soupOf, beyond, rims } from './shots.js';
 
 const mem = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* sem espaço ou bloqueado: segue sem lembrar */ } } };
@@ -33,7 +34,7 @@ export function startLab(A) {
   function show(key) {
     if (key && key === open && box.classList.contains('mini')) return fold(false); // recolhida: o botão do topo abre de novo
     leave?.(); leave = null; if (key === open || !key) key = null; open = key; box.hidden = !key; box.classList.remove('mini'); press(); if (!key) return room();
-    const [name, , build] = TOOLS[key]; box.replaceChildren(el('button', { className: 'mini-open', title: 'Abrir o painel', onclick: () => fold(false) }, el('b', { textContent: '«' }), el('span', { textContent: name })), el('div', { className: 'checkhead' }, el('h3', { textContent: name }), el('button', { textContent: '»', title: 'Recolher o painel', ariaLabel: 'Recolher o painel', onclick: () => fold(true) }), el('button', { textContent: '×', title: 'Fechar', ariaLabel: 'Fechar', onclick: () => show(null) })), ...build()); box.setAttribute('aria-label', name); box.scrollTop = 0; room(box);
+    const [name, , build] = TOOLS[key]; box.replaceChildren(el('button', { className: 'mini-open', title: 'Abrir o painel', onclick: () => fold(false) }, el('b', { textContent: '«' }), el('span', { textContent: name })), el('div', { className: 'checkhead' }, el('h3', { textContent: name }), el('button', { textContent: '»', title: 'Recolher o painel', ariaLabel: 'Recolher o painel', onclick: () => fold(true) }), el('button', { textContent: '×', title: 'Fechar', ariaLabel: 'Fechar', onclick: () => show(null) })), ...build()); box.dataset.open = key; box.setAttribute('aria-label', name); box.scrollTop = 0; room(box);
   }
   // Põe peças novas ao lado do que já existe, encostadas na mesa. items: { name, data, base }
   function placeAll(label, items) {
@@ -128,7 +129,8 @@ export function startLab(A) {
       if (low > .05) out.push({ bad: true, text: `${who(of)}: flutuando a ${low.toFixed(1)} mm da mesa`, more: 'Não encosta na mesa nem em outra peça.', ids: ids(of), fix: drop, view: 'level', frame: 'floor', pts: soupOf(d) }); else if (low < -.05) out.push({ bad: true, text: `${who(of)}: ${(-low).toFixed(1)} mm abaixo da mesa`, more: 'Essa parte não seria impressa.', ids: ids(of), fix: drop, view: 'under', frame: 'floor', pts: beyond(soupOf(d), 2, 0, -1) });
       const over = [], thin = []; let overA = 0, thinA = 0, foot = 0; const flatAt = t => [0, 1, 2].every(k => P[T[t * 3 + k] * 3 + 2] < low + .05);
       for (let t = 0; t < d.nt; t++) { if (t % 4000 === 3999 && !await breathe()) return null; if (N[t * 4 + 2] < -.72) { if (flatAt(t)) foot += N[t * 4 + 3]; else { overA += N[t * 4 + 3]; over.push(...pts(t)); } } }
-      if (overA > 5) out.push({ text: `${who(of)}: ${Math.round(overA)} mm² podem precisar de suporte`, more: 'São áreas viradas para baixo, sem nada por baixo ou com inclinação forte.', ids: ids(of), pts: over, view: 'under' });
+      const spins = of.every(o => gyro.mine(o)); // enfeite giratório: as folgas e pontes curtas dos pinos são de propósito
+      if (overA > 5 && !spins) out.push({ text: `${who(of)}: ${Math.round(overA)} mm² podem precisar de suporte`, more: 'São áreas viradas para baixo, sem nada por baixo ou com inclinação forte.', ids: ids(of), pts: over, view: 'under' });
       if (foot < 15 && tall > 8 && low < .05) out.push({ text: `${who(of)}: encosta pouco na mesa`, more: `São ${foot.toFixed(1)} mm² de apoio. Pode soltar durante a impressão; use aba (brim) ou mude o lado de apoio.`, ids: ids(of), view: 'under', pts: beyond(soupOf(d), 2, low + Math.max(.2, tall * .015), -1) });
       // Parede fina: de cada triângulo, mede a distância até o outro lado
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P.slice(0, d.nv * 3), 3)); geo.setIndex(new THREE.BufferAttribute(T.slice(0, d.nt * 3), 1)); const bvh = new MeshBVH(geo, { indirect: true }), ray = new THREE.Ray(), jump = Math.max(1, Math.ceil(d.nt / 60000)); let min = 9;
@@ -142,7 +144,7 @@ export function startLab(A) {
           const f = h.faceIndex; if (N[f * 4] * n.x + N[f * 4 + 1] * n.y + N[f * 4 + 2] * n.z > -.8) continue; thinA += area * jump; thin.push(...p); min = Math.min(min, h.distance);
         }
       }
-      if (thinA > 2) out.push({ text: `${who(of)}: parede de até ${min.toFixed(2)} mm`, more: 'Com bico de 0,4 mm, menos de 0,8 mm pode falhar ou quebrar.', ids: ids(of), pts: thin });
+      if (thinA > 2 && !spins) out.push({ text: `${who(of)}: parede de até ${min.toFixed(2)} mm`, more: 'Com bico de 0,4 mm, menos de 0,8 mm pode falhar ou quebrar.', ids: ids(of), pts: thin });
     }
     out.shoot = () => photograph(cutted.map((x, i) => ({ id: x.o.id, soup: soups[i] })), out, bed); return out;
   }
@@ -189,8 +191,9 @@ export function startLab(A) {
     e.preventDefault();
   });
 
-  const TOOLS = { img: ['Imagem em 3D', 'Transforma um desenho em peça', imagePanel] };
-  { const b = el('button', { title: TOOLS.img[1], onclick: () => { if (!A.busy) show('img'); } }, A.icon('M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.500 8.500h.01'), TOOLS.img[0]); b.dataset.lab = 'img'; b.setAttribute('aria-pressed', false); $('#modeling').append(b); } // grupo Modelagem, no topo
+  const gyro = gyroPanel(A, { num, list, go, note, placeAll });
+  const TOOLS = { img: ['Imagem em 3D', 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.500 8.500h.01', imagePanel], gyro: ['Enfeite giratório', 'M12 5a8.500 8.500 0 1 0 .01 0M12 8.500a5 5 0 1 0 .01 0M12 5V2M12 11l.8 1.700 1.800.2-1.300 1.300.3 1.800-1.600-.9-1.600.9.3-1.800-1.300-1.300 1.800-.2z', gyro.open] };
+  for (const [k, [name, path]] of Object.entries(TOOLS)) { const b = el('button', { title: name, ariaLabel: name, onclick: () => { if (!A.busy) show(k); } }, A.icon(path)); b.dataset.lab = k; b.setAttribute('aria-pressed', false); $('#modeling').append(b); } // grupo Modelagem, no topo: só o ícone; o nome aparece ao passar o mouse
   box.addEventListener('keydown', e => { if (e.key === 'Escape') { show(null); e.stopPropagation(); } }); box.addEventListener('pointerdown', e => e.stopPropagation());
-  api = { cfg, show, inspect, yield: () => { if (!box.hidden) fold(true); if (!pane.hidden) tuck(); }, changed: () => { later(); } }; return api;
+  api = { cfg, gyro, show, inspect, yield: () => { if (!box.hidden) fold(true); if (!pane.hidden) tuck(); }, changed: () => { later(); gyro.changed(); } }; return api;
 }

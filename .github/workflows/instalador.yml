@@ -88,4 +88,5 @@ jobs:
           SOMA: ${{ needs.gerar.outputs.soma }}
         run: |
           echo "$SOMA  BrushForge-Setup.exe" | sha256sum -c -
-          gh release create "$GITHUB_REF_NAME" BrushForge-Setup.exe --verify-tag --title "BrushForge-3D $GITHUB_REF_NAME" --generate-notes
+          cp BrushForge-Setup.exe BrushForge-Update.exe # o app baixa este ao atualizar; o GitHub conta os downloads por arquivo
+          gh release create "$GITHUB_REF_NAME" BrushForge-Setup.exe BrushForge-Update.exe --verify-tag --title "BrushForge-3D $GITHUB_REF_NAME" --generate-notes

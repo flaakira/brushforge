@@ -141,7 +141,9 @@ static class Updater {
     using (WebClient web = new WebClient()) { web.Headers["User-Agent"] = "BrushForge"; r = new JavaScriptSerializer { MaxJsonLength = 4000000 }.Deserialize<Dictionary<string, object>>(web.DownloadString(Api)); }
     Version now = Assembly.GetExecutingAssembly().GetName().Version, next = Four(((string)r["tag_name"]).TrimStart('v'));
     if (next <= now) return "";
-    Dictionary<string, object> a = ((ArrayList)r["assets"]).Cast<Dictionary<string, object>>().First(x => (string)x["name"] == "BrushForge-Setup.exe");
+    // BrushForge-Update.exe é o mesmo instalador com outro nome: assim o GitHub conta as atualizações separadas dos downloads novos
+    List<Dictionary<string, object>> l = ((ArrayList)r["assets"]).Cast<Dictionary<string, object>>().ToList();
+    Dictionary<string, object> a = l.FirstOrDefault(x => (string)x["name"] == "BrushForge-Update.exe") ?? l.First(x => (string)x["name"] == "BrushForge-Setup.exe");
     string from = (string)a["browser_download_url"], sum = a.ContainsKey("digest") ? a["digest"] as string : null;
     if (!from.StartsWith(Files, StringComparison.Ordinal) || sum == null || !sum.StartsWith("sha256:")) throw new Exception(t[3]);
     string folder = Path.Combine(Path.GetTempPath(), "BrushForge-" + Guid.NewGuid().ToString("N")), file = Path.Combine(folder, "BrushForge-Setup.exe");

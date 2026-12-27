@@ -14,12 +14,13 @@ table{width:100%;border-collapse:collapse;background:var(--panel);border:1px sol
 <body><main>
 <header><h1>BrushForge-3D: números</h1><button id="refresh" type="button" disabled>Atualizar</button></header><p id="state" role="status">Carregando…</p>
 <div id="cards"></div>
-<h2>Downloads do instalador por versão</h2><p id="nover" hidden>Não consegui ler os downloads do GitHub agora. Tente de novo mais tarde.</p><table id="vertable"><thead><tr><th>Versão</th><th></th><th>Downloads</th></tr></thead><tbody id="versions"></tbody></table>
+<h2>Downloads do instalador por versão</h2><p id="nover" hidden>Não consegui ler os downloads do GitHub agora. Tente de novo mais tarde.</p><table id="vertable"><thead><tr><th>Versão</th><th></th><th>Downloads</th><th>Atualizações</th></tr></thead><tbody id="versions"></tbody></table>
 <h2>Por país</h2><table><thead><tr><th>País</th><th></th><th>Visitas</th><th>Baixar</th></tr></thead><tbody id="places"></tbody></table>
 <h2>Visitas por mês</h2><table><thead><tr><th>Mês</th><th></th><th>Visitas</th></tr></thead><tbody id="months"></tbody></table>
 <h2>Como ler</h2>
 <p>Visita é cada abertura da versão online, não cada pessoa. O país é aproximado, pelo fuso horário do computador.</p>
-<p>“Baixar” conta os cliques no botão da versão online. O total do GitHub inclui todos os downloads do instalador, também as atualizações do app.</p>
+<p>“Baixar” conta os cliques no botão da versão online. </p>
+<p>“Atualizações” são os downloads feitos pelo botão Atualizações do app. A separação começou na 1.7: até a 1.6, tudo está em Downloads. Quem tem a 1.6 ou uma anterior ainda conta como download ao passar para a 1.7.</p>
 <p>O botão Atualizar busca na hora os números do GitHub e das visitas. O da loja muda só quando um novo é publicado aqui; o link do quadro abre o relatório da Microsoft, que pede a conta do dono do app.</p>
 <p>O número da Microsoft Store é de quantas vezes o app foi adquirido na loja. Ele é atualizado à mão, de tempos em tempos, porque a Microsoft só o mostra ao dono do app.</p>
 <p>O total soma o GitHub e a loja, e é aproximado: uma mesma pessoa pode aparecer mais de uma vez.</p>
@@ -48,9 +49,11 @@ function cards(v, d, g) {
   const ready = STORE.downloads != null, day = ready && new Date(STORE.date + 'T12:00').toLocaleDateString('pt-BR');
   $('cards').replaceChildren(...[[num(g), 'downloads no GitHub'], [ready ? num(STORE.downloads) : 'Em análise', 'Microsoft Store' + (ready ? ' (atualizado em ' + day + ')' : ''), 'https://partner.microsoft.com/en-us/dashboard/insights/analytics/reports/acquisitions'], [num(g == null ? null : g + (STORE.downloads || 0)), 'total de downloads'], [num(v), 'visitas à versão online'], [num(d), 'cliques em Baixar']].map(([n, t, link]) => { const e = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = n; s.textContent = t; e.append(b, s); if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Ver no Partner Center ↗'; e.append(a); } return e; }));
 }
+// Downloads novos e atualizações: o app baixa o BrushForge-Update.exe, igual ao instalador. Versões sem ele têm os dois juntos
+const split = l => { const up = l.find(a => a.name === 'BrushForge-Update.exe'); return [l.reduce((s, a) => s + (a === up ? 0 : a.download_count), 0), up ? up.download_count : '—']; };
 (async () => {
   const list = await fetch('https://api.github.com/repos/flaakira/brushforge/releases?per_page=100').then(r => r.ok ? r.json() : null).catch(() => null);
-  const versions = (list || []).map(r => [r.tag_name.replace(/^v/, '') + ' (' + new Date(r.published_at).toLocaleDateString('pt-BR') + ')', r.assets.reduce((s, a) => s + a.download_count, 0)]), github = list && versions.reduce((s, v) => s + v[1], 0);
+  const versions = (list || []).map(r => [r.tag_name.replace(/^v/, '') + ' (' + new Date(r.published_at).toLocaleDateString('pt-BR') + ')', ...split(r.assets)]), github = list && versions.reduce((s, v) => s + v[1], 0);
   rows('versions', versions); $('nover').hidden = !!list; $('vertable').hidden = !list;
   cards(null, null, github);
   try {
