@@ -302,23 +302,27 @@ function split(o, [a, b], keep, names = ['A', 'B'].map(k => `${o.name} ${k}`)) {
   const two = [a, b].map((d, k) => { const t = d.transformed(new THREE.Matrix4()), x = { base: o.base, frame: o.frame, born: o.born }; if (k === big) x.id = o.id; return add(names[k], t.data, t.center, x); });
   return { two, small: two[1 - big] };
 }
+// Peça apoiada na mesa continua apoiada ao mover, girar e escalar; só descola pela seta azul, pelo campo Z ou por “Empilhar”
+const rests = l => { const s = l.filter(o => !o.hole); return s.length > 0 && Math.abs(bounds(s).min.z) < 1e-3; };
+const keepDown = (l, fn) => { const on = rests(l), r = fn(); if (on && r !== false) { const z = bounds(l.filter(o => !o.hole)).min.z; if (Math.abs(z) > 1e-6) apply(l, move(0, 0, -z)); } return r; };
 const toBed = list => list.forEach(o => apply([o], move(0, 0, -bounds([o]).min.z)));
 
 // ───────── Gizmo ─────────
 const pivot = new THREE.Object3D(); scene.add(pivot);
 const gizmo = new TransformControls(camera, renderer.domElement); scene.add(gizmo.getHelper()); gizmo.setSize(.8);
-let pivotInv = new THREE.Matrix4();
+let pivotInv = new THREE.Matrix4(), floorZ = null; // floorZ: altura travada enquanto arrasta uma peça apoiada na mesa
 gizmo.addEventListener('change', draw);
 gizmo.addEventListener('dragging-changed', e => {
   orbit.enabled = !e.value;
-  if (e.value) { showPieces(); pivot.updateMatrix(); pivotInv.copy(pivot.matrix).invert(); return; }
-  pivot.updateMatrix(); const M = pivot.matrix.clone().multiply(pivotInv);
+  if (e.value) { floorZ = opt.gizmo === 'translate' && gizmo.axis !== 'Z' && rests(selected()) ? pivot.position.z : null; showPieces(); pivot.updateMatrix(); pivotInv.copy(pivot.matrix).invert(); return; }
+  if (floorZ !== null) pivot.position.z = floorZ; floorZ = null; pivot.updateMatrix(); const M = pivot.matrix.clone().multiply(pivotInv);
   if (!M.equals(new THREE.Matrix4()) && Math.abs(M.determinant()) > 1e-9) {
-    const list = selected(), c = middle(list), rel = move(-c.x, -c.y, -c.z).multiply(M).multiply(move(c.x, c.y, c.z));
-    op({ translate: 'Mover', rotate: 'Girar', scale: 'Escalar' }[opt.gizmo], l => { const k = middle(l); apply(l, move(k.x, k.y, k.z).multiply(rel).multiply(move(-k.x, -k.y, -k.z))); });
+    const free = opt.gizmo === 'translate', list = selected(), c = middle(list), rel = move(-c.x, -c.y, -c.z).multiply(M).multiply(move(c.x, c.y, c.z));
+    op({ translate: 'Mover', rotate: 'Girar', scale: 'Escalar' }[opt.gizmo], l => { const k = middle(l), go = () => apply(l, move(k.x, k.y, k.z).multiply(rel).multiply(move(-k.x, -k.y, -k.z))); return free ? go() : keepDown(l, go); });
   } else sync();
 });
 gizmo.addEventListener('objectChange', () => {
+  if (floorZ !== null) pivot.position.z = floorZ;
   pivot.updateMatrix(); const M = pivot.matrix.clone().multiply(pivotInv);
   for (const o of selected()) { const m = meshOf(o); m.matrix.copy(M).multiply(move(...o.pos)); m.matrixWorldNeedsUpdate = true; } draw();
 });
@@ -644,7 +648,11 @@ const groundPoint = z => ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector
 view.addEventListener('pointerdown', e => {
   if (helping() || e.target !== renderer.domElement || e.button !== 0 || busy) return;
   document.activeElement?.blur();
-  if (tool === 'select' && gizmo.axis) return;
+  if (tool === 'select' && gizmo.object && gizmo.enabled) gizmo.pointerHover(gizmo._getPointer(e)); // o toque, ou um clique rápido, não passa por cima da seta antes: sem isto a peça e a seta andariam juntas
+  if (tool === 'select' && gizmo.axis) { // o meio das setas cobre as peças pequenas: na mesa, ele arrasta rente a ela
+    if (gizmo.axis !== 'XYZ' || opt.gizmo !== 'translate' || !rests(selected())) return; gizmo.enabled = false; pick(e.clientX, e.clientY); const z = pivot.position.z, from = groundPoint(z); if (!from) { gizmo.enabled = true; return; }
+    press = { x: e.clientX, y: e.clientY, h: null, moved: false }; orbit.enabled = false; moving = { z, from, M: null }; return;
+  }
   if (scissors()) { orbit.enabled = false; snip = [at2(e)]; press = { x: e.clientX, y: e.clientY }; return; }
   if (drawing()) { const q = at2(e); ink = inkAt(q); if (!ink) return toast('Comece a linha em cima de uma peça.', true); snip = [ink.at]; press = { x: e.clientX, y: e.clientY }; drawTip(); return; }
   const h = pick(e.clientX, e.clientY); press = { x: e.clientX, y: e.clientY, h, moved: false };
@@ -667,7 +675,7 @@ addEventListener('pointermove', e => {
   }
 });
 function release() {
-  const p = press; press = null; if (!p) return; if (!gizmo.dragging) orbit.enabled = true;
+  const p = press; press = null; gizmo.enabled = !helping(); if (!p) return; if (!gizmo.dragging) orbit.enabled = true;
   if (snip) { const s = snip; snip = null; drawSnip(); doSnip(s); return; }
   if (moving) { const m = moving; moving = null; if (m.M) op('Mover', l => apply(l, m.M)); else sync(); return; }
   if (p.moved) return;
@@ -717,7 +725,13 @@ function setTool(t) {
   snip = null; drawSnip(); drawTip(); drawOpts(); sync(); drawPanel();
 }
 const aid = (name, e) => { e.dataset.help = name; return e; }; // nome usado pela ajuda
-const range = (label, key, min, max, step, unit) => { const out = el('output', { textContent: opt[key] + unit }); return aid(key, el('label', {}, label, el('input', { type: 'range', min, max, step, value: opt[key], oninput: e => { opt[key] = +e.target.value; out.textContent = opt[key] + unit; placeCut(); draw(); } }), out)); };
+// Barra com o número ao lado: dá para arrastar, digitar ou clicar nas setinhas
+const range = (label, key, min, max, step, unit) => {
+  const bar = el('input', { type: 'range', min, max, step, value: opt[key], ariaLabel: label }), num = el('input', { type: 'number', min, max, step, value: opt[key], ariaLabel: label });
+  const set = (v, from) => { if (!Number.isFinite(v) || v < min || v > max) return; opt[key] = v; if (from !== num) num.value = v; if (from !== bar) bar.value = v; placeCut(); draw(); };
+  bar.oninput = () => set(+bar.value, bar); num.oninput = () => num.value !== '' && set(+num.value, num); num.onchange = () => { if (num.value !== '') set(Math.min(max, Math.max(min, +num.value)), num); num.value = opt[key]; };
+  return aid(key, el('label', { className: 'bar' }, label, bar, num, unit));
+};
 const check = (label, key) => aid(key, el('label', {}, el('input', { type: 'checkbox', checked: opt[key], onchange: e => { opt[key] = e.target.checked; placeGizmo(); } }), label));
 const seg = (items, key) => { const s = el('div', { className: 'seg' }); items.forEach(([v, n]) => { const b = el('button', { textContent: n, onclick: () => { opt[key] = v; drawOpts(); sync(); } }); b.setAttribute('aria-pressed', opt[key] === v); s.append(aid(key + ':' + v, b)); }); return s; };
 const CUT_MODES = [['brush', 'Tesoura'], ['free', 'Dividir'], ['piece', 'Área'], ['plane', 'Plano']];
@@ -831,7 +845,7 @@ function drawOpts() {
   else if (tool === 'measure') box.append(rulerPts.length === 2 ? el('b', { textContent: rulerPts[0].distanceTo(rulerPts[1]).toFixed(2) + ' mm' }) : rulerPts.length ? 'Agora clique no segundo ponto' : 'Clique no primeiro ponto');
   else if (tool === 'text') {
     const f = el('select', { onchange: e => { if (e.target.value === '+') { e.target.value = opt.font; $('#fontfile').click(); } else opt.font = e.target.value; } }, ...Object.keys(fonts).map(n => el('option', { value: n, textContent: n })), el('option', { value: '+', textContent: 'Abrir outra fonte…' })); f.value = opt.font; f.ariaLabel = 'Fonte';
-    const num = (l, k, title) => el('label', { title }, l, el('input', { type: 'number', min: .2, step: .5, value: opt[k], onchange: e => { opt[k] = Math.max(.2, +e.target.value || 1); e.target.value = opt[k]; } }));
+    const num = (l, k, title) => el('label', { title }, l, el('input', { type: 'number', min: 0, step: .5, value: opt[k], onchange: e => { opt[k] = Math.max(.2, +e.target.value || opt[k]); e.target.value = opt[k]; } }));
     box.append(el('textarea', { value: opt.text, ariaLabel: 'Texto', oninput: e => { opt.text = e.target.value; } }), el('div', { className: 'txt' }, f, el('div', { className: 'row' }, num('Tam.', 'tsize', 'Tamanho das letras em mm'), num('Prof.', 'theight', 'Profundidade em mm'))), check('Negativo', 'tneg'));
   } else box.append(el('span', { className: 'none', textContent: TOOLS[tool][3] }));
 }
@@ -845,15 +859,16 @@ const SHAPES = {
   Esfera: [() => standing(new THREE.SphereGeometry(10, 72, 48)), 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12c0 4 18 4 18 0'],
   Cone: [() => standing(new THREE.ConeGeometry(10, 20, 96)), 'M12 3l7 15c0 3-14 3-14 0z'],
   Anel: [() => new THREE.TorusGeometry(15, 2, 32, 120), 'M12 5C1 5 1 19 12 19S23 5 12 5zM12 9c-6 0-6 6 0 6s6-6 0-6z'],
-  Argola: [() => standing(new THREE.TorusGeometry(3.5, 1.2, 24, 64)), 'M12 3a4 4 0 100 8 4 4 0 000-8zM5 21c0-13 14-13 14 0z'],
+  Argola: [() => { const g = new THREE.TorusGeometry(3.5, 1.2, 24, 64), P = g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getZ(i) < -.9) P.setZ(i, -.9); return g; }, // deitada, com o lado de baixo plano para grudar na mesa
+    'M12 3a4 4 0 100 8 4 4 0 000-8zM5 21c0-13 14-13 14 0z'],
 };
-for (const [name, [make, d]] of Object.entries(SHAPES)) $('#shapes').append(aid(name === 'Argola' ? 'loop' : 'shape', el('button', { title: name === 'Argola' ? 'Argola para pendurar enfeites' : name, onclick: () => { const g = make(), n = g.index ? g.toNonIndexed() : g; place(name, MeshData.fromSoup(n.attributes.position.array)); } }, icon(d), name)));
+for (const [name, [make, d]] of Object.entries(SHAPES)) $('#shapes').append(aid(name === 'Argola' ? 'loop' : 'shape', el('button', { title: name === 'Argola' ? 'Argola para chaveiro ou enfeite' : name, onclick: () => { const g = make(), n = g.index ? g.toNonIndexed() : g; place(name, MeshData.fromSoup(n.attributes.position.array)); } }, icon(d), name)));
 // Galeria de formas, como a do Word
 const shapeOpt = { mode: 'full', size: 30, height: 3, edge: 2 };
 { const b = el('button', { id: 'morebtn', title: 'Todas as formas, como no Word', ariaExpanded: false, onclick: () => shapeMenu($('#gallery').hidden) }, icon('M4 4h7v7H4zM17 4l4 7h-8zM7.500 13.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM17 13l1.200 2.800 3 .300-2.300 2 .700 3-2.600-1.600-2.600 1.600.700-3-2.300-2 3-.300z'), 'Mais formas'); $('#shapes').append(b); }
 async function shapeIcons() { const mode = shapeOpt.mode; for (const b of document.querySelectorAll('#gallerylist button')) { const d = await shapeIcon(shapeOutline(b.def), mode); if (mode !== shapeOpt.mode) return; b.querySelector('path').setAttribute('d', d); } }
 function shapeForm() {
-  const num = (label, key, max) => { const i = el('input', { type: 'number', min: .2, max, step: .5, value: shapeOpt[key], onchange: () => { shapeOpt[key] = Math.min(max, Math.max(.2, +i.value || shapeOpt[key])); i.value = shapeOpt[key]; } }); return el('label', {}, label, i, 'mm'); };
+  const num = (label, key, max) => { const i = el('input', { type: 'number', min: 0, max, step: .5, value: shapeOpt[key], onchange: () => { shapeOpt[key] = Math.min(max, Math.max(.2, +i.value || shapeOpt[key])); i.value = shapeOpt[key]; } }); return el('label', {}, label, i, 'mm'); };
   const modes = el('div', { className: 'seg' }, ...[['full', 'Forma inteira'], ['line', 'Só o contorno']].map(([m, name]) => { const b = el('button', { textContent: name, onclick: () => { shapeOpt.mode = m; shapeForm(); shapeIcons(); } }); b.setAttribute('aria-pressed', shapeOpt.mode === m); return b; }));
   $('#galleryform').replaceChildren(modes, el('div', { className: 'nums' }, num('Tamanho', 'size', 1000), num('Altura', 'height', 500), num('Traço', 'edge', 100)));
 }
@@ -866,7 +881,7 @@ function shapeMenu(on) {
   const r = b.getBoundingClientRect(); m.style.top = r.bottom + 4 + 'px'; m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.maxHeight = innerHeight - r.bottom - 16 + 'px';
 }
 const addShape = (name, def) => run(async () => {
-  const { data, loose } = await shapeMesh(shapeOutline(def), shapeOpt.mode, shapeOpt.size, shapeOpt.height, shapeOpt.edge); shapeMenu(false); place(name, data);
+  const { data, loose } = await shapeMesh(shapeOutline(def), def.mm ? 'full' : shapeOpt.mode, def.mm?.[0] ?? shapeOpt.size, def.mm?.[1] ?? shapeOpt.height, shapeOpt.edge); shapeMenu(false); place(name, data);
   if (loose > 1) toast(`Esta forma tem ${loose} partes que não se encostam.`);
 });
 document.addEventListener('pointerdown', e => { if (!$('#gallery').hidden && !e.target.closest('#gallery,#morebtn')) shapeMenu(false); }, true);
@@ -1042,7 +1057,7 @@ addEventListener('drop', e => { e.preventDefault(); view.classList.remove('drop'
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || busy) return;
   if (b.dataset.act) ACT[b.dataset.act](); if (b.dataset.view) { if (drawing() && b.dataset.view !== 'top') setTool('select'); look(b.dataset.view); }
-  if (b.dataset.rot && sel.size) { const ax = [0, 0, 0], g = +$('#deg').value || 0; ax[b.dataset.rot] = 1; if (g) op(`Girar ${g}° em ${'XYZ'[b.dataset.rot]}:`, l => apply(l, about(middle(l), new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(...ax), g * Math.PI / 180)))); }
+  if (b.dataset.rot && sel.size) { const ax = [0, 0, 0], g = +$('#deg').value || 0; ax[b.dataset.rot] = 1; if (g) op(`Girar ${g}° em ${'XYZ'[b.dataset.rot]}:`, l => keepDown(l, () => apply(l, about(middle(l), new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(...ax), g * Math.PI / 180))))); }
 });
 addEventListener('keydown', e => {
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !['range', 'checkbox'].includes(e.target.type)) return;

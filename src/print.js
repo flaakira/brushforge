@@ -98,3 +98,43 @@ export const plans = (round, width) => { const k = round % 4, rnd = dice(round *
   { name: 'A. Perninhas', width: W([1, 1.15, .9, 1.25][k]), move: 0, turn: round, twin: round % 2 === 1 },
   { name: 'B. Aproximar', width: W([1, .9, 1.2, 1.1][k]), move: 1, lim: lim([.1, .065, .085, .045]), turn: round },
   { name: 'C. Mistura', width: W([1.25, 1.4, 1.1, 1.5][k]), move: [.5, .3, .7, .4][k], lim: lim([.05, .03, .07, .04]), turn: round, twin: round % 2 === 0 && round > 0 }]; };
+
+// ───────── Fundo inteiro com as linhas por cima ─────────
+// O desenho como ele é (M: linhas; pm: pixels por mm). Devolve L = linhas, com pelo menos 0,8 mm, e B = a silhueta inteira, com os vãos preenchidos e numa peça só. edge: borda do fundo em volta, em mm
+export function sheet({ w: w0, h: h0, M }, pm, edge) {
+  const wide = Math.max(w0, h0) * .04, pad = Math.ceil(Math.max(4 * pm, wide * 1.2) + edge * pm) + 3, w = w0 + pad * 2, h = h0 + pad * 2, L = new Uint8Array(w * h), grow = (m, r) => (r > 0 ? fat(m, w, h, r) : m), fill = m => { const { of, list } = islands(not(m), w, h, false), out = of[0]; return list.length < 2 ? m.slice() : Uint8Array.from(of, v => (v === out ? 0 : 1)); };
+  for (let y = 0; y < h0; y++) L.set(M.subarray(y * w0, (y + 1) * w0), (y + pad) * w + pad); for (const c of islands(L, w, h).list) if (c.px.length < .15 * pm * pm) for (const i of c.px) L[i] = 0; if (!L.some(v => v)) return null;
+  const S = bones(L, w, h), f4 = fat(S, w, h, .4 * pm), K = L.map((v, i) => v | f4[i]), B = fill(K); // o fundo acaba no traço: só as linhas e o que elas cercam
+  let area = 0; for (const v of B) area += v;
+  for (const f of [.25, .5, .75, 1]) { // contorno aberto: fecha o vão (até uns 8% do desenho) e enche o miolo, se ele for grande ou comprido; reentrância pequena do contorno é lado de fora
+    const r = wide * f, full = fill(grow(K, r)), G = not(grow(not(full), r)), gap = 4 * r * r;
+    for (const { px } of islands(G.map((v, i) => (v && !B[i] ? 1 : 0)), w, h, false).list) {
+      if (px.length < 5 * gap) continue; let a = w, b = 0, d = h, e = 0; for (const i of px) { const x = i % w, y = (i - x) / w; a = Math.min(a, x); b = Math.max(b, x); d = Math.min(d, y); e = Math.max(e, y); }
+      if (px.length > .04 * area || ((b - a) ** 2 + (e - d) ** 2) / px.length > 8) for (const i of px) B[i] = 1;
+    }
+  }
+  B.set(fill(B));
+  for (let t = 0; t < 40; t++) { const { list, of } = islands(B, w, h, false); if (list.length < 2) break; const main = list.reduce((a, c) => (c.px.length > a.px.length ? c : a)), { D, F } = near(Uint8Array.from(of, k => (k === main.id ? 1 : 0)), w, h), c = list.filter(c => c !== main).map(c => c.px.reduce((a, b) => (D[b] < D[a] ? b : a))).reduce((a, b) => (D[b] < D[a] ? b : a)); stroke(B, w, h, c, F[c], pm); } // partes soltas: uma ponte de 2 mm
+  return { w, h, pad, L: K, B: grow(B, edge * pm) };
+}
+
+// ───────── Argola para chaveiro ─────────
+// S: silhueta; hole: furo em mm; ang: lado em que ela fica, visto do centro de massa (radianos, y para baixo). A argola sai por esse lado até o furo ficar livre, e um pescoço a prende na borda.
+// spot: em vez do lado, o ponto escolhido, em mm a partir do centro de massa; a argola vai para a borda mais perto dele
+// Devolve tudo numa grade com "p" pixels a mais de cada lado: ring (só o que passa da silhueta), hole e touch (o pixel da silhueta, na grade antiga, onde ela encosta)
+export const LOOP = 2.5; // largura da argola em volta do furo, em mm
+export const pad = (m, w, h, p, fill = 0) => { const W = w + p * 2, o = new m.constructor(W * (h + p * 2)).fill(fill); for (let y = 0; y < h; y++) o.set(m.subarray(y * w, (y + 1) * w), (y + p) * W + p); return o; };
+export function hang(S0, w0, h0, pm, hole, ang, spot) {
+  const r = hole / 2 * pm, R = r + LOOP * pm, p = Math.ceil(R * 2 + 2 * pm) + 2, w = w0 + p * 2, h = h0 + p * 2, S = pad(S0, w0, h0, p); let n = 0, mx = 0, my = 0; S.forEach((v, i) => { if (v) { n++; mx += i % w; my += Math.floor(i / w); } }); if (!n) return null; mx /= n; my /= n;
+  if (spot) ang = Math.atan2(spot[1], spot[0]); const { D, F } = near(S, w, h), ux = Math.cos(ang), uy = Math.sin(ang), on = (x, y) => x >= 0 && y >= 0 && x < w && y < h, at = (x, y) => Math.round(y) * w + Math.round(x), free = r + .4 * pm; let x = mx, y = my, hit = false;
+  if (spot) { hit = true; x = Math.max(0, Math.min(w - 1, mx + spot[0] * pm)); y = Math.max(0, Math.min(h - 1, my + spot[1] * pm)); const i = at(x, y), d = Math.sqrt(D[i]); if (d > free) { const k = (d - free) / d; x += (F[i] % w - x) * k; y += (Math.floor(F[i] / w) - y) * k; } }
+  for (let t = Math.hypot(w, h); t >= 0 && !spot; t--) { const X = Math.round(mx + ux * t), Y = Math.round(my + uy * t); if (on(X, Y) && S[Y * w + X]) { x = X; y = Y; hit = true; break; } }
+  if (!hit) { let best = -Infinity; S.forEach((v, i) => { if (!v) return; const X = i % w, Y = Math.floor(i / w), d = X * ux + Y * uy; if (d > best) { best = d; x = X; y = Y; } }); }
+  while (on(x + ux, y + uy) && D[at(x, y)] < free * free) { x += ux * .5; y += uy * .5; }
+  const f = F[at(x, y)], fx = f % w, fy = Math.floor(f / w), d = Math.hypot(fx - x, fy - y) || 1, vx = (fx - x) / d, vy = (fy - y) / d, ring = new Uint8Array(w * h), gap = new Uint8Array(w * h), half = Math.min(R, Math.max(2.2 * pm, r * .8));
+  for (let Y = Math.max(0, Math.floor(y - R * 2 - 5 * pm)); Y < Math.min(h, y + R * 2 + 5 * pm); Y++) for (let X = Math.max(0, Math.floor(x - R * 2 - 5 * pm)); X < Math.min(w, x + R * 2 + 5 * pm); X++) {
+    const a = X - x, b = Y - y, q = Math.hypot(a, b), i = Y * w + X; if (q < r) { gap[i] = 1; continue; } if (S[i]) continue; const t = a * vx + b * vy, s = Math.abs(a * vy - b * vx); if (q <= R || t > 0 && t < d + 3 * pm && s <= half) ring[i] = 1;
+  }
+  for (const c of islands(ring, w, h, false).list.sort((a, b) => b.px.length - a.px.length).slice(1)) for (const i of c.px) ring[i] = 0; // sobras do pescoço do outro lado de um traço
+  return { w, h, p, ring, hole: gap, touch: (fy - p) * w0 + fx - p, x, y, R, mx, my };
+}

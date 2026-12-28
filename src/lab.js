@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { Notice } from './mesh.js';
-import { combine, colorLayers, touching } from './solid.js';
+import { combine, colorLayers, sheetSolid, touching } from './solid.js';
+import { ink } from './gyro.js';
 import { loadImage, flatten, contour, without, toHex } from './image.js';
-import { model, plans } from './print.js';
+import { model, plans, sheet, islands, hang, pad } from './print.js';
 import { tr } from './i18n.js';
 import { gyroPanel } from './gyrolab.js';
 import { photograph, soupOf, beyond, rims } from './shots.js';
@@ -15,7 +16,9 @@ export function startLab(A) {
   const { $, el, run, step, op, add, bounds, apply, move, selected, live, toast, setTool, fit, colorIndex, cutPiece, scene, draw, triInfo } = A;
   const box = el('aside', { id: 'labbox', hidden: true }); $('#checks').before(box); // aba na lateral direita, como as outras
   let open = null, leave = null, api = {};
-  const cfg = { img: { n: 4, bg: 'out', size: 80, h: 3, up: 'flat', plate: 0, one: true, line: 1.6, trace: mem.get('paint3dTrace') === 'own' ? 'own' : 'even' } };
+  const cfg = { img: { n: 4, bg: 'out', size: 80, h: 3, up: 'flat', plate: 0, one: true, style: 'colors', level: 5, edge: 0, white: 2.4, black: .6, loop: 'no', hole: 5, spot: null, loopInk: 'black', faces: 'front', line: 1.6, trace: mem.get('paint3dTrace') === 'own' ? 'own' : 'even' } };
+  const SHEET = 'paint3dSheet'; try { const k = JSON.parse(mem.get(SHEET)) || {}, ok = v => Number.isFinite(v) && v >= .2 && v <= 100; if (k.style === 'sheet') cfg.img.style = 'sheet'; if (ok(k.white)) cfg.img.white = k.white; if (ok(k.black)) cfg.img.black = k.black; } catch { /* vale o padrão */ } // último estilo e alturas usados
+  const keepSheet = () => { const { style, white, black } = cfg.img; mem.set(SHEET, JSON.stringify({ style, white, black })); };
   // ── Peças da tela ──
   const num = (o, k, label, unit, min, max, st, after) => { const i = el('input', { type: 'number', min, max, step: st, value: o[k], onchange: () => { const v = +i.value; o[k] = i.value !== '' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : o[k]; i.value = o[k]; after?.(); } }); return el('label', {}, el('span', { textContent: label }), i, el('i', { textContent: unit })); };
   const list = (o, k, label, items, after) => { const s = el('select', { onchange: () => { o[k] = s.value; after?.(); } }, ...items.map(([v, n]) => el('option', { value: v, textContent: n }))); s.value = o[k]; return el('label', {}, el('span', { textContent: label }), s); };
@@ -45,7 +48,7 @@ export function startLab(A) {
 
   // ── 1. Imagem vira peça ──
   // off: cores vazadas; wiped: partes apagadas na prévia (para desfazer); rounds: grupos de 3 modelos já gerados; made: o que esta imagem pôs na mesa
-  let pic = null, flat = null, picName = '', off = new Set(), wiped = [], rounds = [], seen = 0, made = null;
+  let pic = null, flat = null, picName = '', off = new Set(), wiped = [], rounds = [], seen = 0, made = null, lines = null, rubbed = []; // lines e rubbed: as linhas do estilo com fundo branco, e o que foi apagado nelas
   const sameSpot = l => l.every(o => o.frame.elements.every((v, i) => Math.abs(v - l[0].frame.elements[i]) < 1e-6));
   const onTable = () => { const l = made ? live(made.ids) : []; return made && l.length === made.ids.length && l.every(o => made.nt.includes(o.data.nt)) && sameSpot(l) ? l : null; }; // continua na mesa e não foi cortada nem combinada
   function put(items, kind, label) { // troca a peça que esta imagem já tinha posto na mesa, no mesmo lugar; se ela mudou, cria outra ao lado
@@ -54,9 +57,15 @@ export function startLab(A) {
     }
     if (!old || made.kind !== kind) A.fit(); const l = A.objs.filter(o => A.sel.has(o.id)); made = { ids: l.map(o => o.id), nt: l.map(o => o.data.nt), kind };
   }
+  const SIDES = { t: -Math.PI / 2, l: Math.PI, r: 0, b: Math.PI / 2 }, turn = () => SIDES[cfg.img.loop] ?? SIDES.t, free = () => (cfg.img.loop === 'free' ? cfg.img.spot : null); // lado da argola para chaveiro
+  const scaleOf = map => { let x0 = map.w, x1 = 0, y0 = map.h, y1 = 0; map.label.forEach((k, i) => { if (k < 0) return; const x = i % map.w, y = Math.floor(i / map.w); x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }); return x1 > x0 ? cfg.img.size / Math.max(x1 - x0, y1 - y0) : 0; }; // mm por pixel
+  function looped(map, mm, up) { // mapa de cores com a argola, na cor da parte em que ela encosta
+    const H = cfg.img.loop !== 'no' && mm ? hang(Uint8Array.from(map.label, k => (k < 0 ? 0 : 1)), map.w, map.h, 1 / mm, cfg.img.hole, turn(), free()) : null; if (!H) return { map, H: null }; const label = pad(map.label, map.w, map.h, H.p, -1), k = up === 'steps' ? map.colors.length - 1 : map.label[H.touch]; H.ring.forEach((v, i) => { if (v) label[i] = k; }); return { map: { ...map, w: H.w, h: H.h, label }, H };
+  }
   async function solidOf(map, plate, up, holes) { // mapa de cores → peças 3D
-    const c = cfg.img; let x0 = map.w, x1 = 0, y0 = map.h, y1 = 0; map.label.forEach((k, i) => { if (k < 0) return; const x = i % map.w, y = Math.floor(i / map.w); x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }); if (x1 <= x0) throw new Notice('Não sobrou nada para criar. Traga de volta alguma cor.');
-    const mm = c.size / Math.max(x1 - x0, y1 - y0), n = map.colors.length, r = await colorLayers(map.colors.map((_, k) => contour(map, k, mm)), map.colors.map((_, k) => (up === 'steps' ? c.h * (k + 1) / n : c.h)), plate, 2, .3, holes ? contour(holes, 0, mm) : []), hex = map.colors.map(toHex);
+    const c = cfg.img, mm = scaleOf(map); if (!mm) throw new Notice('Não sobrou nada para criar. Traga de volta alguma cor.');
+    const L = looped(map, mm, up); if (L.H) { map = L.map; const all = holes ? pad(holes.label, holes.w, holes.h, L.H.p, -1) : new Int8Array(map.w * map.h).fill(-1); if (plate) L.H.hole.forEach((v, i) => { if (v) all[i] = 0; }); holes = holes || plate ? { ...map, label: all } : null; }
+    const n = map.colors.length, r = await colorLayers(map.colors.map((_, k) => contour(map, k, mm)), map.colors.map((_, k) => (up === 'steps' ? c.h * (k + 1) / n : c.h)), plate, 2, .3, holes ? contour(holes, 0, mm) : []), hex = map.colors.map(toHex);
     let items = r.layers.map((data, k) => data && { name: `${picName} ${hex[k]}`, data, hex: hex[k] }).filter(Boolean); if (!items.length) throw new Notice('Os desenhos ficaram pequenos demais. Aumente o tamanho.');
     if (r.plate) items.push({ name: `${picName} ${tr('placa')}`, data: r.plate, hex: items[0].hex }); for (const x of items) x.base = colorIndex(x.hex); if (c.one && items.length > 1) items = await join(items, picName); else if (items.length === 1) items[0].name = picName; return items;
   }
@@ -70,20 +79,49 @@ export function startLab(A) {
     return order.map((m, i) => { const fav = most(l.filter(v => v.m === m).map(v => v.r))[0] ?? 0, r = !round ? fav : round <= fav ? round - 1 : round; return { ...plans(r, width).find(p => p.name[0] === m), r, uses: i ? 0 : l.filter(v => v.m === m).length }; });
   }
   function imagePanel() {
-    const c = cfg.img, cv = el('canvas', { width: 1, height: 1, title: 'Clique numa parte para apagar' }), chips = el('div', { className: 'chips holes' }), info = note(''), make = go('Criar peça 3D', () => run(build)), back = go('Desfazer o que apaguei', () => { flat.label = wiped.pop(); changed(); }, ''), file = el('input', { type: 'file', accept: '.png,.jpg,.jpeg,.webp,.svg', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) run(() => read(f)); } });
+    const c = cfg.img, cv = el('canvas', { width: 1, height: 1, title: 'Clique numa parte para apagar' }), chips = el('div', { className: 'chips holes' }), info = note(''), make = go('Criar peça 3D', () => run(build)), sheeted = () => c.style === 'sheet', back = go('Desfazer o que apaguei', () => { if (sheeted()) lines.M = rubbed.pop(); else flat.label = wiped.pop(); changed(); }, ''), file = el('input', { type: 'file', accept: '.png,.jpg,.jpeg,.webp,.svg', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) run(() => read(f)); } });
     const cards = el('div', { className: 'cards' }), nav = el('div', { className: 'trio' }), gen = go('Gerar 3 modelos', () => run(more)); gen.classList.add('gen');
     leave = () => box.classList.remove('wide');
     const paint = (canvas, map, tint) => { canvas.width = map.w; canvas.height = map.h; const g = canvas.getContext('2d'), im = g.createImageData(map.w, map.h); map.label.forEach((k, i) => { if (k >= 0) { im.data.set(tint?.[i] ? [255, 120, 20] : map.colors[k], i * 4); im.data[i * 4 + 3] = 255; } }); g.putImageData(im, 0, 0); };
+    // Fundo branco com as linhas por cima: desenho pronto no tamanho pedido. mm: tamanho de um pixel
+    const artOf = () => { if (!lines) return null; const long = (m, w) => { let a = w, b = -1, d = 1e9, e = -1; for (let i = 0; i < m.length; i++) if (m[i]) { const x = i % w, y = (i - x) / w; if (x < a) a = x; if (x > b) b = x; if (y < d) d = y; if (y > e) e = y; } return Math.max(b - a, e - d) + 1; }, n = long(lines.M, lines.w), s = n > 0 && sheet(lines, n / Math.max(c.size * .5, c.size - 2 * c.edge - .3), c.edge); if (!s) return s; const mm = c.size / long(s.B, s.w), H = c.loop !== 'no' && hang(s.B, s.w, s.h, 1 / mm, c.hole, turn(), free()); if (!H) return { ...s, mm };
+      const B = pad(s.B, s.w, s.h, H.p), L = pad(s.L, s.w, s.h, H.p), dark = c.loopInk === 'black'; H.ring.forEach((v, i) => { if (v) { B[i] = 1; if (dark) L[i] = 1; } }); return { ...s, w: H.w, h: H.h, pad: s.pad + H.p, B, L, mm, H, tall: dark ? null : H.ring }; };
+    let grip = null; // argola na prévia, em pixels dela
+    const drawSheet = () => {
+      const s = artOf(); make.disabled = !s; back.hidden = !rubbed.length; chips.replaceChildren(); drawCards(); if (!s) { cv.width = cv.height = 1; info.textContent = pic ? 'Não encontrei linhas. Aumente “Quanto do desenho entra”.' : ''; return; } const all = { w: s.w, h: s.h, colors: [[255, 255, 255], [27, 27, 27], [165, 172, 182]], label: Int8Array.from(s.B, (v, i) => (!v ? -1 : s.L[i] ? 1 : s.B[i - 2] && s.B[i + 2] && s.B[i - 2 * s.w] && s.B[i + 2 * s.w] ? 0 : 2)) }; let x0 = s.w, x1 = 0, y0 = s.h, y1 = 0; s.B.forEach((v, i) => { if (!v) return; const x = i % s.w, y = Math.floor(i / s.w); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+      x0 = Math.max(0, x0 - 8); y0 = Math.max(0, y0 - 8); const w = Math.min(s.w, x1 + 9) - x0, h = Math.min(s.h, y1 + 9) - y0, label = new Int8Array(w * h); for (let y = 0; y < h; y++) label.set(all.label.subarray((y + y0) * s.w + x0, (y + y0) * s.w + x0 + w), y * w); cv.from = [x0 - s.pad, y0 - s.pad]; grip = s.H && { ...s.H, x: s.H.x - x0, y: s.H.y - y0, mx: s.H.mx - x0, my: s.H.my - y0, mm: s.mm }; // só a parte com desenho
+      paint(cv, { ...all, w, h, label }); info.textContent = 'O fundo segura tudo, então nada fica solto. Clique numa linha para apagar.';
+    };
     function draw() {
-      make.disabled = gen.disabled = !flat; back.hidden = !wiped.length; chips.replaceChildren(); if (!flat) { cv.width = cv.height = 1; if (pic) info.textContent = 'Não sobrou nada depois de tirar o fundo. Mude a opção do fundo.'; return drawCards(); }
-      paint(cv, without(flat, off)); flat.colors.forEach((q, k) => { const b = el('button', { title: off.has(k) ? 'Trazer esta cor de volta' : 'Vazar esta cor', ariaLabel: `Cor da imagem ${toHex(q)}`, onclick: () => { if (A.busy) return; if (off.has(k)) off.delete(k); else if (off.size + 1 < flat.colors.length) off.add(k); else return toast('Pelo menos uma cor precisa ficar.', true); changed(); } }); b.style.background = toHex(q); b.setAttribute('aria-pressed', off.has(k)); chips.append(b); });
+      grip = null; if (sheeted()) return drawSheet();
+      make.disabled = gen.disabled = !flat;  back.hidden = !wiped.length; chips.replaceChildren(); if (!flat) { cv.width = cv.height = 1; if (pic) info.textContent = 'Não sobrou nada depois de tirar o fundo. Mude a opção do fundo.'; return drawCards(); }
+      const seen = without(flat, off), { map, H } = looped(seen, scaleOf(seen)); cv.from = [0, 0]; if (!H) paint(cv, seen); else { // o quadro da imagem mais a argola
+        let x0 = H.p, x1 = H.p + flat.w, y0 = H.p, y1 = H.p + flat.h; x0 = Math.max(0, Math.floor(Math.min(x0, H.x - H.R - 3))); x1 = Math.min(H.w, Math.ceil(Math.max(x1, H.x + H.R + 3))); y0 = Math.max(0, Math.floor(Math.min(y0, H.y - H.R - 3))); y1 = Math.min(H.h, Math.ceil(Math.max(y1, H.y + H.R + 3)));
+        const w = x1 - x0, h = y1 - y0, label = new Int8Array(w * h); for (let y = 0; y < h; y++) label.set(map.label.subarray((y + y0) * H.w + x0, (y + y0) * H.w + x1), y * w); paint(cv, { ...map, w, h, label }); cv.from = [x0 - H.p, y0 - H.p]; grip = { ...H, x: H.x - x0, y: H.y - y0, mx: H.mx - x0, my: H.my - y0, mm: scaleOf(seen) };
+      }
+      flat.colors.forEach((q, k) => { const b = el('button', { title: off.has(k) ? 'Trazer esta cor de volta' : 'Vazar esta cor', ariaLabel: `Cor da imagem ${toHex(q)}`, onclick: () => { if (A.busy) return; if (off.has(k)) off.delete(k); else if (off.size + 1 < flat.colors.length) off.add(k); else return toast('Pelo menos uma cor precisa ficar.', true); changed(); } }); b.style.background = toHex(q); b.setAttribute('aria-pressed', off.has(k)); chips.append(b); });
       info.textContent = off.size ? 'As cores com risco viraram vazio. Clique de novo para trazer de volta.' : 'Clique numa cor para vazar. Clique no desenho para apagar uma parte.'; drawCards();
     }
     function changed() { rounds = []; draw(); const on = onTable(); if (on && made.kind === 'plain') run(build); else if (on) toast('Prévia atualizada. Gere 3 modelos de novo para trocar a peça da mesa.'); } // a peça da mesa acompanha
-    const reset = () => { off = new Set(); wiped = []; rounds = []; flat = pic && flatten(pic, c.n, c.bg); draw(); };
-    cv.onclick = e => { if (!flat || A.busy) return; const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * flat.w), y = Math.floor((e.clientY - b.top) / b.height * flat.h), s = y * flat.w + x, k = flat.label[s]; if (!(k >= 0) || off.has(k)) return; wiped.push(flat.label); const L = flat.label = flat.label.slice(), q = [s]; L[s] = -1; while (q.length) { const i = q.pop(), X = i % flat.w; for (const j of [X ? i - 1 : -1, X < flat.w - 1 ? i + 1 : -1, i - flat.w, i + flat.w]) if (j >= 0 && j < L.length && L[j] === k) { L[j] = -1; q.push(j); } } if (!without(flat, off).label.some(v => v >= 0)) { flat.label = wiped.pop(); return toast('Essa é a última parte. Ela precisa ficar.', true); } changed(); };
+    const reset = () => { off = new Set(); wiped = []; rubbed = []; rounds = []; lines = pic && ink(pic, c.level, 'dark'); flat = pic && flatten(pic, c.n, c.bg); draw(); };
+    const rub = e => { // apaga a linha clicada, com tudo o que está ligado a ela
+      if (!lines || A.busy) return; const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * cv.width) + cv.from[0], y = Math.floor((e.clientY - b.top) / b.height * cv.height) + cv.from[1], { list } = islands(lines.M, lines.w, lines.h); let hit = null, far = Math.max(6, cv.width * .025) ** 2; for (const l of list) for (const i of l.px) { const d = (i % lines.w - x) ** 2 + (Math.floor(i / lines.w) - y) ** 2; if (d < far) { far = d; hit = l; } }
+      if (!hit) return; const M = lines.M.slice(); for (const i of hit.px) M[i] = 0; if (!M.some(v => v)) return toast('Essa é a última parte. Ela precisa ficar.', true); rubbed.push(lines.M); lines.M = M; changed();
+    };
+    // Arrastar a argola em volta do desenho
+    let pull = null, pulled = false; const spotIn = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * cv.width, (e.clientY - b.top) / b.height * cv.height]; };
+    cv.onpointerdown = e => { pulled = false; if (!grip || A.busy || e.button) return; const [x, y] = spotIn(e); if (Math.hypot(x - grip.x, y - grip.y) > grip.R * 1.15) return; cv.setPointerCapture(e.pointerId); pull = { ...grip, img: cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), spot: null }; pulled = true; };
+    cv.onpointermove = e => { const [x, y] = spotIn(e); if (!pull) { cv.style.cursor = grip && Math.hypot(x - grip.x, y - grip.y) <= grip.R * 1.15 ? 'grab' : ''; return; } pull.spot = [(x - pull.mx) * pull.mm, (y - pull.my) * pull.mm]; const g = cv.getContext('2d'); g.putImageData(pull.img, 0, 0); g.strokeStyle = '#ff7814'; g.lineWidth = pull.R * .5; g.beginPath(); g.arc(x, y, pull.R * .75, 0, 7); g.stroke(); };
+    cv.onpointerup = cv.onpointercancel = () => { if (!pull) return; const { spot } = pull; pull = null; if (!spot) return; c.spot = spot; c.loop = 'free'; where.querySelector('select').value = 'free'; hung(); };
+    const hung = () => { loopMood(); draw(); if (!A.busy && onTable()) { if (made.kind === 'plain') run(build); else cards.querySelector('[aria-pressed=true]')?.click(); } }; // a peça da mesa acompanha
+    cv.onclick = e => { if (pulled) { pulled = false; return; } if (sheeted()) return rub(e); if (!flat || A.busy) return; const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * cv.width) + cv.from[0], y = Math.floor((e.clientY - b.top) / b.height * cv.height) + cv.from[1], s = y * flat.w + x, k = x < 0 || y < 0 || x >= flat.w || y >= flat.h ? -1 : flat.label[s]; if (!(k >= 0) || off.has(k)) return; wiped.push(flat.label); const L = flat.label = flat.label.slice(), q = [s]; L[s] = -1; while (q.length) { const i = q.pop(), X = i % flat.w; for (const j of [X ? i - 1 : -1, X < flat.w - 1 ? i + 1 : -1, i - flat.w, i + flat.w]) if (j >= 0 && j < L.length && L[j] === k) { L[j] = -1; q.push(j); } } if (!without(flat, off).label.some(v => v >= 0)) { flat.label = wiped.pop(); return toast('Essa é a última parte. Ela precisa ficar.', true); } changed(); };
     async function read(f) { let p; try { p = await loadImage(f); } catch { throw new Notice('Não consegui abrir essa imagem. Use PNG, JPG, WEBP ou SVG.'); } pic = p; made = null; voted = false; picName = f.name.replace(/\.[^.]+$/, ''); reset(); }
+    async function buildSheet() {
+      const s = artOf(); if (!s) throw new Notice('Não encontrei linhas. Aumente “Quanto do desenho entra”.'); const side = m => contour({ w: s.w, h: s.h, label: Int8Array.from(m, v => (v ? 0 : -1)) }, 0, s.mm), r = await sheetSolid(side(s.B), side(s.L), c.white, c.black, c.faces === 'both', s.tall ? side(s.tall) : []); if (!r) throw new Notice('Os desenhos ficaram pequenos demais. Aumente o tamanho.');
+      put(await join([{ data: r.base, base: colorIndex('#f4f4f2') }, { data: r.lines, base: colorIndex('#1b1b1b') }], picName), 'plain', `Imagem ${picName}`); toast('Pronto, numa peça só. Para trocar uma cor, use o Balde.');
+    }
     async function build() {
+      if (sheeted()) return buildSheet();
       const holes = off.size ? { ...flat, label: flat.label.map(k => (off.has(k) ? 0 : -1)) } : null, items = await solidOf(without(flat, off), c.plate, c.up, holes), parts = items.length === 1 ? items[0].data.parts().n : 0; put(items, 'plain', off.size ? `Imagem ${picName} vazada` : `Imagem ${picName}`);
       toast(parts > 1 ? `Pronto, mas há ${parts} partes que não se encostam. Use “Gerar 3 modelos” para ligar tudo.` : 'Pronto. Clique nas cores para vazar.');
     }
@@ -104,10 +142,13 @@ export function startLab(A) {
     const fresh = () => { if (rounds.length) { rounds = []; drawCards(); } }; api.readImage = read; api.models = () => rounds; setTimeout(draw);
     const thick = num(c, 'line', '', 'mm', 1.2, 10, .1, fresh), hint = note(''); // o que já foi gerado continua na tela; a escolha vale para os próximos
     const traced = () => { const own = c.trace === 'own'; mem.set('paint3dTrace', c.trace); thick.firstChild.textContent = own ? 'Espessura das perninhas' : 'Espessura do traço'; hint.textContent = own ? 'Cada traço fica com o diâmetro do desenho. Só o que é fino demais para imprimir engrossa até 1 mm.' : 'Todos os traços ficam com esta espessura. Com mais de uma cor, vale o traço do desenho.'; if (rounds.length && ready) toast('Vale para os próximos modelos. Clique em “Atualizar”.'); }; let ready = false; traced(); ready = true;
-    return [note('Funciona melhor com logos e desenhos de poucas cores. Foto comum não fica boa.'), go('Escolher imagem…', () => file.click(), ''), file, cv, back, chips, info,
-      list(c, 'bg', 'Fundo', [['out', 'Tirar em volta'], ['all', 'Tirar em tudo'], ['keep', 'Manter']], reset), num(c, 'n', 'Máximo de cores', '', 1, 8, 1, () => { c.n = Math.round(c.n); reset(); }), num(c, 'size', 'Tamanho', 'mm', 5, 1000, 5, fresh), num(c, 'h', 'Altura', 'mm', .2, 100, .2),
-      list(c, 'up', 'Relevo', [['flat', 'Tudo na mesma altura'], ['steps', 'Cada cor num degrau']]), num(c, 'plate', 'Placa embaixo', 'mm', 0, 20, .2), tick(c, 'one', 'Juntar numa peça só, pintada'), make,
-      el('b', { textContent: 'Preparar para impressão' }), note('Liga as partes soltas para sair uma peça só. As perninhas aparecem em laranja na prévia.'), list(c, 'trace', 'Diâmetro do traço', [['even', 'Todos iguais'], ['own', 'Como no desenho']], traced), thick, hint, gen, cards, nav];
+    const total = note(''), sum = () => { total.textContent = `Altura total: ${+(c.white + c.black).toFixed(2)} mm`; keepSheet(); }, redraw = () => { if (sheeted() || c.loop !== 'no') draw(); }, only = { colors: [num(c, 'h', 'Altura', 'mm', .2, 100, .2), list(c, 'bg', 'Fundo', [['out', 'Tirar em volta'], ['all', 'Tirar em tudo'], ['keep', 'Manter']], reset), num(c, 'n', 'Máximo de cores', '', 1, 8, 1, () => { c.n = Math.round(c.n); reset(); }), list(c, 'up', 'Relevo', [['flat', 'Tudo na mesma altura'], ['steps', 'Cada cor num degrau']]), num(c, 'plate', 'Placa embaixo', 'mm', 0, 20, .2), tick(c, 'one', 'Juntar numa peça só, pintada'), el('b', { textContent: 'Preparar para impressão' }), note('Liga as partes soltas para sair uma peça só. As perninhas aparecem em laranja na prévia.'), list(c, 'trace', 'Diâmetro do traço', [['even', 'Todos iguais'], ['own', 'Como no desenho']], traced), thick, hint, gen, cards, nav],
+      sheet: [num(c, 'white', 'Altura do branco', 'mm', .2, 100, .1, () => sum()), num(c, 'black', 'Altura do preto', 'mm', .2, 100, .1, () => sum()), total, num(c, 'edge', 'Borda branca em volta', 'mm', 0, 20, .5, redraw), list(c, 'faces', 'Lado das linhas', [['front', 'Só na frente'], ['both', 'Na frente e atrás']]), num(c, 'level', 'Quanto do desenho entra', '1–9', 1, 9, 1, () => { lines = pic && ink(pic, c.level, 'dark'); rubbed = []; redraw(); })] }, [tall, bgs, many, relief, plate, one, ...prep] = only.colors, [white, black, , border, faces, level] = only.sheet;
+    const where = list(c, 'loop', 'Argola para chaveiro', [['no', 'Sem argola'], ['t', 'Em cima'], ['l', 'À esquerda'], ['r', 'À direita'], ['b', 'Embaixo'], ['free', 'Onde eu arrastar']], () => hung()), bore = num(c, 'hole', 'Furo da argola', 'mm', 2, 30, .5, () => hung()), loopInk = list(c, 'loopInk', 'Cor da argola', [['black', 'Preta'], ['white', 'Branca']], () => hung()), tip = note('Para mudar de lugar, arraste a argola na prévia.');
+    const loopMood = () => { bore.hidden = tip.hidden = c.loop === 'no'; loopInk.hidden = c.loop === 'no' || !sheeted(); };
+    const mood = () => { loopMood(); for (const k in only) for (const e of only[k]) e.hidden = k !== c.style; cv.classList.toggle('sheet', sheeted()); cv.title = sheeted() ? 'Clique numa linha para apagar' : 'Clique numa parte para apagar'; }, style = list(c, 'style', 'Estilo da peça', [['colors', 'Cores da imagem'], ['sheet', 'Fundo branco, linhas pretas']], () => { rounds = []; keepSheet(); mood(); draw(); }); mood(); sum();
+    return [note('Funciona melhor com logos e desenhos de poucas cores. Foto comum não fica boa.'), go('Escolher imagem…', () => file.click(), ''), file, style, cv, back, chips, info,
+      bgs, many, num(c, 'size', 'Tamanho', 'mm', 5, 1000, 5, () => { fresh(); redraw(); }), where, tip, bore, loopInk, tall, white, black, total, border, faces, level, relief, plate, one, make, ...prep];
   }
 
   // ── 2. Conferir antes de imprimir ──

@@ -245,6 +245,15 @@ export const colorLayers = (levels, heights, plate, margin, minArea, holes = [])
   return { layers: out, plate: floor && !floor.isEmpty() && fromSolid(keep(floor.extrude(plate))) };
 });
 
+// Imagem em duas cores: o fundo, inteiro, com "white" mm, e as linhas em cima dele, com "black" mm. both: linhas também na face de baixo, embutidas no fundo até a metade dele. loop: argola branca, que vai até o alto da peça
+export const sheetSolid = (base, lines, white, black, both, loop = []) => lot(keep => {
+  const flat = (p, min) => { const l = keep(keep(wasm.CrossSection.evenOdd(p)).simplify(.02)).decompose().map(keep).filter(c => c.area() > min); return l.length ? keep(wasm.CrossSection.union(l)) : null; }, up = (c, z, d) => keep(keep(c.extrude(d)).translate(0, 0, z));
+  const B = flat(base, .3), L0 = B && flat(lines, .1), L = L0 && keep(L0.intersect(B)); if (!L || L.isEmpty()) return null;
+  const low = Math.min(black, white / 2), ink = up(L, white, black);
+  let body = both ? keep(up(B, low, white - low).add(up(keep(B.subtract(L)), 0, low))) : up(B, 0, white); const T0 = loop.length && flat(loop, .3), T = T0 && keep(T0.subtract(L)); if (T && !T.isEmpty()) body = keep(body.add(up(T, white, black)));
+  return { base: fromSolid(body), lines: fromSolid(both ? keep(ink.add(up(L, 0, low))) : ink) };
+});
+
 // Conferência: junta as peças que se encostam e devolve cada conjunto já unido
 export const touching = list => lot(keep => {
   const bad = [], ok = []; for (const [i, o] of list.entries()) { try { ok.push({ i, s: keep(toSolid(o, false)) }); } catch (e) { if (!(e instanceof Notice)) throw e; bad.push(i); } }
@@ -256,23 +265,26 @@ export const touching = list => lot(keep => {
 
 // ───────── Enfeite giratório ─────────
 // Medidas em mm, com o centro dos anéis em (0, 0) e a base em z = 0. Os três anéis giram no mesmo eixo vertical (y).
-export const GYRO = { h: 4, inner: 27.2, wide: 4, gap: .4, bevel: .4, free: .3, hook: [42.96, 4, 1.6] };
-// Pino com trava: pescoço de 1,3 mm e ponta de 2,2 mm de raio (cortada rente à base, para nascer apoiada na mesa), dentro de um furo com entrada de 1,6 mm. A ponta não passa pela entrada, então o anel não escapa.
+export const GYRO = { h: 4, inner: 27.2, wide: 4, gap: .4, bevel: .6, hook: [42.96, 4, 1.6] };
+// Junta entre os anéis: um cone de 45° dentro de um furo também em cone, com 0,23 mm de folga em toda a volta. Medidas do gyro original (cone de 1,2 mm) com 0,1 mm a mais no cone e no furo: segura um pouco mais e gira igual.
+// Uma versão anterior tinha ponta larga com pescoço fino: apertava e quebrava depois de girar algumas vezes.
 // Cada ponto: [raio, distância a partir da face de fora do anel de dentro]
-const PIN = [[0, -1], [1.3, -1], [1.3, .9], [2.2, 1.7], [2.2, 2], [1.7, 2.4], [0, 2.4]], HOLE = [[0, -.5], [1.6, -.5], [1.6, .78], [2.5, 1.58], [2.5, 2.1], [1.9, 2.7], [0, 2.7]];
+const PIN = [[0, -1], [1.3, -1], [1.3, 0], [0, 1.3]], HOLE = [[0, 0], [1.62, 0], [0, 1.62]];
 export const gyroRings = () => lot(keep => {
-  const { h, inner, wide, gap, bevel: b, hook: [hy, hr, hh] } = GYRO, turn = (p, n) => keep(keep(wasm.CrossSection.evenOdd([p])).revolve(n)), slab = keep(keep(wasm.Manifold.cube([200, 200, h], true)).translate(0, 0, h / 2));
+  const { h, inner, wide, gap, bevel: b, hook: [hy, hr, hh] } = GYRO, turn = (p, n) => keep(keep(wasm.CrossSection.evenOdd([p])).revolve(n));
   const ring = r => turn([[r + b, 0], [r + wide - b, 0], [r + wide, b], [r + wide, h - b], [r + wide - b, h], [r + b, h], [r, h - b], [r, b]], 240);
   const both = (p, r) => { const one = keep(keep(turn(p, 48).rotate(-90, 0, 0)).translate(0, r, h / 2)); return keep(one.add(keep(one.rotate(0, 0, 180)))); };
   const at = [0, 1, 2].map(k => inner + k * (wide + gap)), list = at.map((r, k) => {
     let s = ring(r); if (k === 2) { const flat = (q, z, t) => keep(keep(keep(wasm.CrossSection.circle(q, 64)).extrude(t)).translate(0, hy, z)), low = (q, z, t) => keep(keep(wasm.Manifold.cube([q * 2, 4, t])).translate(-q, r + wide - 3, z)); // argola, com as bordas chanfradas
       s = keep(s.add(keep(wasm.Manifold.hull([flat(hr - b, 0, h), flat(hr, b, h - 2 * b), low(hr - b, 0, h), low(hr, b, h - 2 * b)])))); s = keep(s.subtract(flat(hh, -1, h + 2))); }
-    if (k) s = keep(s.subtract(both(HOLE, at[k - 1] + wide))); if (k < 2) s = keep(s.add(keep(both(PIN, r + wide).intersect(slab)))); return s;
+    if (k) s = keep(s.subtract(both(HOLE, at[k - 1] + wide))); if (k < 2) s = keep(s.add(both(PIN, r + wide))); return s;
   });
   return list.map(fromSolid);
 });
 // Figura: contornos → peça da altura dos anéis
 export const plate = (polys, h, min) => lot(keep => { const l = keep(keep(wasm.CrossSection.evenOdd(polys)).simplify(.02)).decompose().map(keep).filter(c => c.area() > min); return l.length ? { data: fromSolid(keep(keep(wasm.CrossSection.union(l)).extrude(h))), n: l.length } : null; });
+// Figura pintada: une ao anel de dentro sem perder as cores. over: onde os dois se cruzam, vale a cor do anel; senão, a da figura
+export const weld = (fig, ring, over) => lot(keep => { const at = data => keep(toSolid({ name: '', data, pos: [0, 0, 0] })), a = at(over ? ring : fig), b = at(over ? fig : ring); return fromSolid(keep(a.add(keep(b.subtract(a))))); });
 // Figura a partir de um modelo da mesa: vira de frente (se preciso), apara a parte de trás, encaixa e prende no anel de dentro.
 // Tudo cabe numa esfera do tamanho desse anel, então gira sem bater. at: { front, flat, cut (0 a 1), size, dx, dy, free (mm de folga até o anel, quando só a ponte encosta) }; ring: menor círculo dos pontos; tie: escolhe onde vão as pontes
 export const gyroFigure = (o, at, ring, tie) => lot(keep => {

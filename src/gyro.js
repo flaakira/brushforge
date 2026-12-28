@@ -1,6 +1,7 @@
 // Enfeite giratório: acha as linhas do desenho, encaixa no anel e confere. Tudo em pixels de uma área quadrada com o centro dos anéis no meio.
 import { near, not, fat, islands, bones, stroke, plug, model } from './print.js';
 import { contour } from './image.js';
+import { BASE } from './mesh.js';
 import { GYRO } from './solid.js';
 
 export const PM = 10, SIDE = 640; // pixels por mm e lado da área
@@ -98,9 +99,9 @@ export function restCut(d, front) {
 function scan(nt, N, at, fn) { for (let t = 0; t < nt; t++) { const [a, b, c] = [at(t, 0), at(t, 1), at(t, 2)], s = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(s) < 1e-9) continue; const x1 = Math.min(N - 1, Math.floor(Math.max(a[0], b[0], c[0]))), y1 = Math.min(N - 1, Math.floor(Math.max(a[1], b[1], c[1]))); for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))); y <= y1; y++) for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))); x <= x1; x++) { const X = x + .5, Y = y + .5, u = ((b[0] - X) * (c[1] - Y) - (c[0] - X) * (b[1] - Y)) / s, v = ((c[0] - X) * (a[1] - Y) - (a[0] - X) * (c[1] - Y)) / s, w = 1 - u - v; if (u > -1e-6 && v > -1e-6 && w > -1e-6) fn(y * N + x, a[2] * u + b[2] * v + c[2] * w, t); } } }
 // Vista de cima com sombra e a conferência da figura pronta
 export function look({ data: d, bars, n, slice, top }, how) {
-  const Z = new Float32Array(SIDE * SIDE).fill(-1), F = new Uint8Array(SIDE * SIDE), shade = new Float32Array(SIDE * SIDE), P = d.pos, T = d.tri, light = new Float32Array(d.nt); let over = 0;
+  const Z = new Float32Array(SIDE * SIDE).fill(-1), F = new Uint8Array(SIDE * SIDE), shade = new Float32Array(SIDE * SIDE), tint = new Uint8Array(SIDE * SIDE).fill(BASE), P = d.pos, T = d.tri, light = new Float32Array(d.nt); let over = 0;
   for (let t = 0; t < d.nt; t++) { const [a, b, c] = [T[t * 3] * 3, T[t * 3 + 1] * 3, T[t * 3 + 2] * 3], u = [0, 1, 2].map(k => P[b + k] - P[a + k]), v = [0, 1, 2].map(k => P[c + k] - P[a + k]), x = u[1] * v[2] - u[2] * v[1], y = u[2] * v[0] - u[0] * v[2], z = u[0] * v[1] - u[1] * v[0], l = Math.hypot(x, y, z) || 1; light[t] = .45 + .55 * Math.max(0, (-.35 * x + .45 * y + .82 * z) / l); if (z / l < -.72 && Math.max(P[a + 2], P[b + 2], P[c + 2]) > .05) over += l / 2; }
-  scan(d.nt, SIDE, (t, j) => { const v = T[t * 3 + j] * 3; return [MID + P[v] * PM, MID - P[v + 1] * PM, P[v + 2]]; }, (i, z, t) => { if (z > Z[i]) { Z[i] = z; F[i] = 1; shade[i] = light[t]; } });
+  scan(d.nt, SIDE, (t, j) => { const v = T[t * 3 + j] * 3; return [MID + P[v] * PM, MID - P[v + 1] * PM, P[v + 2]]; }, (i, z, t) => { if (z > Z[i]) { Z[i] = z; F[i] = 1; shade[i] = light[t]; tint[i] = d.col[t]; } });
   const S = mark(slice), B = bars.length ? mark(bars) : null, touch = Uint8Array.from(F, (v, i) => (v && Z[i] < GYRO.h + .3 && (B?.[i] || S[i] && RAD[i] > IN) ? 1 : 0)), D = near(not(S), SIDE, SIDE).D, L = bones(S.slice(), SIDE, SIDE); let all = 0, thin = 0; for (let i = 0; i < L.length; i++) if (L[i] && RAD[i] < IN) { all++; if (2 * Math.sqrt(D[i]) / PM < .8) thin++; }
-  const hold = gap(S), firm = single(how) ? islands(Uint8Array.from(S, (v, i) => (v && RAD[i] > IN + .5 ? 1 : 0)), SIDE, SIDE).list.length === 1 : !poor(hold); return { F, touch, shade, bodies: n, firm, weak: how === 'auto' && poor(hold) && hold[0] < 360, extra: bars.length, hits: hold[0] < 360 ? 1 : 0, thin: all ? thin / all : 0, over, top };
+  const hold = gap(S), firm = single(how) ? islands(Uint8Array.from(S, (v, i) => (v && RAD[i] > IN + .5 ? 1 : 0)), SIDE, SIDE).list.length === 1 : !poor(hold); return { F, touch, shade, tint, painted: d.col.some(v => v !== BASE), bodies: n, firm, weak: how === 'auto' && poor(hold) && hold[0] < 360, extra: bars.length, hits: hold[0] < 360 ? 1 : 0, thin: all ? thin / all : 0, over, top };
 }

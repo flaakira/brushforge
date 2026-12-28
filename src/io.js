@@ -145,9 +145,9 @@ export function usedColors(objs) {
   return [...s].sort((a, b) => a - b);
 }
 
+const code = i => (i === 0 ? '4' : i === 1 ? '8' : ((i - 2) % 15).toString(16).toUpperCase() + 'F'.repeat(Math.floor((i - 2) / 15)) + 'C'); // filamento i+1, no código de pintura do Bambu Studio (…EC, 0FC, 1FC…)
 export function write3MF(objs, palette, bed) {
   const used = usedColors(objs), slot = new Map(used.map((c, i) => [c, i]));
-  const code = i => (i === 0 ? '4' : i === 1 ? '8' : ((i - 2) % 15).toString(16).toUpperCase() + 'F'.repeat(Math.floor((i - 2) / 15)) + 'C'); // filamento i+1, no código de pintura do Bambu Studio (…EC, 0FC, 1FC…)
   const x = [`<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">
 <metadata name="Application">BrushForge-3D</metadata>
@@ -191,11 +191,18 @@ export function write3MF(objs, palette, bed) {
   }, { level: 4 });
 }
 
-// Enfeite giratório: projeto do Bambu Studio já com a A1, as configurações de impressão e a foto. É uma peça só, de uma cor.
-export function writeA1(name, d, hex, settings, big, small) {
+// Enfeite giratório: projeto do Bambu Studio já com a A1, as configurações de impressão e a foto. É uma peça só; as cores pintadas nela viram filamentos.
+export function writeA1(name, d, base, palette, settings, big, small) {
+  const used = [...new Set([base, ...d.col].filter(c => c !== BASE))], hex = used.map(c => palette[c]), slot = new Map(used.map((c, i) => [c, i])), N = used.length;
+  if (N > 1) { // no a1.json, tudo o que vem antes de "pre_start_fan_time" é do filamento: um valor para cada
+    settings = { ...settings }; for (const k of Object.keys(settings)) { if (Array.isArray(settings[k]) && settings[k].length === 1) settings[k] = used.map(() => settings[k][0]); if (k === 'pre_start_fan_time') break; }
+    const light = h => [.3, .59, .11].reduce((s, f, k) => s + f * parseInt(h.slice(k * 2 + 1, k * 2 + 3), 16) / 255, 0), [first, , last] = settings.different_settings_to_system;
+    Object.assign(settings, { filament_ids: used.map(() => settings.filament_ids[0]), filament_self_index: used.map((_, i) => String(i + 1)), different_settings_to_system: [first, ...used.map(() => ''), last], inherits_group: ['', ...used.map(() => ''), ''], wipe_tower_x: ['15'], wipe_tower_y: ['200'],
+      flush_volumes_matrix: hex.flatMap((a, i) => hex.map((b, k) => (i === k ? '0' : String(Math.round(150 + 420 * Math.max(0, light(b) - light(a))))))), flush_volumes_vector: used.flatMap(() => ['140', '140']) }); // clarear gasta mais filamento na limpeza que escurecer
+  }
   const x = [`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021">\n<metadata name="Application">BambuStudio-${settings.version}</metadata>\n<metadata name="BambuStudio:3mfVersion">1</metadata>\n<metadata name="Title">${esc(name)}</metadata>\n<metadata name="Description">BrushForge-3D</metadata>\n<resources>\n<object id="1" type="model"><mesh><vertices>\n`];
   for (let v = 0; v < d.nv * 3; v += 3) x.push(`<vertex x="${+d.pos[v].toFixed(5)}" y="${+d.pos[v + 1].toFixed(5)}" z="${+d.pos[v + 2].toFixed(5)}"/>\n`);
-  x.push('</vertices><triangles>\n'); for (let t = 0; t < d.nt; t++) x.push(`<triangle v1="${d.tri[t * 3]}" v2="${d.tri[t * 3 + 1]}" v3="${d.tri[t * 3 + 2]}"/>\n`);
+  x.push('</vertices><triangles>\n'); for (let t = 0; t < d.nt; t++) x.push(`<triangle v1="${d.tri[t * 3]}" v2="${d.tri[t * 3 + 1]}" v3="${d.tri[t * 3 + 2]}"${d.col[t] === BASE || d.col[t] === base ? '' : ` paint_color="${code(slot.get(d.col[t]))}"`}/>\n`);
   const b = d.bounds(), at = [128 - (b.min[0] + b.max[0]) / 2, 128 - (b.min[1] + b.max[1]) / 2, -b.min[2]].map(v => +v.toFixed(5)).join(' '); // centro da mesa de 256 mm
   x.push(`</triangles></mesh></object>\n</resources>\n<build>\n<item objectid="1" transform="1 0 0 0 1 0 0 0 1 ${at}" printable="1"/>\n</build>\n</model>`);
   const meta = (k, v) => `<metadata key="${k}" value="${v}"/>`, rel = (id, to, type) => `<Relationship Target="/${to}" Id="${id}" Type="${type}"/>`, xml = '<?xml version="1.0" encoding="UTF-8"?>\n', thumb = 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail';
@@ -203,7 +210,7 @@ export function writeA1(name, d, hex, settings, big, small) {
     '[Content_Types].xml': strToU8(xml + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="config" ContentType="text/xml"/></Types>'),
     '_rels/.rels': strToU8(xml + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel('rel-1', '3D/3dmodel.model', 'http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel')}${rel('rel-2', 'Metadata/plate_1.png', thumb)}${rel('rel-4', 'Metadata/plate_1.png', 'http://schemas.bambulab.com/package/2021/cover-thumbnail-middle')}${rel('rel-5', 'Metadata/plate_1_small.png', 'http://schemas.bambulab.com/package/2021/cover-thumbnail-small')}</Relationships>`),
     '3D/3dmodel.model': strToU8(x.join('')),
-    'Metadata/project_settings.config': strToU8(JSON.stringify({ ...settings, filament_colour: [hex.toUpperCase()] }, null, 1)),
+    'Metadata/project_settings.config': strToU8(JSON.stringify({ ...settings, filament_colour: hex.map(v => v.toUpperCase()) }, null, 1)),
     'Metadata/model_settings.config': strToU8(`${xml}<config>\n<object id="1">${meta('name', esc(name))}${meta('extruder', 1)}</object>\n<plate>${meta('plater_id', 1)}${meta('plater_name', '')}${meta('locked', 'false')}${meta('thumbnail_file', 'Metadata/plate_1.png')}<model_instance>${meta('object_id', 1)}${meta('instance_id', 0)}</model_instance></plate>\n</config>`),
     'Metadata/plate_1.png': [big, { level: 0 }], 'Metadata/plate_1_small.png': [small, { level: 0 }],
   }, { level: 6 });

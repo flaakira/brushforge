@@ -71,6 +71,7 @@ export const GALLERY = [
     'Lata': CAN,
     'Caixa em perspectiva': { p: [P(0, 25, 25, 0, 100, 0, 100, 75, 75, 100, 0, 100)], l: ['M0 25H75V100', 'M75 25L100 0'] },
     'Bisel': { p: [R(0, 0, 100, 100)], l: [R(14, 14, 72, 72), 'M0 0L14 14', 'M100 0L86 14', 'M100 100L86 86', 'M0 100L14 86'] },
+    'Argola de chaveiro': { p: [E(50, 50, 50) + E(50, 50, 25), R(28, 80, 44, 45)], mm: [12.5, 3] }, // mm: tamanho e altura próprios, com furo de 5 mm
     'Rosca': { p: [E(50, 50, 50) + E(50, 50, 25)] },
     'Sinal de proibido': { p: [E(50, 50, 50) + E(50, 50, 36), P(...spin([7, 43, 93, 43, 93, 57, 7, 57], 45))] },
     'Arco em bloco': { p: ['M0 50A50 50 0 0 1 100 50H75A25 25 0 0 0 25 50Z'] },
