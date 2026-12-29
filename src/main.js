@@ -2,15 +2,18 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { MeshBVH } from 'three-mesh-bvh';
-import { MeshData, BASE, Notice } from './mesh.js';
+import { MeshData, BASE, Notice, NAME_MAX, cleanName } from './mesh.js';
 import { GALLERY, outline as shapeOutline } from './shapes.js';
 import { changes, latest, seen } from './news.js';
 import { LANGS, tr, getLang, setLang, langPicked, locale, missing, startTranslation } from './i18n.js';
 import { pack, unpack, mend } from './project.js';
-import { readLast, writeLast, dropLast } from './keep.js';
+import { LIMIT, room, idleCopies, readCopy, adopt, dropCopies, dropOwn, writeOwn } from './keep.js';
+import { handed, listen } from './handoff.js';
 import { helping, setHelp, startHelp } from './help.js';
 import { readFile, writeSTL, write3MF, usedColors } from './io.js';
 import { startLab } from './lab.js';
+import { pickColor } from './pick.js';
+import { holdArrows } from './hold.js'; holdArrows();
 import { combine, cut, scissor, carve, extend, carveHoles, shapeMesh, shapeIcon, textMesh, fonts, addFont } from './solid.js';
 
 const $ = s => document.querySelector(s), el = (tag, props = {}, ...ch) => { const e = Object.assign(document.createElement(tag), props); e.append(...ch); return e; };
@@ -101,21 +104,26 @@ async function updateFinal() {
 }
 // ───────── Palavras ─────────
 // word: { text, font, size, depth, face }. face = foi posta numa superfície: normal cresce para fora, negativa entra na peça.
+const WORD = { size: [2, 300, 'O tamanho das letras vai de 2 a 300 mm.'], depth: [.2, 100, 'A profundidade vai de 0,2 a 100 mm.'] }, TEXT_MAX = 500;
+const wordNum = (k, v) => { const [lo, hi, text] = WORD[k], r = Math.min(hi, Math.max(lo, v)); if (r !== v) toast(text, true); return r; };
+const wordArea = (e, props) => Object.assign(e, { maxLength: TEXT_MAX }, props), wordFull = e => { if (e.target.value.length >= TEXT_MAX) toast(`O limite é de ${TEXT_MAX} letras por palavra.`, true); };
+const longest = d => { const b = d.bounds(); return Math.max(...b.max.map((v, k) => v - b.min[k])); };
+const wordFits = (d, before = 0) => { const n = longest(d); if (n > MAX_SIDE && n > before + 1e-6) throw new Notice(`A palavra ficaria com ${Math.round(n)} mm. O limite é de ${MAX_SIDE} mm: diminua o texto ou o tamanho.`); }; // uma palavra antiga, já maior, ainda pode ser diminuída
 async function makeWord(w, hole) {
   const into = w.face && hole, d = await textMesh(w.text, w.font, w.size, w.depth + (into ? .05 : 0)), b = d.bounds();
   return [d, move(-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2, into ? -w.depth : 0)];
 }
-async function setWord(x, w, hole) { const [d, S] = await makeWord(w, hole), t = d.transformed(x.frame.clone().multiply(S)); x.data = t.data; x.pos = t.center; x.word = w; x.hole = hole; }
+async function setWord(x, w, hole) { const [d, S] = await makeWord(w, hole), t = d.transformed(x.frame.clone().multiply(S)); wordFits(t.data, longest(x.data)); x.data = t.data; x.pos = t.center; x.word = w; x.hole = hole; }
 // Eixos de quem fica deitado numa face: z sai da face, y é o "para cima" de quem olha para ela
 function faceBasis(z) {
   const up = Math.abs(z.z) > .99 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1); up.addScaledVector(z, -up.dot(z)).normalize();
   return new THREE.Matrix4().makeBasis(up.clone().cross(z), up, z);
 }
-const wordName = w => tr('Texto: ' + w.text.split('\n')[0]);
+const wordName = w => cleanName(tr('Texto: ' + w.text.split('\n')[0]));
 function addWord(point, n) {
   const z = n.clone().normalize(), M = faceBasis(z).setPosition(point), c = color, hole = opt.tneg, w = { text: opt.text, font: opt.font, size: opt.tsize, depth: opt.theight, face: point.z > 1e-3 || Math.abs(z.z) < .99 }, name = wordName(w);
   return run(async () => {
-    await step(`Adicionar ${name}`, async () => { const [d, S] = await makeWord(w, hole), t = d.transformed(M.clone().multiply(S)); sel = new Set([add(name, t.data, t.center, { base: c, hole, frame: M.clone(), word: w }).id]); }, c);
+    await step(`Adicionar ${name}`, async () => { const [d, S] = await makeWord(w, hole), t = d.transformed(M.clone().multiply(S)); wordFits(t.data); sel = new Set([add(name, t.data, t.center, { base: c, hole, frame: M.clone(), word: w }).id]); }, c);
     setTool('select'); toast(hole ? 'Palavra negativa criada: ela retira material de onde encosta. Ligue “Ver resultado final” para conferir.' : 'Palavra criada. Mude o texto, o tamanho e a profundidade no painel à direita.');
   });
 }
@@ -123,7 +131,7 @@ function editWord(change) {
   const o = selected()[0]; if (!o?.word || busy) return; const w = { ...o.word, ...change }; if (JSON.stringify(w) === JSON.stringify(o.word)) return;
   if (!w.text.trim()) { drawProps(); return toast('Digite algum texto.', true); }
   const was = wordName(o.word), now = wordName(w);
-  return run(() => op('Editar palavra', async ([x]) => { if (!x.word) return false; await setWord(x, { ...x.word, ...change }, x.hole); x.name = x.name.replace(was, () => now); }, [o])).then(drawProps);
+  return run(() => op('Editar palavra', async ([x]) => { if (!x.word) return false; await setWord(x, { ...x.word, ...change }, x.hole); x.name = cleanName(x.name.replace(was, () => now)); }, [o])).then(drawProps);
 }
 function markPart(o, i, more) {
   const on = part?.id === o.id && part.data === o.data && sel.size === 1 && sel.has(o.id) ? part.set : new Set();
@@ -131,7 +139,9 @@ function markPart(o, i, more) {
 }
 
 // ───────── Cena ─────────
-const view = $('#view'), renderer = new THREE.WebGLRenderer({ antialias: true });
+// Aviso sem saída: o app não funciona enquanto o motivo continuar
+function stuck(id) { const box = $(id), open = () => { if (!box.open) box.showModal(); }; box.oncancel = e => e.preventDefault(); box.onclose = open; box.querySelector('.again').onclick = () => location.reload(); window.splashDone.then(open); }
+const view = $('#view'); let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { startTranslation(); stuck('#nogl'); throw e; }
 view.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#dfe6ed');
 const camera = new THREE.PerspectiveCamera(40, 1, 1, 5000); camera.up.set(0, 0, 1);
@@ -276,7 +286,7 @@ function refresh() { refreshRgb(); sync(); drawPalette(); drawPanel(); drawHist(
 function add(name, data, center, extra = {}) {
   const id = extra.id ?? feed?.shift() ?? nextId++; if (extra.id === undefined) made.push(id);
   // frame: leva do espaço original da peça ao mundo; é o que mantém pintura e cortes no lugar ao refazer etapas
-  const o = { name, data, pos: center, base: 0, hole: false, visible: true, frame: new THREE.Matrix4(), ...extra, id }; if (!(o.base in palette)) o.base = shownColors()[0]; objs.push(o); return o;
+  const o = { name: cleanName(name), data, pos: center, base: 0, hole: false, visible: true, frame: new THREE.Matrix4(), ...extra, id }; if (!(o.base in palette)) o.base = shownColors()[0]; objs.push(o); return o;
 }
 function bounds(list) {
   const b = new THREE.Box3();
@@ -307,6 +317,20 @@ const rests = l => { const s = l.filter(o => !o.hole); return s.length > 0 && Ma
 const keepDown = (l, fn) => { const on = rests(l), r = fn(); if (on && r !== false) { const z = bounds(l.filter(o => !o.hole)).min.z; if (Math.abs(z) > 1e-6) apply(l, move(0, 0, -z)); } return r; };
 const toBed = list => list.forEach(o => apply([o], move(0, 0, -bounds([o]).min.z)));
 
+// ───────── Limites de tamanho ─────────
+// Cada lado de cada peça fica entre 0,2 e 1000 mm (a maior mesa que o app aceita). Quem já abriu fora disso só pode ir na direção certa.
+const MIN_SIDE = .2, MAX_SIDE = 1000, SIDE_LIMIT = 'Cada lado da peça pode ter de 0,2 a 1000 mm.';
+function limitScale(l, q) {
+  const lim = [0, 1, 2].map(k => { let lo = 0, hi = Infinity; for (const o of l) { const b = bounds([o]), s = b.max.getComponent(k) - b.min.getComponent(k); if (s < 1e-6) continue; lo = Math.max(lo, Math.min(1, MIN_SIDE / s)); hi = Math.min(hi, Math.max(1, MAX_SIDE / s)); } return [lo, hi]; });
+  if (q.every(v => Math.abs(v - q[0]) < 1e-9)) { const f = Math.min(...lim.map(x => x[1]), Math.max(...lim.map(x => x[0]), q[0])); return [f, f, f]; } // proporcional continua proporcional
+  return q.map((v, k) => Math.min(lim[k][1], Math.max(lim[k][0], v)));
+}
+let scaleHeld = false;
+function holdScale() { // ao puxar com o mouse, para no limite. Devolve true se a última puxada passou dele
+  if (opt.gizmo !== 'scale') return false; const q = pivot.scale.toArray().map(Math.abs), r = limitScale(selected(), q), out = r.some((v, k) => Math.abs(v - q[k]) > 1e-6);
+  if (gizmo.dragging) scaleHeld = out; if (out) pivot.scale.set(...r); return scaleHeld;
+}
+
 // ───────── Gizmo ─────────
 const pivot = new THREE.Object3D(); scene.add(pivot);
 const gizmo = new TransformControls(camera, renderer.domElement); scene.add(gizmo.getHelper()); gizmo.setSize(.8);
@@ -315,7 +339,7 @@ gizmo.addEventListener('change', draw);
 gizmo.addEventListener('dragging-changed', e => {
   orbit.enabled = !e.value;
   if (e.value) { floorZ = opt.gizmo === 'translate' && gizmo.axis !== 'Z' && rests(selected()) ? pivot.position.z : null; showPieces(); pivot.updateMatrix(); pivotInv.copy(pivot.matrix).invert(); return; }
-  if (floorZ !== null) pivot.position.z = floorZ; floorZ = null; pivot.updateMatrix(); const M = pivot.matrix.clone().multiply(pivotInv);
+  if (floorZ !== null) pivot.position.z = floorZ; floorZ = null; if (holdScale()) toast(SIDE_LIMIT, true); pivot.updateMatrix(); const M = pivot.matrix.clone().multiply(pivotInv);
   if (!M.equals(new THREE.Matrix4()) && Math.abs(M.determinant()) > 1e-9) {
     const free = opt.gizmo === 'translate', list = selected(), c = middle(list), rel = move(-c.x, -c.y, -c.z).multiply(M).multiply(move(c.x, c.y, c.z));
     op({ translate: 'Mover', rotate: 'Girar', scale: 'Escalar' }[opt.gizmo], l => { const k = middle(l), go = () => apply(l, move(k.x, k.y, k.z).multiply(rel).multiply(move(-k.x, -k.y, -k.z))); return free ? go() : keepDown(l, go); });
@@ -323,7 +347,7 @@ gizmo.addEventListener('dragging-changed', e => {
 });
 gizmo.addEventListener('objectChange', () => {
   if (floorZ !== null) pivot.position.z = floorZ;
-  pivot.updateMatrix(); const M = pivot.matrix.clone().multiply(pivotInv);
+  holdScale(); pivot.updateMatrix(); const M = pivot.matrix.clone().multiply(pivotInv);
   for (const o of selected()) { const m = meshOf(o); m.matrix.copy(M).multiply(move(...o.pos)); m.matrixWorldNeedsUpdate = true; } draw();
 });
 // Ao mover, esconde a seta que aponta para a câmera: puxá-la sem querer mudaria a altura sem dar para ver
@@ -845,8 +869,8 @@ function drawOpts() {
   else if (tool === 'measure') box.append(rulerPts.length === 2 ? el('b', { textContent: rulerPts[0].distanceTo(rulerPts[1]).toFixed(2) + ' mm' }) : rulerPts.length ? 'Agora clique no segundo ponto' : 'Clique no primeiro ponto');
   else if (tool === 'text') {
     const f = el('select', { onchange: e => { if (e.target.value === '+') { e.target.value = opt.font; $('#fontfile').click(); } else opt.font = e.target.value; } }, ...Object.keys(fonts).map(n => el('option', { value: n, textContent: n })), el('option', { value: '+', textContent: 'Abrir outra fonte…' })); f.value = opt.font; f.ariaLabel = 'Fonte';
-    const num = (l, k, title) => el('label', { title }, l, el('input', { type: 'number', min: 0, step: .5, value: opt[k], onchange: e => { opt[k] = Math.max(.2, +e.target.value || opt[k]); e.target.value = opt[k]; } }));
-    box.append(el('textarea', { value: opt.text, ariaLabel: 'Texto', oninput: e => { opt.text = e.target.value; } }), el('div', { className: 'txt' }, f, el('div', { className: 'row' }, num('Tam.', 'tsize', 'Tamanho das letras em mm'), num('Prof.', 'theight', 'Profundidade em mm'))), check('Negativo', 'tneg'));
+    const num = (l, k, title, kind) => el('label', { title }, l, el('input', { type: 'number', min: WORD[kind][0], max: WORD[kind][1], step: .1, value: opt[k], onchange: e => { opt[k] = wordNum(kind, +e.target.value || opt[k]); e.target.value = opt[k]; } }));
+    box.append(wordArea(el('textarea'), { value: opt.text, ariaLabel: 'Texto', oninput: e => { opt.text = e.target.value; wordFull(e); } }), el('div', { className: 'txt' }, f, el('div', { className: 'row' }, num('Tam.', 'tsize', 'Tamanho das letras em mm', 'size'), num('Prof.', 'theight', 'Profundidade em mm', 'depth'))), check('Negativo', 'tneg'));
   } else box.append(el('span', { className: 'none', textContent: TOOLS[tool][3] }));
 }
 $('#fontfile').onchange = e => run(async () => { const f = e.target.files[0]; if (!f) return; try { addFont(f.name, new Uint8Array(await f.arrayBuffer())); } catch { throw new Notice('Não consegui ler essa fonte. Use um arquivo TTF, OTF ou WOFF.'); } opt.font = f.name; drawOpts(); e.target.value = ''; });
@@ -868,7 +892,7 @@ const shapeOpt = { mode: 'full', size: 30, height: 3, edge: 2 };
 { const b = el('button', { id: 'morebtn', title: 'Todas as formas, como no Word', ariaExpanded: false, onclick: () => shapeMenu($('#gallery').hidden) }, icon('M4 4h7v7H4zM17 4l4 7h-8zM7.500 13.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM17 13l1.200 2.800 3 .300-2.300 2 .700 3-2.600-1.600-2.600 1.600.700-3-2.300-2 3-.300z'), 'Mais formas'); $('#shapes').append(b); }
 async function shapeIcons() { const mode = shapeOpt.mode; for (const b of document.querySelectorAll('#gallerylist button')) { const d = await shapeIcon(shapeOutline(b.def), mode); if (mode !== shapeOpt.mode) return; b.querySelector('path').setAttribute('d', d); } }
 function shapeForm() {
-  const num = (label, key, max) => { const i = el('input', { type: 'number', min: 0, max, step: .5, value: shapeOpt[key], onchange: () => { shapeOpt[key] = Math.min(max, Math.max(.2, +i.value || shapeOpt[key])); i.value = shapeOpt[key]; } }); return el('label', {}, label, i, 'mm'); };
+  const num = (label, key, max) => { const i = el('input', { type: 'number', min: 0, max, step: .1, value: shapeOpt[key], onchange: () => { shapeOpt[key] = Math.min(max, Math.max(.2, +i.value || shapeOpt[key])); i.value = shapeOpt[key]; } }); return el('label', {}, label, i, 'mm'); };
   const modes = el('div', { className: 'seg' }, ...[['full', 'Forma inteira'], ['line', 'Só o contorno']].map(([m, name]) => { const b = el('button', { textContent: name, onclick: () => { shapeOpt.mode = m; shapeForm(); shapeIcons(); } }); b.setAttribute('aria-pressed', shapeOpt.mode === m); return b; }));
   $('#galleryform').replaceChildren(modes, el('div', { className: 'nums' }, num('Tamanho', 'size', 1000), num('Altura', 'height', 500), num('Traço', 'edge', 100)));
 }
@@ -914,7 +938,7 @@ const doCut = () => run(async () => {
   setTool('select'); toast('Cortado em duas partes. A parte A está selecionada: arraste para separar.');
 });
 const ACT = {
-  new() { if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return; objs = []; sel.clear(); const k = lastColors(); palette = [...k.on, ...k.off]; allPalette = [...palette]; pruning = false; color = nowIn(k); setGone(k.off.map((_, i) => k.on.length + i)); steps = []; at = -1; parked = false; commit('Início', () => {}); saved = true; file = null; named(); },
+  new() { if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return; objs = []; sel.clear(); const k = lastColors(); palette = [...k.on, ...k.off]; allPalette = [...palette]; pruning = false; color = nowIn(k); setGone(k.off.map((_, i) => k.on.length + i)); steps = []; at = -1; parked = false; commit('Início', () => {}); saved = true; file = null; lossOk = ''; named(); },
   async open() {
     if (busy) return; if (!window.showOpenFilePicker) return $('#file').click();
     let hs; try { hs = await showOpenFilePicker({ multiple: true, types: [{ description: 'BrushForge-3D, 3MF, STL, OBJ', accept: { 'application/x-brushforge': ['.brushforge'], 'model/3mf': ['.3mf'], 'model/stl': ['.stl'], 'model/obj': ['.obj'] } }] }); } catch (e) { if (e.name !== 'AbortError') $('#file').click(); return; }
@@ -922,7 +946,7 @@ const ACT = {
   },
   side() { const shut = $('#side').hidden || $('#side').classList.contains('mini'); sideOff = !shut; if (shut) setSide(false, false); else drawSide(); }, // o × da aba também passa por aqui
   hist() { const h = $('#hist'), open = h.hidden || h.classList.contains('mini'); h.hidden = !open; if (open) setHist(false, false); $('#histbtn').setAttribute('aria-expanded', open); }, // recolhido também abre por aqui
-  save() { saveMenu($('#savemenu').hidden); }, saveover() { saveMenu(false); saveOver(); }, saveproject() { saveMenu(false); saveAs('brushforge'); }, save3mf() { saveMenu(false); saveAs('3mf'); }, savestl() { saveMenu(false); saveAs('stl'); },
+  save() { saveMenu(false); saveNow(); }, saveas() { saveMenu($('#savemenu').hidden); }, saveproject() { saveMenu(false); saveAs('brushforge'); }, save3mf() { saveMenu(false); save3mf(false); }, savestl() { saveMenu(false); saveAs('stl'); },
   dup() { const copy = tr(' cópia'); op('Duplicar', l => { sel = new Set(l.map(o => add(o.name + copy, o.data, [o.pos[0] + 10, o.pos[1] + 10, o.pos[2]], { base: o.base, hole: o.hole, frame: move(10, 10, 0).multiply(o.frame), born: o.born, word: o.word }).id)); }); },
   del() { const rest = selected().filter(o => o.part).map(o => o.id); op('Excluir', l => { objs = objs.filter(o => !l.includes(o)); sel = new Set(rest); }); },
   bed() { if (selected().every(o => Math.abs(bounds([o]).min.z) < 1e-3)) return toast('Já está encostado na mesa.'); op('Pôr na mesa', toBed); },
@@ -977,9 +1001,9 @@ const linkFile = h => { file = h && kindOfFile(h.name) ? { handle: h, name: h.na
 const toSave = kind => { if (kind === 'brushforge') { if (!objs.length) toast('Não há nada para salvar.', true); return objs; } const l = objs.filter(o => o.visible && !o.hole); if (!l.length) toast('Não há peças visíveis para salvar.', true); return l; };
 // O que só o arquivo de projeto guarda: 3MF e STL são para imprimir
 const lost = () => [['Peças ocultas: ', objs.filter(o => !o.visible).length], ['Negativos: ', negatives().length], ['Palavras editáveis: ', objs.filter(o => o.word).length]].filter(x => x[1]).map(([t, n]) => tr(t + n));
-const savedAs = kind => { saved = kind === 'brushforge' || (lost().length ? 'part' : kind === '3mf' || 'stl'); remember(); };
-const notes = (kind, l) => { if (kind === 'brushforge') return ''; const n = kind === '3mf' ? usedColors(l).length : 0; return leftOut() + (lost().length ? tr(' Para guardar tudo editável, use “Salvar projeto”.') : '') + (n > 32 ? tr(' O Bambu Studio aceita até 32 cores: as outras podem não aparecer.') : n > 16 ? tr(' São mais de 16 cores: versões antigas do Bambu Studio podem não reconhecer todas.') : ''); };
-const leftOut = () => (negatives().some(h => !objs.some(o => o.visible && !o.hole && bounds([h]).intersectsBox(bounds([o])))) ? tr(' Atenção: há um item negativo que não encosta em nenhuma peça.') : '') + (objs.some(o => !o.visible) ? tr(' Atenção: peças ocultas ficaram de fora.') : '');
+const savedAs = kind => { saved = kind !== 'stl' || (lost().length ? 'part' : 'stl'); remember(); }; // no 3MF a pessoa já viu o que se perde e escolheu
+const notes = (kind, l) => { if (kind === 'brushforge') return ''; const n = kind === '3mf' ? usedColors(l).length : 0; return (kind === 'stl' ? leftOut() + (lost().length ? tr(' Para editar no futuro, salve em .brushforge.') : '') : loose()) + (n > 32 ? tr(' O Bambu Studio aceita até 32 cores: as outras podem não aparecer.') : n > 16 ? tr(' São mais de 16 cores: versões antigas do Bambu Studio podem não reconhecer todas.') : ''); };
+const loose = () => (negatives().some(h => !objs.some(o => o.visible && !o.hole && bounds([h]).intersectsBox(bounds([o])))) ? tr(' Atenção: há um item negativo que não encosta em nenhuma peça.') : ''), leftOut = () => loose() + (objs.some(o => !o.visible) ? tr(' Atenção: peças ocultas ficaram de fora.') : '');
 // Os negativos são aplicados aqui, numa cópia: o projeto na tela continua editável
 async function bytesOf(kind, l) {
   if (kind === 'brushforge') { // só grava o que comprovadamente abre de novo
@@ -1010,22 +1034,35 @@ async function saveAs(kind) {
     toast(tr(kind === 'brushforge' ? 'Projeto salvo.' : kind === 'stl' ? 'STL salvo (só a forma, sem cores).' : `3MF salvo com ${usedColors(l).length} cor(es).`) + notes(kind, l));
   });
 }
+// ── Regras do Salvar ──
+// Sempre 3MF, que é o que vai para a impressora. Se ele não guarda alguma coisa deste projeto, pergunta antes, mostrando o quê.
+// A pergunta só volta se a lista mudar. Projeto que já é .brushforge continua nele. STL aberto vira 3MF, para não perder as cores.
+let lossOk = '';
+const losses = () => [[negatives().length, n => `Negativos: ${n}. O corte fica pronto na peça e não dá mais para mudar.`], [objs.filter(o => !o.visible).length, n => `Peças ocultas: ${n}. Ficam fora do arquivo.`], [objs.filter(o => o.word).length, n => `Palavras: ${n}. Viram forma e não dá mais para trocar o texto.`]].filter(x => x[0]).map(([n, f]) => f(n));
+function askLoss(l) {
+  const box = $('#loss'); box.querySelector('ul').replaceChildren(...l.map(t => el('li', { textContent: t })));
+  return new Promise(ok => { for (const [q, v] of [['#loss3mf', '3mf'], ['#lossown', 'brushforge'], ['#lossno', '']]) $(q).onclick = () => { ok(v); box.close(); }; box.onclose = () => ok(''); box.showModal(); $('#loss3mf').focus(); });
+}
+async function save3mf(over) {
+  if (busy || $('#loss').open) return; const l = losses(), sig = l.join('|');
+  if (l.length && sig !== lossOk) { if (!objs.some(o => o.visible && !o.hole)) return toSave('3mf'); const r = await askLoss(l); if (!r) return; if (r === 'brushforge') return saveAs('brushforge'); lossOk = sig; }
+  return over ? saveOver() : saveAs('3mf');
+}
 async function saveOver() {
-  if (busy || !file) return; const f = file, l = toSave(f.kind); if (!l.length) return; const extra = f.kind === 'brushforge' ? '' : leftOut();
-  if ((!f.ok || extra) && !confirm(tr(`Salvar por cima de “${f.name}”? A versão antiga será substituída.`) + (f.ok || f.kind === 'brushforge' ? '' : tr(f.kind === 'stl' ? ' O STL guarda só a forma, sem cores.' : ' Configurações de impressão feitas no Bambu Studio não são mantidas.')) + extra)) return;
+  if (busy || !file) return; const f = file, l = toSave(f.kind); if (!l.length) return; const extra = f.kind === 'brushforge' ? '' : loose();
+  if ((!f.ok || extra) && !confirm(tr(`Salvar por cima de “${f.name}”? A versão antiga será substituída.`) + (f.ok || f.kind === 'brushforge' ? '' : tr(' Configurações de impressão feitas no Bambu Studio não são mantidas.')) + extra)) return;
   if (await f.handle.requestPermission?.({ mode: 'readwrite' }).catch(() => 'denied') === 'denied') return toast('Sem permissão para alterar esse arquivo. Use “Salvar como”.', true);
   return writeTo(f, l);
 }
-const saveNow = () => (file ? saveOver() : saveAs('3mf'));
+const saveNow = () => (file?.kind === 'brushforge' ? saveOver() : !file && kindOfFile(openNames()[0]) === 'brushforge' ? saveAs('brushforge') : save3mf(file?.kind === '3mf')); // aberto pelo Windows ou baixado, o app não alcança o arquivo original: salva outro, no mesmo formato
 function saveMenu(on) {
-  const m = $('#savemenu'), b = $('#savebtn'); m.hidden = !on; b.setAttribute('aria-expanded', on); if (!on) return;
-  $('#saveover').hidden = !file; if (file) $('#saveover b').textContent = `Salvar por cima de “${file.name}”`;
+  const m = $('#savemenu'), b = $('#saveasbtn'); m.hidden = !on; b.setAttribute('aria-expanded', on); if (!on) return;
   const r = b.getBoundingClientRect(); m.style.left = r.left + 'px'; m.style.top = r.bottom + 4 + 'px'; m.querySelector('button:not([hidden])').focus();
 }
-document.addEventListener('pointerdown', e => { if (!$('#savemenu').hidden && !e.target.closest('#savemenu,#savebtn')) saveMenu(false); }, true);
+document.addEventListener('pointerdown', e => { if (!$('#savemenu').hidden && !e.target.closest('#savemenu,#saveasbtn')) saveMenu(false); }, true);
 document.addEventListener('keydown', e => {
   const m = $('#savemenu'); if (m.hidden) return; const l = [...m.querySelectorAll('button:not([hidden])')], i = l.indexOf(document.activeElement);
-  if (e.key === 'Escape') { saveMenu(false); $('#savebtn').focus(); } else if (e.key === 'ArrowDown') l[(i + 1) % l.length].focus(); else if (e.key === 'ArrowUp') l[(i - 1 + l.length) % l.length].focus(); else return;
+  if (e.key === 'Escape') { saveMenu(false); $('#saveasbtn').focus(); } else if (e.key === 'ArrowDown') l[(i + 1) % l.length].focus(); else if (e.key === 'ArrowUp') l[(i - 1 + l.length) % l.length].focus(); else return;
   e.preventDefault(); e.stopPropagation();
 }, true);
 function colorIndex(hex) {
@@ -1035,20 +1072,43 @@ function colorIndex(hex) {
   gone.delete(best); return best;
 }
 const MENDED = 'Projeto recuperado: a cor que faltava virou cinza. Confira e salve de novo.';
+// Pergunta com dois botões. Fechar com Esc vale como "não".
+function choose(box, yes, no) {
+  return new Promise(ok => { const end = r => { document.body.style.cursor = 'progress'; ok(r); }; $(yes).onclick = () => { end(true); $(box).close(); }; $(no).onclick = () => { end(false); $(box).close(); }; $(box).onclose = () => ok(false); document.body.style.cursor = ''; $(box).showModal(); $($(yes).hidden ? no : yes).focus(); });
+}
+const fileRow = (name, text) => el('li', {}, el('b', { translate: false, textContent: name }), el('small', { textContent: text }));
+function askMix(good, bad) {
+  for (const [q, l] of [['#mixgood', good.map(n => el('li', {}, el('b', { translate: false, textContent: n })))], ['#mixbad', bad.map(([n, why]) => fileRow(n, why))]]) { $(q).hidden = !l.length; $(q + ' ul').replaceChildren(...l); }
+  $('#mixtitle').textContent = good.length ? 'Alguns arquivos não podem ser abertos' : 'Nenhum destes arquivos pode ser aberto'; $('#mixgo').hidden = !good.length; $('#mixno b').textContent = good.length ? 'Não abrir nenhum' : 'Entendi'; return choose('#mix', '#mixgo', '#mixno');
+}
+// STL e OBJ não dizem a unidade: um modelo inteiro com menos de 2 mm deve estar em metros. O 3MF diz, e já vem convertido.
+const TINY = 2, sizeOf = l => bounds(l.map(p => ({ data: p.data, pos: p.center }))).getSize(new THREE.Vector3()).toArray();
+function askMeters(list, sure) {
+  const show = l => l.map(v => +v.toPrecision(3)).join(' × ');
+  $('#meterstitle').textContent = sure ? 'Modelo em metros' : 'Modelo em metros?'; $('#meterstext').textContent = sure ? 'A impressão 3D usa milímetros. O arquivo está em metros e foi convertido:' : 'A impressão 3D usa milímetros. Estas medidas são pequenas demais para imprimir e parecem estar em metros:';
+  $('#meters ul').replaceChildren(...list.map(g => { const s = sizeOf(g.r).map(v => (sure ? v / 1000 : v)); return el('li', { translate: false }, el('b', { textContent: g.f.name }), el('small', { dir: 'ltr', textContent: `${show(s)} m → ${show(s.map(v => v * 1000))} mm` })); }));
+  $('#metersgo').hidden = sure; $('#metersno b').textContent = sure ? 'Entendi' : 'Manter o tamanho atual'; return choose('#meters', '#metersgo', '#metersno');
+}
 const openFiles = (files, handles = []) => run(async () => {
-  $('#again').close(); const pack1 = files.find(f => /\.brushforge$/i.test(f.name));
-  if (pack1) {
-    if (files.length > 1) throw new Notice('Abra o arquivo de projeto sozinho, sem outros arquivos junto.');
-    const k = unpack(await pack1.arrayBuffer()); if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return;
-    const fixed = bringBack({ ...k, saved: !k.mended }, `Abrir ${pack1.name}`); file = null; if (handles[0]) linkFile(handles[0]); named(pack1.name); return toast(fixed ? MENDED : `Aberto: ${objs.length} peça(s).`);
+  $('#again').close(); const one = files.length === 1, isProject = f => /\.brushforge$/i.test(f.name);
+  if (one && isProject(files[0])) {
+    const f = files[0], k = unpack(await f.arrayBuffer()); if (objs.length && saved !== true && !confirm(tr('Descartar o projeto atual?'))) return;
+    const fixed = bringBack({ ...k, saved: !k.mended }, `Abrir ${f.name}`); file = null; if (handles[0]) linkFile(handles[0]); named(f.name); return toast(fixed ? MENDED : `Aberto: ${objs.length} peça(s).`);
   }
-  const empty = !objs.length, fresh = [], old = [...palette]; let simplified = false;
-  try { for (const f of files) { const r = readFile(f.name, await f.arrayBuffer(), colorIndex); simplified ||= r.simplified; for (const p of r) fresh.push({ name: p.name, data: p.data, pos: p.center, base: Math.min(p.color ?? shownColors()[2] ?? shownColors().at(-1), palette.length - 1), hole: !!p.hole }); } }
-  catch (e) { palette = old; allPalette.length = old.length; throw e; }
-  const list = fresh.map(p => ({ ...p, frame: new THREE.Matrix4() }));
-  const b = bounds(list), c = b.getCenter(new THREE.Vector3()); apply(list, move(-c.x, -c.y, -b.min.z)); const fn = () => { sel = new Set(list.map(o => add(o.name, o.data, [...o.pos], { base: o.base, hole: o.hole }).id)); }; if (empty) openedFiles = []; openedFiles.push(...files.map(f => ({ name: f.name, fn }))); step(`Abrir ${files.length === 1 ? files[0].name : files.length + ' arquivos'}`, fn); setTool('select'); if (empty) { fit(); saved = true; linkFile(files.length === 1 ? handles[0] : null); }
+  const empty = !objs.length, count = palette.length, off = new Set(gone), got = [], bad = []; let converted = false;
+  const undo = (n, g) => { palette.length = n; allPalette.length = n; gone = new Set(g); }; // as cores de um arquivo que não entrou saem da paleta
+  for (const [i, f] of files.entries()) {
+    const n = palette.length, g0 = [...gone];
+    try { if (isProject(f)) throw new Notice('Abra o arquivo de projeto sozinho, sem outros arquivos junto.'); const buf = await f.arrayBuffer(), r = readFile(f.name, buf, colorIndex), tiny = !/\.3mf$/i.test(f.name) && Math.max(...sizeOf(r)) < TINY; got.push({ f, h: handles[i], r, buf: tiny && buf }); }
+    catch (e) { console.warn(f.name, e); undo(n, g0); if (one) throw e; bad.push([f.name, e.why || said(e)]); }
+  }
+  if (bad.length && !await askMix(got.map(g => g.f.name), bad)) { undo(count, off); return toast('Nenhum arquivo foi aberto.'); }
+  const tiny = got.filter(g => g.buf); if (tiny.length && await askMeters(tiny, false)) { converted = true; for (const g of tiny) g.r = readFile(g.f.name, g.buf, colorIndex, 1000); }
+  const list = got.flatMap(g => g.r.map(p => ({ name: p.name, data: p.data, pos: p.center, base: Math.min(p.color ?? shownColors()[2] ?? shownColors().at(-1), palette.length - 1), hole: !!p.hole, frame: new THREE.Matrix4() }))), simplified = got.some(g => g.r.simplified);
+  const b = bounds(list), c = b.getCenter(new THREE.Vector3()); apply(list, move(-c.x, -c.y, -b.min.z)); const fn = () => { sel = new Set(list.map(o => add(o.name, o.data, [...o.pos], { base: o.base, hole: o.hole }).id)); }; if (empty) openedFiles = []; openedFiles.push(...got.map(g => ({ name: g.f.name, fn }))); step(`Abrir ${got.length === 1 ? got[0].f.name : got.length + ' arquivos'}`, fn); setTool('select'); if (empty) { fit(); saved = !converted; linkFile(got.length === 1 ? got[0].h : null); }
   const open = list.filter(o => o.data.openEdges()).length;
   toast(open ? 'Aberto. A malha tem falhas: dá para colorir, mas Combinar e Cortar podem não funcionar.' : simplified ? 'Aberto. As bordas da pintura feita no Bambu Studio foram simplificadas.' : `Aberto: ${list.length} peça(s).`);
+  const metric = got.filter(g => g.r.meters); if (metric.length) await askMeters(metric, true);
 });
 $('#file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) openFiles(f); };
 addEventListener('dragover', e => { e.preventDefault(); view.classList.add('drop'); });
@@ -1084,16 +1144,17 @@ async function keepNow() {
   clearTimeout(keepTimer); if (objs.length) used = true; if (!used) return; // mesa ainda vazia: o projeto anterior continua guardado
   if (keepBusy) { await keepBusy; return keepNow(); }
   const ok = saved === 'skip' ? false : saved, sig = JSON.stringify([objs.map(o => [plainObj(o), noOf(o.data), o.data.nt]), palette, [...gone], ok, file?.name, openNames()]); if (sig === keepSig) return;
-  const job = !objs.length ? dropLast() : writeLast({ ...record(), when: Date.now(), name: file?.name || openNames()[0] || objs[0].name, opened: openNames(), saved: ok, file: file && { handle: file.handle, name: file.name, kind: file.kind } });
+  const job = !objs.length ? dropOwn() : writeOwn({ ...record(), when: Date.now(), name: file?.name || openNames()[0] || objs[0].name, opened: openNames(), saved: ok, file: file && { handle: file.handle, name: file.name, kind: file.kind } });
   keepBusy = job.then(() => { keepSig = sig; keepOk = true; }, e => { console.warn(e); if (keepOk) toast('Não consegui guardar a cópia automática. Salve o projeto num arquivo.', true); keepOk = false; }).finally(() => { keepBusy = null; });
   return keepBusy;
 }
 function bringBack(k, label = 'Projeto recuperado') {
   if (mend(k)) k = { ...k, mended: true, saved: false };
   for (const [n, b] of k.fonts) addFont(n, b);
-  objs = k.objs.map(({ mesh, ...o }) => ({ ...Object.fromEntries(Object.entries(o).map(([key, v]) => [key, v?.m4 ? new THREE.Matrix4().fromArray(v.m4) : v])), data: new MeshData(...mesh) }));
-  const was = palette[color]; nextId = Math.max(nextId, ...objs.map(o => o.id + 1)); palette = [...k.palette]; allPalette = [...palette]; color = Math.max(0, palette.indexOf(was)); // a mesma cor, se o projeto a tiver sel = new Set(); part = null; steps = []; at = -1; parked = false; setGone(k.gone);
-  commit(label, () => {}); saved = k.saved; file = k.file && { ...k.file, ok: false }; named(...(k.opened || (k.file ? [k.file.name] : []))); setTool('select'); fit(); drawOpts(); return !!k.mended;
+  objs = k.objs.map(({ mesh, ...o }) => ({ ...Object.fromEntries(Object.entries(o).map(([key, v]) => [key, key === 'name' ? cleanName(v) : v?.m4 ? new THREE.Matrix4().fromArray(v.m4) : v])), data: new MeshData(...mesh) }));
+  const was = palette[color]; nextId = Math.max(nextId, ...objs.map(o => o.id + 1)); palette = [...k.palette]; allPalette = [...palette]; color = Math.max(0, palette.indexOf(was)); // a mesma cor, se o projeto a tiver
+  sel = new Set(); part = null; steps = []; at = -1; parked = false; setGone(k.gone);
+  commit(label, () => {}); lossOk = ''; saved = k.saved; file = k.file && { ...k.file, ok: false }; named(...(k.opened || (k.file ? [k.file.name] : []))); setTool('select'); fit(); drawOpts(); return !!k.mended;
 }
 // Na versão online, muitas vezes em computador dividido, a cópia some depois de 7 dias sem abrir o app. Uma página fechada
 // não roda nada: quem apaga é a próxima abertura, antes de oferecer o projeto.
@@ -1101,25 +1162,40 @@ const online = !['installed', 'portable', 'store'].includes(new URLSearchParams(
 const stamp = () => { try { localStorage.paint3dUsed = Date.now(); } catch {} };
 const cleaned = (async () => {
   if (!online) return; let last = NaN; try { last = Number(localStorage.paint3dUsed); } catch {}
-  if (last > 0 && Date.now() - last > KEEP_DAYS * 864e5) await dropLast(); // sem data guardada (primeira vez), a contagem começa agora
+  if (last > 0 && Date.now() - last > KEEP_DAYS * 864e5) await dropCopies((await idleCopies()).map(i => i.id)); // sem data guardada (primeira vez), a contagem começa agora
   stamp(); setInterval(stamp, 36e5); // aberto também é em uso
 })().catch(e => console.warn(e));
+const agoText = when => {
+  const d = new Date(when), days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5), day = days > -2 ? new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(days, 'day') : d.toLocaleDateString(locale());
+  return `${day}, ${d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`;
+};
+let offered = []; // as cópias que estão na lista
+async function resume(id) {
+  $('#again').close(); if (objs.length || busy) return;
+  try {
+    if (!await adopt(id)) return toast('Este projeto foi aberto em outra janela.', true);
+    const k = await readCopy(id); if (k?.v !== 1 || !k.objs.length) throw new Error('cópia vazia');
+    const fixed = bringBack(k); toast(fixed ? MENDED : 'Projeto recuperado. Pode continuar de onde parou.');
+  } catch (e) { console.error(e); saved = true; ACT.new(); used = false; toast('Não consegui recuperar o último projeto.', true); }
+}
 async function offerLast() {
-  await cleaned; let k; try { k = await readLast(); } catch (e) { return console.warn(e); }
-  if (k?.v !== 1 || !k.objs.length || objs.length || busy) return;
-  const d = new Date(k.when), days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5), day = days > -2 ? new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' }).format(days, 'day') : d.toLocaleDateString(locale());
-  $('#againname').textContent = k.name; $('#againinfo').textContent = `${k.objs.length === 1 ? tr('1 peça') : tr(`${k.objs.length} peças`)} · ${day}, ${d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`;
-  const box = $('#again'); $('#againgo').onclick = () => { box.close(); try { const fixed = bringBack(k); toast(fixed ? MENDED : 'Projeto recuperado. Pode continuar de onde parou.'); } catch (e) { console.error(e); saved = true; ACT.new(); used = false; toast('Não consegui recuperar o último projeto.', true); } };
-  $('#againnew').onclick = () => box.close(); againAsk(); box.showModal(); $('#againgo').focus();
+  let l; try { await cleaned; l = await idleCopies(); } catch (e) { return console.warn(e); }
+  if (!l.length || objs.length || busy) return; offered = l.slice(0, 5);
+  const info = i => `${i.count === 1 ? tr('1 peça') : tr(`${i.count} peças`)} · ${agoText(i.when)}`, box = $('#again'), [first, ...rest] = offered;
+  $('#againname').textContent = first.name; $('#againinfo').textContent = info(first); $('#againgo').onclick = () => resume(first.id);
+  $('#againmore').hidden = !rest.length; $('#againlist').replaceChildren(...rest.map(i => el('button', { translate: false, onclick: () => resume(i.id) }, el('b', { textContent: i.name }), el('small', { textContent: info(i) }))));
+  $('#againnew').onclick = () => box.close(); againAsk(rest.length > 0); box.showModal(); $('#againgo').focus();
 }
 // Apagar a cópia pede dois cliques no mesmo botão, porque não dá para desfazer. Devolve a função que o deixa no estado inicial.
-function twoClicks(btn, title, text, fn) {
-  let armed = 0; const [b, small] = btn.children, reset = () => { armed = 0; btn.classList.remove('sure'); b.textContent = title; small.textContent = text; };
+function twoClicks(btn, words, fn) {
+  let armed = 0, title, text; const [b, small] = btn.children, reset = () => { armed = 0; [title, text] = words(); btn.classList.remove('sure'); b.textContent = title; small.textContent = text; };
   btn.onclick = () => { if (!armed) { armed = Date.now(); btn.classList.add('sure'); b.textContent = 'Apagar mesmo?'; small.textContent = 'Não dá para desfazer. Clique de novo para confirmar.'; } else if (Date.now() - armed > 400) { reset(); fn(); } };
   btn.onblur = reset; return reset;
 }
-async function wipeLast() { clearTimeout(keepTimer); if (keepBusy) await keepBusy; clearTimeout(keepTimer); try { await dropLast(); keepSig = ''; return true; } catch (e) { console.warn(e); toast('Não consegui apagar a cópia. Tente de novo.', true); return false; } }
-const againAsk = twoClicks($('#againwipe'), 'Apagar a cópia', 'O último projeto sai deste computador agora. Arquivos que você salvou não mudam.', async () => { if (await wipeLast()) { $('#again').close(); toast('Cópia apagada.'); } });
+async function wipeLast() { clearTimeout(keepTimer); if (keepBusy) await keepBusy; clearTimeout(keepTimer); try { await dropOwn(); keepSig = ''; return true; } catch (e) { console.warn(e); toast('Não consegui apagar a cópia. Tente de novo.', true); return false; } }
+let several = false; const againReset = twoClicks($('#againwipe'), () => (several ? ['Apagar as cópias', 'Os projetos desta lista saem deste computador agora. Arquivos que você salvou não mudam.'] : ['Apagar a cópia', 'O último projeto sai deste computador agora. Arquivos que você salvou não mudam.']), async () => {
+  try { await dropCopies(offered.map(i => i.id)); } catch (e) { console.warn(e); return toast('Não consegui apagar a cópia. Tente de novo.', true); } $('#again').close(); toast(several ? 'Cópias apagadas.' : 'Cópia apagada.');
+}), againAsk = more => { several = more; againReset(); };
 // ───────── Fechar ─────────
 // O aviso do navegador não aceita texto nem botões nossos. Quem clica em Cancelar nele recebe o nosso, com a opção de salvar.
 const unsafe = () => objs.length > 0 && (!saved || saved === 'part'); // há algo que não está em nenhum arquivo
@@ -1128,16 +1204,41 @@ document.addEventListener('visibilitychange', () => { if (online) stamp(); if (d
 function askClose() {
   if (!unsafe() || $('#bye').open) return; setHelp(false); const l = lost(), part = saved === 'part';
   $('#byetext').textContent = part ? 'O arquivo foi salvo, mas ele não guarda estes itens como editáveis:' : 'Este projeto tem mudanças que ainda não foram salvas num arquivo.'; $('#byelist').hidden = !part; $('#byelist').textContent = l.join(' · ');
-  $('#byetitle').textContent = part ? 'Deseja fechar sem salvar o projeto?' : 'Deseja fechar sem salvar?'; $('#byesave b').textContent = l.length ? 'Salvar projeto e fechar' : 'Salvar e fechar'; $('#byesave').dataset.kind = l.length ? 'project' : ''; $('#byecopy').hidden = !keepOk; byeAsk(); $('#bye').showModal(); $('#byesave').focus();
+  $('#byetitle').textContent = part ? 'Deseja fechar sem salvar o projeto?' : 'Deseja fechar sem salvar?'; $('#byecopy').hidden = !keepOk; byeAsk(); $('#bye').showModal(); $('#byesave').focus();
 }
 async function closeNow(text) { await keepNow(); window.close(); setTimeout(() => toast(text), 600); } // só chega ao aviso se o navegador não deixar a página se fechar
-$('#byesave').onclick = async () => { $('#bye').close(); await ($('#byesave').dataset.kind && file?.kind !== 'brushforge' ? saveAs('brushforge') : saveNow()); if (!unsafe()) closeNow('Salvo. Agora pode fechar esta janela.'); };
+$('#byesave').onclick = async () => { $('#bye').close(); await saveNow(); if (!unsafe()) closeNow('Salvo. Agora pode fechar esta janela.'); };
 $('#byeskip').onclick = () => { $('#bye').close(); saved = 'skip'; closeNow('Pode fechar esta janela. Não vou perguntar de novo.'); };
-const byeAsk = twoClicks($('#byewipe'), 'Fechar e apagar a cópia', 'O que não foi salvo num arquivo se perde. Use em computador compartilhado.', async () => {
+const byeAsk = twoClicks($('#byewipe'), () => ['Fechar e apagar a cópia', 'O que não foi salvo num arquivo se perde. Use em computador compartilhado.'], async () => {
   if (!await wipeLast()) return; $('#bye').close(); saved = true; ACT.new(); used = false; closeNow('Cópia apagada. Agora pode fechar esta janela.');
 });
 $('#byeback').onclick = () => $('#bye').close();
-for (const id of ['#again', '#bye', '#news']) $(id).addEventListener('keydown', e => e.stopPropagation()); // os atalhos do editor não valem aqui
+// ───────── Arquivo escolhido fora do app ─────────
+// Abre no lugar do projeto atual. Só pergunta se houver algo que não está em nenhum arquivo.
+let coming = null;
+async function openChosen(files) {
+  while (busy) await new Promise(r => setTimeout(r, 100));
+  setHelp(false); for (const id of ['#again', '#bye']) $(id).close(); if (!unsafe()) return swapTo(files);
+  coming = files; const l = lost(), part = saved === 'part';
+  $('#cometitle').textContent = `Salvar antes de abrir “${files[0].name}${files.length > 1 ? ` +${files.length - 1}` : ''}”?`; $('#cometext').textContent = part ? 'O arquivo foi salvo, mas ele não guarda estes itens como editáveis:' : 'Este projeto tem mudanças que ainda não foram salvas num arquivo.';
+  $('#comelist').hidden = !part; $('#comelist').textContent = l.join(' · ');
+  if (!$('#come').open) $('#come').showModal(); $('#comesave').focus();
+}
+async function swapTo(files) {
+  const back = objs.length ? { ...record(), saved, file, opened: openNames() } : null; saved = true; ACT.new(); await openFiles(files);
+  if (!objs.length && back) { const said = $('#toast').textContent; bringBack(back); toast(said, true); } // o arquivo não abriu: o projeto volta para a mesa
+}
+$('#comesave').onclick = async () => { const f = coming; $('#come').close(); await saveNow(); openChosen(f); }; // se não salvou, pergunta de novo
+$('#comeskip').onclick = () => { const f = coming; $('#come').close(); swapTo(f); };
+$('#comeback').onclick = () => $('#come').close();
+const lostFile = e => { console.warn(e); toast('Não consegui abrir o arquivo escolhido. Use “Abrir” ou arraste-o para cá.', true); };
+// Ao abrir o app por um arquivo, o último projeto só volta para a mesa se não estava salvo, para poder perguntar
+async function openFirst(files) {
+  let k = null; try { const last = (await idleCopies())[0]; if (last && last.saved !== true && await adopt(last.id)) k = await readCopy(last.id); } catch (e) { console.warn(e); }
+  if (k?.v === 1 && k.objs.length && !objs.length && (!k.saved || k.saved === 'part')) try { bringBack(k); } catch (e) { console.error(e); saved = true; ACT.new(); }
+  return openChosen(files);
+}
+for (const id of ['#again', '#bye', '#come', '#loss', '#mix', '#meters', '#full', '#news']) $(id).addEventListener('keydown', e => e.stopPropagation()); // os atalhos do editor não valem aqui
 
 // ───────── Câmera ─────────
 function look(v) {
@@ -1149,17 +1250,23 @@ const fit = () => look('fit');
 
 // ───────── Painéis ─────────
 let toastTimer; function toast(m, err, act) { const t = $('#toast'); t.replaceChildren(m, ...(act ? [el('button', { textContent: act[0], onclick: act[1] })] : [])); t.className = 'on' + (err ? ' err' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, act ? 12000 : err ? 7000 : 4500); }
-const picker = el('input', { type: 'color' }); let editing = -1; picker.onchange = () => { if (editing < 0) { allPalette.push(picker.value); palette.push(picker.value); color = palette.length - 1; refresh(); keepColors(); paintSelected(); } else { const i = editing, v = picker.value; step('Mudar cor da paleta', () => { palette[i] = v; }, i); keepColors(); } };
+const pickPalette = async i => { const v = await pickColor(palette[i < 0 ? color : i]); if (!v || (i >= 0 && v === palette[i])) return; if (i < 0) { allPalette.push(v); palette.push(v); color = palette.length - 1; refresh(); keepColors(); paintSelected(); } else { step('Mudar cor da paleta', () => { palette[i] = v; }, i); keepColors(); } };
 const paintSelected = () => { if (tool === 'select' && sel.size && idle()) ACT.base(); };
 // Cores tiradas da paleta só deixam de aparecer: o número delas continua valendo para as peças e o histórico
 let gone = new Set(), pruning = false; const shownColors = () => palette.map((_, i) => i).filter(i => !gone.has(i));
 gone = new Set(colors0.off.map((_, i) => colors0.on.length + i));
+// Cores que a Imagem em 3D criou e nenhuma peça usa mais: somem da paleta, para as trocas de cor não a encherem
+const tries = new Map(), removed = () => [...gone].filter(i => tries.get(i) !== palette[i]);
+function tidyTries(from) { // from: tamanho da paleta antes de criar a peça
+  for (let i = from; i < palette.length; i++) tries.set(i, palette[i]); const used = new Set([color]); for (const o of objs) { used.add(o.base); for (let t = 0; t < o.data.nt; t++) used.add(o.data.col[t]); }
+  const l = [...tries].filter(([i, h]) => palette[i] === h && !used.has(i) && !gone.has(i)).map(q => q[0]); if (l.length) setGone([...gone, ...l]);
+}
 function setGone(l) {
   gone = new Set(l); for (const i of gone) { if (shownColors().length >= Math.min(MIN_COLORS, palette.length)) break; gone.delete(i); }
   if (gone.has(color)) color = shownColors()[0]; drawPalette();
 }
 function keepColors(all = true) { // guarda a paleta para a próxima vez; all = false: só a cor escolhida
-  const k = lastColors(); if (all) { k.on = [...new Set(shownColors().map(i => palette[i]))].slice(0, MAX_COLORS); k.off = [...new Set([...gone].map(i => palette[i]))].filter(c => !k.on.includes(c)); }
+  const k = lastColors(); if (all) { k.on = [...new Set(shownColors().map(i => palette[i]))].slice(0, MAX_COLORS); k.off = [...new Set(removed().map(i => palette[i]))].filter(c => !k.on.includes(c)); }
   if (k.on.includes(palette[color])) k.now = palette[color]; try { localStorage.paint3dColors = JSON.stringify(k); } catch {}
 }
 const fullToast = () => toast(`O limite é de ${MAX_COLORS} cores.`, true);
@@ -1176,12 +1283,12 @@ function drawPalette() {
   if (!(color in palette)) color = shownColors()[0];
   $('#current').style.background = palette[color]; const box = $('#palette');
   if (box.childElementCount !== palette.length + 3) {
-    box.replaceChildren(...palette.map((_, i) => el('button', { onclick: () => { if (pruning) return dropColor(i); color = i; drawPalette(); keepColors(false); paintSelected(); }, ondblclick: () => { if (pruning) return; editing = i; picker.value = palette[i]; picker.click(); } })),
-      el('button', { className: 'add', textContent: '+', title: 'Nova cor', onclick: () => { if (shownColors().length >= MAX_COLORS || palette.length >= 250) return fullToast(); prune(false); editing = -1; picker.value = palette[color]; picker.click(); } }),
+    box.replaceChildren(...palette.map((_, i) => el('button', { onclick: () => { if (pruning) return dropColor(i); color = i; drawPalette(); keepColors(false); paintSelected(); }, ondblclick: () => { if (pruning) return; pickPalette(i); } })),
+      el('button', { className: 'add', textContent: '+', title: 'Nova cor', onclick: () => { if (shownColors().length >= MAX_COLORS || palette.length >= 250) return fullToast(); prune(false); pickPalette(-1); } }),
       el('button', { className: 'add', id: 'lesscolor', textContent: '−', onclick: () => prune(!pruning) }),
-      el('button', { className: 'add', id: 'allcolors', textContent: '↺', title: 'Trazer de volta as cores removidas', ariaLabel: 'Trazer de volta as cores removidas', onclick: () => bringColors([...gone]) }));
+      el('button', { className: 'add', id: 'allcolors', textContent: '↺', title: 'Trazer de volta as cores removidas', ariaLabel: 'Trazer de volta as cores removidas', onclick: () => bringColors(removed()) }));
   }
-  box.classList.toggle('prune', pruning); const less = $('#lesscolor'); less.title = less.ariaLabel = pruning ? 'Terminar de remover cores' : 'Remover cores'; less.setAttribute('aria-pressed', pruning); $('#allcolors').hidden = !pruning || !gone.size;
+  box.classList.toggle('prune', pruning); const less = $('#lesscolor'); less.title = less.ariaLabel = pruning ? 'Terminar de remover cores' : 'Remover cores'; less.setAttribute('aria-pressed', pruning); $('#allcolors').hidden = !pruning || !removed().length;
   $('#colorhint').textContent = pruning ? 'Clique nas cores para remover' : 'Cores (duplo clique muda a cor)';
   palette.forEach((c, i) => { const b = box.children[i]; b.hidden = gone.has(i); b.style.background = c; b.title = b.ariaLabel = pruning ? `Remover a cor ${c}` : c; b.setAttribute('aria-pressed', i === color && !pruning); });
 }
@@ -1205,39 +1312,45 @@ $('#sideclose').onclick = () => { sideOff = true; drawSide(); $('#sidebtn').focu
 function setSide(mini, focus = true) { if (!mini && crowded()) lab?.yield(); if (!mini && crowded() && !$('#hist').hidden) setHist(true, false); sideMini = mini; try { localStorage.paint3dSide = mini ? '0' : '1'; } catch {} drawSide(); if (focus) $(mini ? '#sidemini' : '#sidehide').focus({ preventScroll: true }); }
 $('#sidehide').onclick = () => setSide(true); $('#sidemini').onclick = () => setSide(false);
 const inputs = {};
-const field = (box, k, step) => { const i = el('input', { type: 'number', step, ariaLabel: `${{ pct: 'Escala', size: 'Tamanho', pos: 'Posição' }[box]} ${'XYZ'[k]}`, onchange: () => edit(box, k, parseFloat(i.value)) }); return i; };
-for (const [box, name, unit, step] of [['pct', 'Escala', '%', 5], ['size', 'Tamanho', 'mm', .5]]) { inputs[box] = [0, 1, 2].map(k => field(box, k, step)); $('#dims').append(el('span', { textContent: name }), ...inputs[box], el('span', { textContent: unit })); }
-inputs.pos = ['X', 'Y', 'Z'].map((n, k) => { const i = field('pos', k, 1); $('#pos').append(el('label', {}, n, i)); return i; });
+const field = (box, k, step) => { const i = el('input', { type: 'number', step, min: { pct: 1, size: .1 }[box] ?? '', ariaLabel: `${{ pct: 'Escala', size: 'Tamanho', pos: 'Posição' }[box]} ${'XYZ'[k]}`, onchange: () => edit(box, k, parseFloat(i.value)) }); return i; };
+for (const [box, name, unit, step] of [['pct', 'Escala', '%', 1], ['size', 'Tamanho', 'mm', .1]]) { inputs[box] = [0, 1, 2].map(k => field(box, k, step)); $('#dims').append(el('span', { textContent: name }), ...inputs[box], el('span', { textContent: unit })); }
+inputs.pos = ['X', 'Y', 'Z'].map((n, k) => { const i = field('pos', k, .1); $('#pos').append(el('label', {}, n, i)); return i; });
 // Escala atual em cada eixo da mesa (1 = tamanho original). born: ponto de partida de uma peça criada por Combinar.
 const scaleOf = o => { const e = (o.born ? o.frame.clone().multiply(o.born) : o.frame).elements; return [0, 1, 2].map(k => Math.hypot(e[k], e[k + 4], e[k + 8])); };
 const near = (a, b) => a.every((v, k) => Math.abs(v - b[k]) < 1e-4);
 // Aumenta a partir do centro, com a base parada
-const grow = (l, q) => { const c = middle(l); c.z = bounds(l).min.z; return apply(l, about(c, new THREE.Matrix4().makeScale(...q))); };
+let limited = false; // a última mudança parou no limite de tamanho
+const grow = (l, q, any) => { if (!any) { const r = limitScale(l, q); if (!near(r, q)) limited = true; q = r; if (near(q, [1, 1, 1])) return false; } const c = middle(l); c.z = bounds(l).min.z; return apply(l, about(c, new THREE.Matrix4().makeScale(...q))); };
 // Peças na mesma escala crescem juntas, como um conjunto; em escalas diferentes, cada uma no seu lugar
-function rescale(l, factor) {
+function rescale(l, factor, any0 = false) { // any0: sem limite, para voltar ao tamanho original
   const all = l.map(scaleOf), sets = all.every(a => near(a, all[0])) ? [l] : l.map(o => [o]); let any = false;
-  for (const g of sets) { const q = factor(scaleOf(g[0])); if (near(q, [1, 1, 1])) continue; grow(g, q); any = true; }
+  for (const g of sets) { const q = factor(scaleOf(g[0])); if (near(q, [1, 1, 1])) continue; if (grow(g, q, any0) !== false) any = true; }
   return any;
 }
 function edit(box, k, v) {
   const s = selected(); if (!s.length || !isFinite(v) || (box !== 'pos' && v <= 0)) return drawPanel();
   const a = 'xyz'[k], lock = $('#lock').checked, how = f => { const q = lock ? [f, f, f] : [1, 1, 1]; q[k] = f; return q; }, n = `${lock && box !== 'pos' ? 'proporcional, ' : ''}${'XYZ'[k]} = ${v}${box === 'pct' ? '%' : ' mm'}:`;
-  if (box === 'pos') op(`Posição ${n}`, l => { const b = bounds(l), d = [0, 0, 0]; d[k] = v - (k === 2 ? b.min.z : middle(l)[a]); apply(l, move(...d)); });
+  limited = false; const last = at; if (box === 'pos') op(`Posição ${n}`, l => { const b = bounds(l), d = [0, 0, 0]; d[k] = v - (k === 2 ? b.min.z : middle(l)[a]); apply(l, move(...d)); });
   else if (box === 'pct') op(`Escala ${n}`, l => rescale(l, now => how(v / 100 / now[k])));
   else {
     const flat = l => { const b = bounds(l); return b.max[a] - b.min[a] < 1e-3; }; // sem espessura não há o que multiplicar
     if (flat(s)) { drawPanel(); return toast(`Esta peça não tem espessura em ${'XYZ'[k]}, por isso não dá para mudar essa medida.`, true); }
     op(`Tamanho ${n}`, l => { if (flat(l)) return false; const b = bounds(l); return grow(l, how(v / (b.max[a] - b.min[a]))); });
   }
+  if (limited) { // a etapa mostra a medida que ficou, não a digitada
+    if (at !== last) { const x = selected(), b = bounds(x), r = box === 'pct' ? scaleOf(x[0])[k] * 100 : b.max[a] - b.min[a]; steps[at].label = steps[at].label.replace(`= ${v}`, `= ${+r.toFixed(2)}`); drawHist(); }
+    toast(SIDE_LIMIT, true);
+  }
   drawPanel(); // se a mudança foi recusada, o campo volta a mostrar a medida real
 }
 $('#solo').checked = soloOn; $('#solo').onchange = e => { soloOn = e.target.checked; try { localStorage.paint3dSolo = soloOn ? '1' : '0'; } catch {} picked(); sync(); };
 $('#final').onchange = e => { finalOn = e.target.checked; sync(); drawInfo(); };
 $('#neg').onchange = () => ACT.neg();
-$('#wtext').onchange = e => editWord({ text: e.target.value }); $('#wtext').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); } };
+wordArea($('#wtext'), { oninput: wordFull }).onchange = e => editWord({ text: e.target.value }); $('#wtext').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.target.blur(); } };
 $('#wfont').onchange = e => editWord({ font: e.target.value });
-for (const [q, k] of [['#wsize', 'size'], ['#wdepth', 'depth']]) $(q).onchange = e => { const v = +e.target.value; v > 0 ? editWord({ [k]: Math.min(500, Math.max(.2, v)) }) : drawProps(); };
-$('#unscale').onclick = () => op('Voltar ao tamanho original:', l => rescale(l, now => now.map(f => 1 / f)));
+for (const [q, k] of [['#wsize', 'size'], ['#wdepth', 'depth']]) $(q).onchange = e => { const v = +e.target.value; if (!(v > 0)) return drawProps(); const r = wordNum(k, v); e.target.value = r; editWord({ [k]: r }); };
+for (const [q, k] of [['#wsize', 'size'], ['#wdepth', 'depth']]) [$(q).min, $(q).max] = WORD[k];
+$('#unscale').onclick = () => op('Voltar ao tamanho original:', l => rescale(l, now => now.map(f => 1 / f), true));
 // Lista das partes soltas, aberta embaixo da peça selecionada
 const MAX_PARTS = 100;
 function partList(o) {
@@ -1270,7 +1383,7 @@ function drawPanel() {
   $('#list').replaceChildren(...(objs.length ? objs.flatMap(o => {
     const dot = el('i'), n = o.data.parts().n; dot.style.background = palette[o.base];
     const li = el('li', { className: 'piece ' + (o.visible ? '' : 'off') },
-      el('button', { className: 'name', title: o.name + ' (duplo clique renomeia)', onclick: e => { if (e.shiftKey || e.ctrlKey) sel.has(o.id) ? sel.delete(o.id) : sel.add(o.id); else sel = new Set([o.id]); part = null; picked(); sync(); markList(); drawProps(); }, ondblclick: () => { const n = prompt(tr('Nome da peça:'), o.name); if (n?.trim()) op('Renomear', ([x]) => { x.name = n.trim(); }, [o]); } }, dot, el('span', { translate: false, textContent: o.name + (o.hole ? tr(' (negativo)') : '') }), ...(n > 1 ? [el('small', { textContent: `${n} partes` })] : [])),
+      el('button', { className: 'name', title: o.name + ' (duplo clique renomeia)', onclick: e => { if (e.shiftKey || e.ctrlKey) sel.has(o.id) ? sel.delete(o.id) : sel.add(o.id); else sel = new Set([o.id]); part = null; picked(); sync(); markList(); drawProps(); }, ondblclick: () => { const n = prompt(tr('Nome da peça:'), o.name); const name = cleanName(n || ''); if (!name) return; op('Renomear', ([x]) => { x.name = name; }, [o]); if ([...n.trim()].length > NAME_MAX) toast(`Nome encurtado: o limite é de ${NAME_MAX} letras.`, true); } }, dot, el('span', { translate: false, textContent: o.name + (o.hole ? tr(' (negativo)') : '') }), ...(n > 1 ? [el('small', { textContent: `${n} partes` })] : [])),
       el('button', { className: 'eye', textContent: o.visible ? 'Ocultar' : 'Mostrar', onclick: () => { const v = !o.visible; op(v ? 'Mostrar' : 'Ocultar', ([x]) => { x.visible = v; }, [o]); } }));
     return n > 1 ? [li, partList(o)] : [li];
   }) : [el('li', { className: 'none', textContent: 'Nenhuma peça ainda' })])); markList();
@@ -1353,10 +1466,11 @@ async function checkUpdate() {
     else { open(`https://github.com/${REPO}/releases/latest/download/BrushForge-Setup.exe`, '_blank', 'noopener'); updSay('Baixando o instalador', 'Quando terminar, abra o BrushForge-Setup.exe. Depois use o BrushForge-3D pelo menu Iniciar.'); }
   });
 }
+const begin = () => arrived.then(f => (f === 'gone' ? null : f ? openFirst(f) : offerLast()), e => { lostFile(e); offerLast(); });
 function showNews(list, updated) { // depois de atualizar; pelo menu Atualizações, a qualquer momento
   const box = $('#news'); $('#newsdone').textContent = updated ? `Atualização concluída. Agora você tem a versão ${VERSION}.` : ''; $('#newsdone').hidden = !updated;
   $('#newslist').replaceChildren(...list.flatMap(([v, items]) => [el('h3', { textContent: `Versão ${v}` }), el('ul', {}, ...items.map(t => el('li', { textContent: t })))]));
-  box.onclose = updated ? () => { seen(VERSION); offerLast(); } : null; $('#newsok').onclick = () => box.close(); box.showModal(); $('#newsok').focus();
+  box.onclose = updated ? () => { seen(VERSION); begin(); } : null; $('#newsok').onclick = () => box.close(); box.showModal(); $('#newsok').focus();
 }
 $('#updnews').hidden = !latest(VERSION).length; $('#updnews').onclick = () => { updMenu(false); showNews(latest(VERSION), false); };
 $('#updbtn').hidden = !['installed', 'portable'].includes(appKind); $('#updbtn').onclick = () => updMenu($('#updmenu').hidden);
@@ -1372,13 +1486,16 @@ const pickLang = $('#lang'); pickLang.append(...Object.entries(LANGS).map(([k, [
 const drawLang = () => { $('#langbox').classList.toggle('picked', langPicked()); if (langPicked()) { pickLang.querySelector('[value=""]')?.remove(); pickLang.value = getLang(); } };
 if (!langPicked()) pickLang.prepend(el('option', { value: '', textContent: 'Idioma', hidden: true, selected: true })); drawLang();
 pickLang.onchange = () => { setLang(pickLang.value); drawLang(); drawPanel(); drawHist(); };
-if (online) { $('#againnew small').textContent = 'O último é apagado depois de 7 dias sem usar o app, ou quando você criar algo novo.'; $('#byecopy').textContent = 'Uma cópia fica neste navegador e é apagada depois de 7 dias sem usar o app.'; }
+if (online) { $('#againnew small').textContent = 'Ficam os 5 mais recentes. Todos são apagados depois de 7 dias sem usar o app.'; $('#byecopy').textContent = 'Uma cópia fica neste navegador e é apagada depois de 7 dias sem usar o app.'; }
 startTranslation();
 startHelp(v => { gizmo.enabled = !v; }); // com a ajuda aberta, a área 3D só gira e aproxima
 try { if (localStorage.paint3dHist === '0') setHist(true, false); } catch {}
-if (innerWidth < 1100) { $('#hist').hidden = true; $('#histbtn').setAttribute('aria-expanded', false); }
+// No celular as abas começam recolhidas à direita, em toda visita, para sobrar espaço para o 3D
+const phone = innerWidth < 700 || (innerHeight < 500 && matchMedia('(pointer: coarse)').matches);
+if (phone) { sideMini = true; $('#hist').classList.add('mini'); $('#histbtn').setAttribute('aria-expanded', false); } else if (innerWidth < 1100) { $('#hist').hidden = true; $('#histbtn').setAttribute('aria-expanded', false); }
 buildBed(); ACT.new(); setTool('select'); look('iso');
-const fresh = changes(VERSION); window.splashDone.then(() => { if (fresh.length) showNews(fresh, true); else { seen(VERSION); offerLast(); } }); // só depois da animação de abertura
-lab = startLab({ tight(v) { if (v !== sideTight) { sideTight = v; drawSide(); } }, dataId, icon, $, el, run, step, op, add, bounds, apply, move, selected, live, toast, setTool, fit, colorIndex, cutPiece, scene, draw, opt, split, triInfo, drawOpts, placeCut, shown: shownColors, aim(box, dir) { const s = box.getBoundingSphere(new THREE.Sphere()); orbit.target.copy(s.center); camera.position.copy(s.center).addScaledVector(new THREE.Vector3(...dir).normalize(), Math.max(s.radius * 1.6, 12) * 3.3 / Math.min(1, camera.aspect)); orbit.update(); clip(); draw(); }, pick(ids) { part = null; setTool('select'); sel = new Set(ids.filter(i => objs.some(o => o.id === i))); sync(); drawPanel(); },
+const arrived = handed(); arrived.catch(() => null).then(async f => { if (f === 'gone') window.close(); else if (await room) listen(openChosen, lostFile); });
+const fresh = changes(VERSION); window.splashDone.then(() => arrived.catch(() => null)).then(async f => { if (f === 'gone') return; if (!await room) { $('#fulltext').textContent = `Este computador aceita até ${LIMIT} projetos abertos ao mesmo tempo. Feche uma das outras janelas e tente de novo.`; return stuck('#full'); } if (fresh.length) showNews(fresh, true); else { seen(VERSION); begin(); } }); // só depois da animação de abertura
+lab = startLab({ tight(v) { if (v !== sideTight) { sideTight = v; drawSide(); } }, dataId, icon, $, el, run, step, op, add, bounds, apply, move, selected, live, toast, setTool, fit, colorIndex, cutPiece, scene, draw, opt, split, triInfo, drawOpts, placeCut, shown: shownColors, tidyTries, aim(box, dir) { const s = box.getBoundingSphere(new THREE.Sphere()); orbit.target.copy(s.center); camera.position.copy(s.center).addScaledVector(new THREE.Vector3(...dir).normalize(), Math.max(s.radius * 1.6, 12) * 3.3 / Math.min(1, camera.aspect)); orbit.update(); clip(); draw(); }, pick(ids) { part = null; setTool('select'); sel = new Set(ids.filter(i => objs.some(o => o.id === i))); sync(); drawPanel(); },
   get objs() { return objs; }, set objs(v) { objs = v; }, get sel() { return sel; }, set sel(v) { sel = v; }, get palette() { return palette; }, get color() { return color; }, get bed() { return bed; }, get busy() { return busy; }, get tool() { return tool; } });
 window.paint3d = { lab, get busy() { return busy; }, pack, unpack, record, lost, keepNow, askClose, get saved() { return saved; }, helping, setHelp, sidesOf, stackOn, addWord, editWord, cutPiece, finals, bytesOf, get gone() { return [...gone]; }, get shown() { return objs.map(o => meshes.get(o.id).visible); }, partSolid, partView, markPart, separate, GALLERY, shapeOpt, shapeOutline, shapeMesh, shapeMenu, addShape, get file() { return file; }, saveAs, saveOver, saveNow, missing, tr,  get objs() { return objs; }, get sel() { return sel; }, set sel(v) { sel = new Set(v); refresh(); }, get palette() { return palette; }, get steps() { return steps; }, get at() { return at; }, get piece() { return piece; }, get cuts() { return cuts; }, get tool() { return tool; }, goTo, removeStep, set color(c) { color = c; drawPalette(); }, opt, camera, ACT, openFiles, setTool, readFile, writeSTL, write3MF, colorIndex, bed, MeshData }; // para testes no console

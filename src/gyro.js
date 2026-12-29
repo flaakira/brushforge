@@ -1,4 +1,5 @@
 // Enfeite giratório: acha as linhas do desenho, encaixa no anel e confere. Tudo em pixels de uma área quadrada com o centro dos anéis no meio.
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import { near, not, fat, islands, bones, stroke, plug, model } from './print.js';
 import { contour } from './image.js';
 import { BASE } from './mesh.js';
@@ -88,6 +89,16 @@ export function tie(list, how = 'auto', W = 3, deep = .8) {
   for (const a of SPOTS[how] || []) if (!taken(a)) pin(a);
   if (!single(how) && !(how === 'auto' && gap(all)[0] < 360)) for (let t = 0; t < 3; t++) { const s = gap(all); if (!poor(s)) break; pin(s[1]); }
   return out;
+}
+// Peça chata um pouco inclinada (até 15°): devolve { data, angle } já reta, ou null se não for o caso. Inclinada, ela seria cortada de um lado ao apoiar atrás
+export function upright(d) {
+  const P = d.pos, T = d.tri, U = new Float32Array(d.nt * 4); for (let t = 0; t < d.nt; t++) { const [a, b, c] = [0, 1, 2].map(j => T[t * 3 + j] * 3), u = [0, 1, 2].map(k => P[b + k] - P[a + k]), v = [0, 1, 2].map(k => P[c + k] - P[a + k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (l > 1e-9) U.set([n[0] / l, n[1] / l, n[2] / l, l / 2], t * 4); }
+  let best = null; for (let k = 0; k < 3; k++) {
+    const i = (k + 1) % 3, j = (k + 2) % 3, bins = new Map(); let all = 0, right = 0; for (let t = 0; t < d.nt; t++) { const q = t * 4, s = Math.sign(U[q + k]), A = U[q + 3], a = U[q + i] * s, b = U[q + j] * s; all += Math.abs(U[q + k]) * A / 2; if (Math.abs(U[q + k]) < .966) continue; if (Math.hypot(a, b) < .0009) right += A; const key = Math.round(a * 200) + ' ' + Math.round(b * 200); bins.set(key, (bins.get(key) || 0) + A); }
+    if (!bins.size || right > all * .25) continue; const [x, y] = [...bins].reduce((p, q) => (q[1] > p[1] ? q : p))[0].split(' ').map(v => v / 200), sum = [0, 0, 0]; let area = 0; // já tem face reta grande: fica como está
+    for (let t = 0; t < d.nt; t++) { const q = t * 4, s = Math.sign(U[q + k]), A = U[q + 3]; if (Math.abs(U[q + k]) < .96 || Math.hypot(U[q + i] * s - x, U[q + j] * s - y) > .009) continue; area += A; for (let w = 0; w < 3; w++) sum[w] += U[q + w] * s * A; } if (area > all * .5 && area > (best?.area || 0)) best = { area, k, n: new Vector3(...sum).normalize() };
+  }
+  if (!best) return null; const to = new Vector3().setComponent(best.k, 1), angle = best.n.angleTo(to) * 180 / Math.PI; return { angle, data: d.transformed(new Matrix4().makeRotationFromQuaternion(new Quaternion().setFromUnitVectors(best.n, to))).data };
 }
 // Quanto aparar atrás para a figura apoiar bem na mesa: o menor corte em que quase toda a silhueta encosta
 export function restCut(d, front) {

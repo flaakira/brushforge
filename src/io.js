@@ -3,18 +3,21 @@ import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
-import { MeshData, BASE, Notice, sized } from './mesh.js';
+import { MeshData, BASE, Notice, sized, unseen } from './mesh.js';
 
-// Todas as funções de leitura devolvem [{ name, data, center, color?, hole? }]
-export function readFile(name, buf, colorIndex) {
-  const bad = cause => new Notice(`Não consegui abrir “${name}”. O arquivo está incompleto ou danificado. Baixe ou exporte de novo.`, { cause }); let l;
-  try { l = read(name, buf, colorIndex); } catch (e) { throw e instanceof Notice ? e : bad(e); }
+// Todas as funções de leitura devolvem [{ name, data, center, color?, hole? }]. why: o motivo curto, para a lista de arquivos ruins.
+// scale: aumenta STL e OBJ, que não dizem em que unidade estão. É aplicada antes de soldar os vértices, para não perder detalhes.
+const refuse = (text, why, more) => Object.assign(new Notice(text, more), { why });
+export function readFile(name, buf, colorIndex, scale = 1) {
+  const bad = cause => refuse(`Não consegui abrir “${name}”. O arquivo está incompleto ou danificado. Baixe ou exporte de novo.`, 'Arquivo incompleto ou danificado.', { cause }); let l;
+  try { l = read(name, buf, colorIndex, scale); } catch (e) { throw e instanceof Notice ? e : bad(e); }
   if (!l.length || l.some(o => !o.center.every(Number.isFinite) || !o.data.pos.subarray(0, o.data.nv * 3).every(Number.isFinite))) throw bad();
   return l;
 }
-function read(name, buf, colorIndex) {
+function read(name, buf, colorIndex, scale) {
+  const big = p => (scale === 1 ? p : p.map(v => v * scale));
   const ext = name.split('.').pop().toLowerCase(), base = name.replace(/\.[^.]+$/, '');
-  if (ext === 'stl') return [place(base, MeshData.fromSoup(new STLLoader().parse(buf).attributes.position.array))];
+  if (ext === 'stl') return [place(base, MeshData.fromSoup(big(new STLLoader().parse(buf).attributes.position.array)))];
   if (ext === 'obj') {
     const out = [];
     new OBJLoader().parse(new TextDecoder().decode(buf)).traverse(o => {
@@ -22,16 +25,16 @@ function read(name, buf, colorIndex) {
       const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = g.attributes.position.array, c = g.attributes.color;
       let col = null;
       if (c) { col = new Uint8Array(p.length / 9); const k = new THREE.Color(); for (let t = 0; t < col.length; t++) col[t] = colorIndex('#' + k.fromBufferAttribute(c, t * 3).getHexString()); }
-      out.push(place(o.name || base, MeshData.fromSoup(p, col)));
+      out.push(place(o.name || base, MeshData.fromSoup(big(p), col)));
     });
     return out;
   }
   if (ext === '3mf') return read3MF(buf, base, colorIndex);
-  throw new Notice(`Formato .${ext} não suportado. Use STL, OBJ ou 3MF.`);
+  throw refuse(`Formato .${ext} não suportado. Use STL, OBJ ou 3MF.`, 'Formato não suportado.');
 }
 
 function place(name, data, m = new THREE.Matrix4()) {
-  if (!data.nt) throw new Notice(`"${name}" não tem triângulos.`);
+  if (!data.nt) throw refuse(`"${name}" não tem triângulos.`, 'Arquivo vazio, sem nenhuma forma 3D.');
   const r = data.transformed(m);
   return { name, data: r.data, center: r.center };
 }
@@ -62,11 +65,13 @@ function paintCode(str) {
 const SPARE = ['#f4f4f2', '#1c1c1e', '#8a9199', '#c9ced3', '#d62828', '#f3722c', '#f9c22e', '#d4a531', '#3aa655', '#17633a', '#4cb8e8', '#1f4fa8', '#7a3fa0', '#f08cb4', '#7b4a2d', '#e9c9a4'];
 function read3MF(buf, base, colorIndex) {
   const zip = unzipSync(new Uint8Array(buf), { filter: sized(f => /\.model$/i.test(f.name) || /^Metadata\/(project|model)_settings\.config$/.test(f.name)) });
-  const docs = {}, xml = s => new DOMParser().parseFromString(s, 'application/xml');
-  for (const f in zip) if (/\.model$/i.test(f)) docs[f.toLowerCase()] = xml(strFromU8(zip[f]));
+  // Uma letra invisível num nome invalida o arquivo inteiro: tira e lê de novo. Um modelo sem o final está cortado.
+  const parse = s => new DOMParser().parseFromString(s, 'application/xml'), broken = d => d.getElementsByTagName('parsererror').length > 0;
+  const docs = {}, xml = (s, whole) => { let d = parse(s); if (broken(d)) d = parse(s = unseen(s)); if (whole && broken(d) && !/<\/(\w+:)?model>\s*$/.test(s)) throw new Error('3MF cortado'); return d; };
+  for (const f in zip) if (/\.model$/i.test(f)) docs[f.toLowerCase()] = xml(strFromU8(zip[f]), true);
   const root = docs['3d/3dmodel.model'] || Object.values(docs)[0];
   if (!root) throw new Notice('Este 3MF não tem modelo 3D dentro.');
-  const unit = { micron: .001, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 }[root.documentElement.getAttribute('unit')] || 1;
+  const unit = { micron: .001, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 }[root.documentElement.getAttribute('unit')] || 1, toMm = new THREE.Matrix4().makeScale(unit, unit, unit), fromMm = toMm.clone().invert();
 
   // Filamentos e peças do Bambu Studio
   let filaments = []; const parts = {}, extruder = {}, names = {};
@@ -104,7 +109,7 @@ function read3MF(buf, base, colorIndex) {
     if (/modifier|support/.test(part.type || '')) return;
     const pos = [], tri = [], col = [], pid = el.getAttribute('pid'), own = f.colors[pid]?.[+el.getAttribute('pindex') || 0];
     const ext = part.ext || extruder[top], color = own ?? (ext ? filColor(ext) : undefined);
-    for (let v = all(mesh, 'vertices')[0].firstElementChild; v; v = v.nextElementSibling) pos.push(+v.getAttribute('x'), +v.getAttribute('y'), +v.getAttribute('z'));
+    for (let v = all(mesh, 'vertices')[0].firstElementChild; v; v = v.nextElementSibling) pos.push(v.getAttribute('x') * unit, v.getAttribute('y') * unit, v.getAttribute('z') * unit);
     for (let t = all(mesh, 'triangles')[0].firstElementChild; t; t = t.nextElementSibling) {
       tri.push(+t.getAttribute('v1'), +t.getAttribute('v2'), +t.getAttribute('v3'));
       const p1 = t.getAttribute('p1'), code = t.getAttribute('paint_color') || t.getAttribute('slic3rpe:mmu_segmentation');
@@ -114,7 +119,7 @@ function read3MF(buf, base, colorIndex) {
       col.push(c === color ? BASE : c);
     }
     if ((tris += col.length) > 2e7) many();
-    const o = place(part.name || el.getAttribute('name') || names[top] || base, MeshData.fromIndexed(pos, tri, col), new THREE.Matrix4().makeScale(unit, unit, unit).multiply(m));
+    const o = place(part.name || el.getAttribute('name') || names[top] || base, MeshData.fromIndexed(pos, tri, col), toMm.clone().multiply(m).multiply(fromMm)); // os pontos já estão em mm
     out.push({ ...o, color, hole: part.type === 'negative_part' });
   };
   const rootName = Object.keys(docs).find(k => docs[k] === root);
@@ -123,7 +128,7 @@ function read3MF(buf, base, colorIndex) {
     visit(path ? path.replace(/^\//, '').toLowerCase() : rootName, id, matrix(it.getAttribute('transform')), id);
   }
   if (!out.length) throw new Notice('Não encontrei nenhuma peça neste 3MF.');
-  out.simplified = simplified;
+  out.simplified = simplified; out.meters = unit === 1000;
   return out;
 }
 
@@ -137,7 +142,7 @@ export function writeSTL(objs) {
   return new Uint8Array(buf);
 }
 
-const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = s => unseen(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function usedColors(objs) {
   const s = new Set();

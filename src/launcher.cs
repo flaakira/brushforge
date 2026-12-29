@@ -53,10 +53,47 @@ static class Launcher {
       string chosen = installed ? Registry.GetValue(@"HKEY_CURRENT_USER\Software\BrushForge", "Language", "") as string : null; // idioma da instalação; o que for escolhido no app vale mais
       string lang = chosen != null && Regex.IsMatch(chosen, "^[a-z]{2}$") ? "&lang=" + chosen : "";
       // perfil só do app: outras páginas abertas do computador e extensões do navegador não alcançam o último projeto
-      ProcessStartInfo info = new ProcessStartInfo(exe, "--user-data-dir=\"" + Path.Combine(folder, "profile") + "\" --no-first-run --no-default-browser-check --disable-features=Translate --app=\"" + new Uri(page).AbsoluteUri + "?app=" + Kind(installed) + from + lang + "\"");
+      string file = Hand(folder, args); if (file != "") ShowOpen();
+      ProcessStartInfo info = new ProcessStartInfo(exe, "--user-data-dir=\"" + Path.Combine(folder, "profile") + "\" --no-first-run --no-default-browser-check --disable-features=Translate --app=\"" + new Uri(page).AbsoluteUri + "?app=" + Kind(installed) + from + lang + (file != "" ? "&file=" + file : "") + "\"");
       info.UseShellExecute = false;
       Process.Start(info);
+      if (file != "") { Thread.Sleep(30000); File.Delete(Path.Combine(folder, "open", file + ".html")); } // a página já leu a cópia
     } catch (Exception e) { MessageBox.Show("Could not open BrushForge-3D.\n\n" + e.Message, "BrushForge-3D"); }
+  }
+  // Arquivos escolhidos em "Abrir com": a página não lê o disco, então recebe uma cópia, em src/handoff.js. Devolve a senha da cópia
+  static string Hand(string folder, string[] args) {
+    string open = Path.Combine(folder, "open"); string[] files = args.Where(File.Exists).ToArray();
+    if (Directory.Exists(open)) foreach (string old in Directory.GetFiles(open, "*.html")) try { if (File.GetLastWriteTimeUtc(old) < DateTime.UtcNow.AddMinutes(-2)) File.Delete(old); } catch (IOException) { }
+    if (files.Length == 0) return "";
+    if (files.Sum(f => new FileInfo(f).Length) > 400L << 20) throw new Exception("This file is too large.");
+    byte[] key = new byte[16]; using (RandomNumberGenerator r = RandomNumberGenerator.Create()) r.GetBytes(key);
+    string token = BitConverter.ToString(key).Replace("-", "").ToLowerInvariant(); Directory.CreateDirectory(open);
+    using (StreamWriter w = new StreamWriter(Path.Combine(open, token + ".html"), false, new UTF8Encoding(false))) {
+      w.Write("<!doctype html><meta charset=\"utf-8\"><script>var F=[];function d(s){s=atob(s);var a=new Uint8Array(s.length);for(var i=0;i<a.length;i++)a[i]=s.charCodeAt(i);return a}function f(n){F.push({name:new TextDecoder().decode(d(n)),p:[]})}function p(s){F[F.length-1].p.push(d(s))}</script>\n");
+      byte[] part = new byte[3 << 18];
+      foreach (string f in files) {
+        w.Write("<script>f(\"" + Convert.ToBase64String(Encoding.UTF8.GetBytes(Path.GetFileName(f))) + "\")</script>\n");
+        using (FileStream s = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) for (int n; (n = s.Read(part, 0, part.Length)) > 0; ) w.Write("<script>p(\"" + Convert.ToBase64String(part, 0, n) + "\")</script>\n");
+      }
+      w.Write("<script>parent.postMessage(F.map(function(x){return{name:x.name,blob:new Blob(x.p)}}),'*')</script>");
+    }
+    return token;
+  }
+  // Se o app já está aberto, a janela dele vem para a frente: é ela que recebe o arquivo, e a nova se fecha sozinha
+  delegate bool Each(IntPtr window, IntPtr extra);
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool EnumWindows(Each fn, IntPtr extra);
+  [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int max);
+  [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder text, int max);
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window, int how);
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
+  static void ShowOpen() {
+    EnumWindows(delegate(IntPtr w, IntPtr x) {
+      StringBuilder title = new StringBuilder(64), kind = new StringBuilder(64); GetWindowText(w, title, 64); GetClassName(w, kind, 64);
+      if (!IsWindowVisible(w) || title.ToString() != "BrushForge-3D" || kind.ToString() != "Chrome_WidgetWin_1") return true;
+      if (IsIconic(w)) ShowWindow(w, 9); SetForegroundWindow(w); return false;
+    }, IntPtr.Zero);
   }
 #if LOJA
   // Versão da Microsoft Store: quem atualiza é a loja, e os dados ficam na pasta própria do pacote, apagada na desinstalação

@@ -16,7 +16,8 @@
   <strong>BrushForge-3D</strong>
   <button data-act="new">Novo</button>
   <button data-act="open">Abrir</button>
-  <button data-act="save" id="savebtn" aria-label="Salvar" aria-haspopup="true" aria-expanded="false" title="Salvar (Ctrl+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M7 20v-7h10v7"/></svg></button>
+  <button data-act="save" id="savebtn" aria-label="Salvar" title="Salvar (Ctrl+S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M7 20v-7h10v7"/></svg></button>
+  <button data-act="saveas" id="saveasbtn" aria-label="Salvar como" aria-haspopup="true" aria-expanded="false" title="Salvar como"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.500-3.500"/></svg></button>
   <span class="sep"></span>
   <span id="quick" hidden>
     <button data-act="center" title="Leva o selecionado para o centro da mesa, sem mudar a altura" aria-label="Centralizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M9 9h6v6H9z"/></svg><span>Centralizar</span></button>
@@ -48,10 +49,9 @@
   <button id="updgo" class="primary" hidden>Atualizar agora</button>
 <button id="updnews">Novidades desta versão</button></div>
 <div id="savemenu" hidden>
-  <button data-act="saveover" id="saveover"><b></b><small>Substitui o arquivo aberto (Ctrl+S)</small></button>
-  <button data-act="saveproject"><b>Salvar projeto…</b><small>Guarda tudo editável, para continuar depois</small></button>
   <button data-act="save3mf"><b>Salvar como 3MF…</b><small>Para imprimir, com cores e peças separadas</small></button>
-  <button data-act="savestl"><b>Salvar como STL…</b><small>Para imprimir, só a forma, sem cores</small></button>
+  <button data-act="savestl"><b>Salvar como STL…</b><small>Guarda só a forma. As cores não ficam no arquivo.</small></button>
+  <button data-act="saveproject"><b>Salvar como .brushforge…</b><small>Para editar no futuro. Só abre no BrushForge-3D, não no Bambu Studio.</small></button>
 </div>
 <nav>
   <section><div class="tools" id="tools"></div><h2>Ferramentas</h2></section>
@@ -104,7 +104,7 @@
         <h3>Palavras</h3>
         <textarea id="wtext" aria-label="Texto" title="Enter aplica. Shift+Enter pula linha."></textarea>
         <select id="wfont" aria-label="Fonte"></select>
-        <div class="row"><label>Tamanho <input type="number" id="wsize" min="0" step="0.5"></label><label>Profundidade <input type="number" id="wdepth" min="0" step="0.2"></label></div>
+        <div class="row"><label>Tamanho <input type="number" id="wsize" min="0" step="0.1"></label><label>Profundidade <input type="number" id="wdepth" min="0" step="0.1"></label></div>
       </div>
       <h3>Dimensões</h3>
       <p id="pick">Selecione uma peça para mudar as dimensões.</p>
@@ -114,7 +114,7 @@
       <h3>Posição (mm)</h3>
       <div class="xyz" id="pos"></div>
       <h3>Girar</h3>
-      <div class="row"><input type="number" id="deg" value="90" step="15" aria-label="Graus"><span>°</span><button data-rot="0">X</button><button data-rot="1">Y</button><button data-rot="2">Z</button></div>
+      <div class="row"><input type="number" id="deg" value="90" step="1" aria-label="Graus"><span>°</span><button data-rot="0">X</button><button data-rot="1">Y</button><button data-rot="2">Z</button></div>
       <h3>Ações</h3>
       <div class="acts">
         <button data-act="dup" title="Ctrl+D">Duplicar</button>
@@ -132,11 +132,12 @@
     <div id="helpout" translate="no" role="status"></div>
   </aside>
 </main>
-<footer><span id="hint"></span><span class="grow"></span><span id="righthint"></span><span id="views"><button data-view="iso">3D</button><button data-view="top">Topo</button><button data-view="front">Frente</button><button data-view="right">Lado</button><button data-view="fit" title="Tecla H">Enquadrar</button></span><label>Mesa <input type="number" id="bedx" min="50" max="1000">×<input type="number" id="bedy" min="50" max="1000"> mm</label><button id="helpbtn" title="Ajuda" aria-label="Ajuda" aria-expanded="false" aria-controls="helpbox">?</button></footer>
+<footer><span id="hint"></span><span class="grow"></span><span id="righthint"></span><span id="views"><button data-view="iso">3D</button><button data-view="top">Topo</button><button data-view="front">Frente</button><button data-view="right">Lado</button><button data-view="fit" title="Tecla H">Enquadrar</button></span><label>Mesa <input type="number" id="bedx" min="50" max="1000" step="0.1">×<input type="number" id="bedy" min="50" max="1000" step="0.1"> mm</label><button id="helpbtn" title="Ajuda" aria-label="Ajuda" aria-expanded="false" aria-controls="helpbox">?</button></footer>
 <dialog id="again" class="ask" aria-labelledby="againtitle">
   <h2 id="againtitle">Bem-vindo de volta</h2>
   <button id="againgo" class="primary"><b>Continuar o último projeto</b><span id="againname" translate="no"></span><small id="againinfo" translate="no"></small></button>
-  <button id="againnew"><b>Começar um projeto novo</b><small>O último continua guardado até você criar algo novo.</small></button>
+  <div id="againmore" hidden><h3>Outros projetos guardados</h3><div id="againlist"></div></div>
+  <button id="againnew"><b>Começar um projeto novo</b><small>Os projetos guardados continuam aqui. Ficam os 5 mais recentes.</small></button>
   <button id="againwipe" class="wipe"><b>Apagar a cópia</b><small></small></button>
 </dialog>
 <dialog id="bye" class="ask" aria-labelledby="byetitle">
@@ -146,6 +147,46 @@
   <button id="byeskip"><b>Fechar sem salvar</b><small id="byecopy">Uma cópia fica neste computador para continuar depois.</small></button>
   <button id="byewipe" class="wipe"><b>Fechar e apagar a cópia</b><small></small></button>
   <button id="byeback"><b>Voltar ao projeto</b></button>
+</dialog>
+<dialog id="come" class="ask" aria-labelledby="cometitle">
+  <h2 id="cometitle"></h2>
+  <p id="cometext"></p><p id="comelist"></p>
+  <button id="comesave" class="primary"><b>Salvar e abrir</b></button>
+  <button id="comeskip"><b>Abrir sem salvar</b><small>O projeto atual sai da mesa e o que não foi salvo se perde.</small></button>
+  <button id="comeback"><b>Cancelar</b><small>O projeto atual continua na mesa e o arquivo não é aberto.</small></button>
+</dialog>
+<dialog id="loss" class="ask" aria-labelledby="losstitle">
+  <h2 id="losstitle">O 3MF não guarda tudo deste projeto</h2>
+  <ul class="files"></ul>
+  <p>Você ainda quer editar este projeto no futuro?</p>
+  <button id="loss3mf" class="primary"><b>Já terminei: salvar em 3MF</b><small>Pronto para imprimir no Bambu Studio. O que está na lista não poderá mais ser editado.</small></button>
+  <button id="lossown"><b>Quero editar depois: salvar em .brushforge</b><small>Guarda tudo o que está na lista. Só abre no BrushForge-3D, não no Bambu Studio.</small></button>
+  <button id="lossno"><b>Cancelar</b></button>
+</dialog>
+<dialog id="mix" class="ask" aria-labelledby="mixtitle">
+  <h2 id="mixtitle">Alguns arquivos não podem ser abertos</h2>
+  <div id="mixgood"><p>Podem ser abertos:</p><ul class="files"></ul></div>
+  <div id="mixbad"><p>Não podem ser abertos:</p><ul class="files"></ul></div>
+  <button id="mixgo" class="primary"><b>Abrir só os arquivos bons</b></button>
+  <button id="mixno"><b>Não abrir nenhum</b></button>
+</dialog>
+<dialog id="meters" class="ask" aria-labelledby="meterstitle">
+  <h2 id="meterstitle"></h2>
+  <p id="meterstext"></p><ul class="files"></ul>
+  <button id="metersgo" class="primary"><b>Converter para milímetros</b><small>O modelo fica 1000 vezes maior.</small></button>
+  <button id="metersno"><b>Manter o tamanho atual</b></button>
+</dialog>
+<dialog id="full" class="ask" aria-labelledby="fulltitle">
+  <h2 id="fulltitle">Janelas demais abertas</h2>
+  <p id="fulltext"></p>
+  <button class="primary again"><b>Tentar de novo</b></button>
+</dialog>
+<dialog id="nogl" class="ask" aria-labelledby="nogltitle">
+  <h2 id="nogltitle">O BrushForge-3D não pode abrir aqui</h2>
+  <p>Falta um recurso obrigatório: a aceleração 3D (WebGL 2). Sem ela, não dá para mostrar nem editar as peças.</p>
+  <p>O que pode resolver:</p>
+  <ul class="files"><li>Ligue a aceleração gráfica nas configurações do navegador.</li><li>Atualize o driver da placa de vídeo.</li><li>Use outro navegador ou outro computador.</li></ul>
+  <button class="primary again"><b>Tentar de novo</b></button>
 </dialog>
 <dialog id="news" class="ask" aria-labelledby="newstitle">
   <h2 id="newstitle">O que mudou no BrushForge-3D</h2>

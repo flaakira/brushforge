@@ -31,7 +31,7 @@ export function unpack(buf) {
   const objs = j.objs.map((o, i) => {
     const pos = get(`m${i}.pos`, Float32Array), tri = get(`m${i}.tri`, Uint32Array), col = get(`m${i}.col`, Uint8Array), nv = pos.length / 3;
     if (!nv || pos.length % 3 || !tri.length || tri.length !== col.length * 3 || !pos.every(Number.isFinite) || !tri.every(t => t < nv)) bad();
-    if (!Number.isInteger(o.id) || o.id < 1 || ids.has(o.id) || !str(o.name) || !nums(o.pos, 3) || !(Number.isInteger(o.base) && o.base >= 0 && o.base < 255) || !nums(o.frame?.m4, 16)) bad(); ids.add(o.id);
+    if (!Number.isInteger(o.id) || o.id < 1 || ids.has(o.id) || !str(o.name, 1e6) || !nums(o.pos, 3) || !(Number.isInteger(o.base) && o.base >= 0 && o.base < 255) || !nums(o.frame?.m4, 16)) bad(); ids.add(o.id);
     const r = { id: o.id, name: o.name, pos: o.pos, base: o.base, hole: !!o.hole, visible: o.visible !== false, frame: { m4: o.frame.m4 }, mesh: [pos, tri, col] }, w = o.word;
     for (const k of ['born', 'lay']) if (nums(o[k]?.m4, 16)) r[k] = { m4: o[k].m4 };
     if (w && str(w.text) && str(w.font, 300) && w.size > 0 && w.depth > 0) r.word = { text: w.text, font: w.font, size: +w.size, depth: +w.depth, face: !!w.face };

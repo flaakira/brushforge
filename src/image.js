@@ -1,5 +1,5 @@
 // Transforma uma imagem em poucas cores chapadas e devolve os contornos de cada uma.
-const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+export const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export const toHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
 
 export async function loadImage(file) {
@@ -11,7 +11,8 @@ export async function loadImage(file) {
 }
 
 // Devolve { w, h, label (-1 = nada), colors, share }; a cor 0 é a que ocupa mais espaço
-export function flatten({ width: w, height: h, data: D }, want, bgMode) {
+// many: para a janela Editar cores, que separa também os tons parecidos e as linhas finas
+export function flatten({ width: w, height: h, data: D }, want, bgMode, many = false) {
   const n = w * h, px = i => [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]], on = new Uint8Array(n), near = i => { const x = i % w, l = []; if (x) l.push(i - 1); if (x < w - 1) l.push(i + 1); if (i >= w) l.push(i - w); if (i < n - w) l.push(i + w); return l; };
   for (let i = 0; i < n; i++) on[i] = D[i * 4 + 3] >= 128 ? 1 : 0;
   const top = list => { const m = new Map(); for (const i of list) { const c = px(i), k = c.map(v => v >> 4).join(), e = m.get(k) || [0, 0, 0, 0]; e[0]++; c.forEach((v, j) => { e[j + 1] += v; }); m.set(k, e); } return [...m.values()].sort((a, b) => b[0] - a[0]).map(e => ({ n: e[0], c: e.slice(1).map(v => v / e[0]) })); };
@@ -24,10 +25,10 @@ export function flatten({ width: w, height: h, data: D }, want, bgMode) {
   // Só os miolos chapados escolhem as cores: a borda suavizada entre duas cores não vira uma cor nova
   const all = [], calm = new Uint8Array(n); for (let i = 0; i < n; i++) if (on[i]) { all.push(i); calm[i] = near(i).every(j => on[j] && far(px(i), px(j)) < 24) ? 1 : 0; }
   if (!all.length) return null; let base = all.filter(i => calm[i]); if (base.length < all.length * .1) base = all;
-  const bins = top(base), cs = [bins[0].c]; while (cs.length < want && cs.length < bins.length) { let best = null, s = 0; for (const b of bins) { const d = Math.min(...cs.map(c => far(c, b.c))); if (d > 36 && b.n > base.length * .002 && Math.sqrt(b.n) * d > s) { s = Math.sqrt(b.n) * d; best = b; } } if (!best) break; cs.push(best.c); }
+  const bins = top(base), cs = [bins[0].c]; while (cs.length < want && cs.length < bins.length) { let best = null, s = 0; for (const b of bins) { const d = Math.min(...cs.map(c => far(c, b.c))); if (d > (many ? 26 : 36) && b.n > base.length * .002 && Math.sqrt(b.n) * d > s) { s = Math.sqrt(b.n) * d; best = b; } } if (!best) break; cs.push(best.c); }
   // Linhas finas não têm miolo chapado: procura também entre todos os pixels, mas ignora misturas de duas cores já achadas
   const mix = c => cs.some((a, i) => cs.some((b, j) => { if (j <= i) return false; const v = b.map((q, k) => q - a[k]), t = c.reduce((s, q, k) => s + (q - a[k]) * v[k], 0) / v.reduce((s, q) => s + q * q, 1e-9); return t > 0 && t < 1 && far(c, a.map((q, k) => q + v[k] * t)) < 34; }));
-  if (base !== all) { const more = top(all); while (cs.length < want) { let best = null, s = 0; for (const b of more) { const d = Math.min(...cs.map(c => far(c, b.c))); if (d > 90 && b.n > all.length * .003 && !mix(b.c) && Math.sqrt(b.n) * d > s) { s = Math.sqrt(b.n) * d; best = b; } } if (!best) break; cs.push(best.c); } }
+  if (base !== all) { const more = top(all); while (cs.length < want) { let best = null, s = 0; for (const b of more) { const d = Math.min(...cs.map(c => far(c, b.c))); if (d > (many ? 60 : 90) && b.n > all.length * .003 && !mix(b.c) && Math.sqrt(b.n) * d > s) { s = Math.sqrt(b.n) * d; best = b; } } if (!best) break; cs.push(best.c); } }
   const pick = c => { let k = 0, d = Infinity; cs.forEach((q, j) => { const e = far(c, q); if (e < d) { d = e; k = j; } }); return [k, d]; };
   for (let r = 0; r < 8; r++) { const sum = cs.map(() => [0, 0, 0, 0]); for (const b of bins) { const e = sum[pick(b.c)[0]]; e[0] += b.n; b.c.forEach((v, j) => { e[j + 1] += v * b.n; }); } sum.forEach((e, k) => { if (e[0]) cs[k] = e.slice(1).map(v => v / e[0]); }); }
   const L = new Int8Array(n).fill(-1), wait = []; for (const i of all) { const [k, d] = pick(px(i)); if (calm[i] || d < 30) L[i] = k; else wait.push(i); }

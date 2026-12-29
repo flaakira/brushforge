@@ -4,6 +4,9 @@
 export class Notice extends Error {}
 // Limite para o que sai de um zip: um arquivo de poucos KB pode inchar até travar o computador
 export const sized = want => { let all = 0; return f => { if (!want(f)) return false; if ((all += f.originalSize) > 1 << 30) throw new Notice('Este arquivo é grande demais para o BrushForge-3D.'); return true; }; };
+// Nome sem letras invisíveis (elas estragam o 3MF) e com no máximo 200 letras
+export const NAME_MAX = 200, unseen = s => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
+export const cleanName = s => [...unseen(String(s)).replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('');
 export const BASE = 255; // triângulo "sem tinta": usa a cor base do objeto
 
 const grow = (arr, need) => {
