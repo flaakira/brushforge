@@ -15,6 +15,8 @@ UninstallDisplayIcon={app}\BrushForge.exe
 OutputDir=.
 OutputBaseFilename=BrushForge-Setup
 WizardStyle=modern
+; Avisa o Windows de que os tipos de arquivo mudaram, sem precisar reiniciar
+ChangesAssociations=yes
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
@@ -54,6 +56,34 @@ Root: HKCU; Subkey: "Software\Classes\brushforge"; ValueType: string; ValueData:
 Root: HKCU; Subkey: "Software\Classes\brushforge"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "Software\Classes\brushforge\DefaultIcon"; ValueType: string; ValueData: """{app}\BrushForge.exe"",0"
 Root: HKCU; Subkey: "Software\Classes\brushforge\shell\open\command"; ValueType: string; ValueData: """{app}\BrushForge.exe"" ""%1"""
+
+; "Abrir com": .brushforge abre direto no app. STL, 3MF e OBJ só ganham o app na lista, sem trocar o programa padrão da pessoa
+Root: HKCU; Subkey: "Software\Classes\BrushForge.Project"; ValueType: string; ValueData: "BrushForge-3D"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\BrushForge.Project\DefaultIcon"; ValueType: string; ValueData: """{app}\BrushForge.exe"",0"
+Root: HKCU; Subkey: "Software\Classes\BrushForge.Project\shell\open\command"; ValueType: string; ValueData: """{app}\BrushForge.exe"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\BrushForge.Model"; ValueType: string; ValueData: "3D (BrushForge-3D)"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\BrushForge.Model\DefaultIcon"; ValueType: string; ValueData: """{app}\BrushForge.exe"",0"
+Root: HKCU; Subkey: "Software\Classes\BrushForge.Model\shell\open\command"; ValueType: string; ValueData: """{app}\BrushForge.exe"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\.brushforge"; ValueType: string; ValueData: "BrushForge.Project"; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Classes\.brushforge\OpenWithProgids"; ValueType: string; ValueName: "BrushForge.Project"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Classes\.stl\OpenWithProgids"; ValueType: string; ValueName: "BrushForge.Model"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Classes\.3mf\OpenWithProgids"; ValueType: string; ValueName: "BrushForge.Model"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKCU; Subkey: "Software\Classes\.obj\OpenWithProgids"; ValueType: string; ValueName: "BrushForge.Model"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty
+; Nome e tipos do BrushForge.exe quando ele é escolhido à mão em "Abrir com"
+Root: HKCU; Subkey: "Software\Classes\Applications\BrushForge.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "BrushForge-3D"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Applications\BrushForge.exe\shell\open\command"; ValueType: string; ValueData: """{app}\BrushForge.exe"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\Applications\BrushForge.exe\SupportedTypes"; ValueType: string; ValueName: ".brushforge"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\Applications\BrushForge.exe\SupportedTypes"; ValueType: string; ValueName: ".stl"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\Applications\BrushForge.exe\SupportedTypes"; ValueType: string; ValueName: ".3mf"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\Applications\BrushForge.exe\SupportedTypes"; ValueType: string; ValueName: ".obj"; ValueData: ""
+; Configurações do Windows > Aplicativos padrão (a chave Software\BrushForge já é apagada na desinstalação)
+Root: HKCU; Subkey: "Software\BrushForge\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "BrushForge-3D"
+Root: HKCU; Subkey: "Software\BrushForge\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "BrushForge-3D"
+Root: HKCU; Subkey: "Software\BrushForge\Capabilities\FileAssociations"; ValueType: string; ValueName: ".brushforge"; ValueData: "BrushForge.Project"
+Root: HKCU; Subkey: "Software\BrushForge\Capabilities\FileAssociations"; ValueType: string; ValueName: ".stl"; ValueData: "BrushForge.Model"
+Root: HKCU; Subkey: "Software\BrushForge\Capabilities\FileAssociations"; ValueType: string; ValueName: ".3mf"; ValueData: "BrushForge.Model"
+Root: HKCU; Subkey: "Software\BrushForge\Capabilities\FileAssociations"; ValueType: string; ValueName: ".obj"; ValueData: "BrushForge.Model"
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "BrushForge-3D"; ValueData: "Software\BrushForge\Capabilities"; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\BrushForge.exe"; Flags: nowait; Check: Atualizando

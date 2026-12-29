@@ -48,11 +48,35 @@ jobs:
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") { throw "A etiqueta $env:GITHUB_REF_NAME não bate com a versão $v do package.json" }
           $exe = "$env:LOCALAPPDATA\Programs\BrushForge\BrushForge.exe"
           $ver = { [version][Diagnostics.FileVersionInfo]::GetVersionInfo($exe).FileVersion }
+          # outro programa que já abre STL: instalar e desinstalar o BrushForge não pode mexer nele
+          New-Item 'HKCU:\Software\Classes\.stl\OpenWithProgids' -Force | Out-Null
+          Set-ItemProperty 'HKCU:\Software\Classes\.stl' '(default)' 'Outro.stl'
+          Set-ItemProperty 'HKCU:\Software\Classes\.stl\OpenWithProgids' 'Outro.stl' ''
           Start-Process .\BrushForge-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
           if ((& $ver) -ne [version]((($v + '.0.0').Split('.')[0..3]) -join '.')) { throw "Versão instalada errada: $(& $ver)" }
           if ((Get-ItemProperty 'HKCU:\Software\Classes\brushforge\shell\open\command').'(default)' -ne "`"$exe`" `"%1`"") { throw 'O endereço brushforge: não foi registrado' }
           if ((Get-ItemProperty 'HKCU:\Software\BrushForge').Language -notmatch '^[a-z]{2}$') { throw 'O idioma da instalação não foi guardado' }
           if (-not (Test-Path "$([Environment]::GetFolderPath('Programs'))\BrushForge-3D.lnk")) { throw 'O atalho BrushForge-3D não foi criado' }
+          # "Abrir com": os 4 tipos registrados, o padrão de STL intacto, e um .brushforge aberto pelo Windows chega ao app
+          $classes = 'HKCU:\Software\Classes'
+          foreach ($t in @{ '.brushforge' = 'Project'; '.stl' = 'Model'; '.3mf' = 'Model'; '.obj' = 'Model' }.GetEnumerator()) {
+            $id = "BrushForge.$($t.Value)"
+            if ((Get-Item "$classes\$($t.Key)\OpenWithProgids").GetValueNames() -notcontains $id) { throw "$($t.Key) não está em Abrir com" }
+            if ((Get-ItemProperty "$classes\$id\shell\open\command").'(default)' -ne "`"$exe`" `"%1`"") { throw "$id não abre o app" }
+          }
+          if ((Get-ItemProperty "$classes\.stl").'(default)' -ne 'Outro.stl') { throw 'O instalador trocou o programa padrão de STL' }
+          $file = "$env:RUNNER_TEMP\peça de teste.brushforge"
+          Set-Content $file 'teste'
+          Start-Process $file
+          $ok = $false
+          foreach ($i in 1..20) { Start-Sleep 1; if (Get-ChildItem "$env:LOCALAPPDATA\BrushForge\open\*.html" -ErrorAction SilentlyContinue) { $ok = $true; break } }
+          if (-not $ok) { throw 'O arquivo .brushforge aberto pelo Windows não chegou ao app' }
+          Get-Process BrushForge, chrome, msedge -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 2
+          Start-Process "$(Split-Path $exe)\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
+          foreach ($k in "$classes\BrushForge.Project", "$classes\BrushForge.Model", "$classes\.brushforge", "$classes\Applications\BrushForge.exe", 'HKCU:\Software\BrushForge') { if (Test-Path $k) { throw "A desinstalação deixou $k" } }
+          if ((Get-Item "$classes\.stl\OpenWithProgids").GetValueNames() -join ',' -ne 'Outro.stl') { throw 'A desinstalação mexeu no "Abrir com" de outro programa' }
+          Start-Process .\BrushForge-Setup.exe '/VERYSILENT /SUPPRESSMSGBOXES' -Wait
           # finge ser a versão 0.9 e manda atualizar: tem de baixar e instalar a última publicada
           (Get-Content node_modules/.launcher.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', 'AssemblyVersion("0.9.0.0")' | Set-Content node_modules/.velho.cs -Encoding utf8
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /target:winexe "/out:$exe" '/resource:BrushForge.html,app.html' /reference:System.Windows.Forms.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Web.Extensions.dll node_modules\.velho.cs
