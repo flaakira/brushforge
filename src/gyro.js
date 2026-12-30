@@ -55,8 +55,8 @@ function bind(F, r) { // uma peça só, com pontes curtas; sobras minúsculas so
 }
 
 // Desenho pronto e a conferência
-export function build(src, at, line, how) {
-  const one = single(how), F = trace(src, at, line, true, one ? IN - FREE : undefined); if (!F || !F.some(v => v)) return null; const bars = tie([F], how, one ? 2.4 : Math.max(1.6, line), .4), B = bars.length ? mark(bars) : null; if (B) { for (let i = 0; i < F.length; i++) if (B[i]) F[i] = 1; plug(F, SIDE, SIDE, PM * PM); }
+export function build(src, at, line, how, W) {
+  const one = single(how), F = trace(src, at, line, true, one ? IN - FREE : undefined); if (!F || !F.some(v => v)) return null; const bars = tie([F], how, W, .4), B = bars.length ? mark(bars) : null; if (B) { for (let i = 0; i < F.length; i++) if (B[i]) F[i] = 1; plug(F, SIDE, SIDE, PM * PM); }
   const D = near(not(F), SIDE, SIDE).D, S = bones(F, SIDE, SIDE), wide = []; for (let i = 0; i < S.length; i++) if (S[i] && !(RAD[i] > IN + .4)) wide.push(2 * Math.sqrt(D[i]) / PM); wide.sort((a, b) => a - b);
   const holes = islands(not(F), SIDE, SIDE, false).list.filter(c => c.px.length < PM * PM).length, hit = islands(Uint8Array.from(F, (v, i) => (v && RAD[i] > IN + .5 ? 1 : 0)), SIDE, SIDE).list, side = hit.map(c => { const i = c.px[c.px.length >> 1]; return Math.atan2(MID - Math.floor(i / SIDE), i % SIDE - MID); });
   const touch = Uint8Array.from(F, (v, i) => (v && (RAD[i] > IN || B?.[i]) ? 1 : 0)), up = side.some(a => a > .15), down = side.some(a => a < -.15), hold = gap(F);
@@ -78,6 +78,7 @@ const SPOTS = { v: [90, 270], h: [0, 180], x: [90, 270, 0, 180], t: [90], b: [27
 // Um ponto só: a figura fica um pouco menor e afastada do anel (FREE, em mm), presa apenas pela ponte
 export const single = how => SPOTS[how]?.length === 1, FREE = .7, SNUG = (IN - .9) / (IN + 1.1);
 export function tie(list, how = 'auto', W = 3, deep = .8) {
+  deep = Math.min(deep, W / 2); // conector estreito também entra menos, para não atravessar partes finas
   const out = [], all = new Uint8Array(SIDE * SIDE), put = m => { for (let i = 0; i < all.length; i++) if (m[i]) all[i] = 1; }, lay = p => { out.push(p); put(mark([p])); };
   let rest = list.map(m => (m instanceof Uint8Array ? m : mark(m))).filter(m => m.some(v => v)); if (!rest.length) return out; const size = m => m.reduce((a, v) => a + v, 0), held = rest.filter(m => m.some((v, i) => v && RAD[i] > IN + .5)), main = held.length ? held : [rest.reduce((a, m) => (size(m) > size(a) ? m : a))];
   main.forEach(put); rest = rest.filter(m => !main.includes(m));

@@ -6,28 +6,30 @@ export async function loadImage(file) {
   const svg = /\.svg$/i.test(file.name) || file.type === 'image/svg+xml', url = URL.createObjectURL(svg ? new Blob([await file.arrayBuffer()], { type: 'image/svg+xml' }) : file);
   try {
     const img = new Image(); img.src = url; await img.decode(); let w = img.naturalWidth || 400, h = img.naturalHeight || 400; const f = 600 / Math.max(w, h); w = Math.max(2, Math.round(w * f)); h = Math.max(2, Math.round(h * f));
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, h); return g.getImageData(0, 0, w, h);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, h); return Object.assign(g.getImageData(0, 0, w, h), { grown: svg ? 1 : f });
   } finally { URL.revokeObjectURL(url); }
 }
 
 // Devolve { w, h, label (-1 = nada), colors, share }; a cor 0 é a que ocupa mais espaço
 // many: para a janela Editar cores, que separa também os tons parecidos e as linhas finas
-export function flatten({ width: w, height: h, data: D }, want, bgMode, many = false) {
+export function flatten({ width: w, height: h, data: D, grown = 1 }, want, bgMode, many = false) {
   const n = w * h, px = i => [D[i * 4], D[i * 4 + 1], D[i * 4 + 2]], on = new Uint8Array(n), near = i => { const x = i % w, l = []; if (x) l.push(i - 1); if (x < w - 1) l.push(i + 1); if (i >= w) l.push(i - w); if (i < n - w) l.push(i + w); return l; };
   for (let i = 0; i < n; i++) on[i] = D[i * 4 + 3] >= 128 ? 1 : 0;
   const top = list => { const m = new Map(); for (const i of list) { const c = px(i), k = c.map(v => v >> 4).join(), e = m.get(k) || [0, 0, 0, 0]; e[0]++; c.forEach((v, j) => { e[j + 1] += v; }); m.set(k, e); } return [...m.values()].sort((a, b) => b[0] - a[0]).map(e => ({ n: e[0], c: e.slice(1).map(v => v / e[0]) })); };
   const edge = []; for (let i = 0; i < n; i++) if (i % w === 0 || i % w === w - 1 || i < w || i >= n - w) edge.push(i);
-  const solid = edge.filter(i => on[i]);
+  let paper = null; const solid = edge.filter(i => on[i]);
   if (bgMode !== 'keep' && solid.length > edge.length * .4) {
-    const bg = top(solid)[0].c, same = i => on[i] && far(px(i), bg) < 48;
+    const bg = paper = top(solid)[0].c, same = i => on[i] && far(px(i), bg) < 48;
     if (bgMode === 'all') { for (let i = 0; i < n; i++) if (same(i)) on[i] = 0; } else { const todo = solid.filter(same); for (const i of todo) on[i] = 0; while (todo.length) for (const j of near(todo.pop())) if (same(j)) { on[j] = 0; todo.push(j); } }
   }
   // Só os miolos chapados escolhem as cores: a borda suavizada entre duas cores não vira uma cor nova
-  const all = [], calm = new Uint8Array(n); for (let i = 0; i < n; i++) if (on[i]) { all.push(i); calm[i] = near(i).every(j => on[j] && far(px(i), px(j)) < 24) ? 1 : 0; }
+  // Imagem pequena ampliada (grown vezes) tem borda larga e borrada: o miolo é medido a essa distância, e a mistura com o fundo retirado também não conta
+  const R = Math.max(1, Math.ceil(grown)), around = i => { if (R === 1) return near(i); const x = i % w, y = (i - x) / w, l = near(i); for (const [a, b] of [[-R, 0], [R, 0], [0, -R], [0, R]]) if (x + a >= 0 && x + a < w && y + b >= 0 && y + b < h) l.push(i + a + b * w); return l; };
+  const all = [], calm = new Uint8Array(n); for (let i = 0; i < n; i++) if (on[i]) { all.push(i); calm[i] = around(i).every(j => on[j] && far(px(i), px(j)) < 24) ? 1 : 0; }
   if (!all.length) return null; let base = all.filter(i => calm[i]); if (base.length < all.length * .1) base = all;
   const bins = top(base), cs = [bins[0].c]; while (cs.length < want && cs.length < bins.length) { let best = null, s = 0; for (const b of bins) { const d = Math.min(...cs.map(c => far(c, b.c))); if (d > (many ? 26 : 36) && b.n > base.length * .002 && Math.sqrt(b.n) * d > s) { s = Math.sqrt(b.n) * d; best = b; } } if (!best) break; cs.push(best.c); }
   // Linhas finas não têm miolo chapado: procura também entre todos os pixels, mas ignora misturas de duas cores já achadas
-  const mix = c => cs.some((a, i) => cs.some((b, j) => { if (j <= i) return false; const v = b.map((q, k) => q - a[k]), t = c.reduce((s, q, k) => s + (q - a[k]) * v[k], 0) / v.reduce((s, q) => s + q * q, 1e-9); return t > 0 && t < 1 && far(c, a.map((q, k) => q + v[k] * t)) < 34; }));
+  const mix = c => { const M = paper && grown > 1.2 ? [...cs, paper] : cs; return M.some((a, i) => M.some((b, j) => { if (j <= i) return false; const v = b.map((q, k) => q - a[k]), t = c.reduce((s, q, k) => s + (q - a[k]) * v[k], 0) / v.reduce((s, q) => s + q * q, 1e-9); return t > 0 && t < 1 && far(c, a.map((q, k) => q + v[k] * t)) < 34; })); };
   if (base !== all) { const more = top(all); while (cs.length < want) { let best = null, s = 0; for (const b of more) { const d = Math.min(...cs.map(c => far(c, b.c))); if (d > (many ? 60 : 90) && b.n > all.length * .003 && !mix(b.c) && Math.sqrt(b.n) * d > s) { s = Math.sqrt(b.n) * d; best = b; } } if (!best) break; cs.push(best.c); } }
   const pick = c => { let k = 0, d = Infinity; cs.forEach((q, j) => { const e = far(c, q); if (e < d) { d = e; k = j; } }); return [k, d]; };
   for (let r = 0; r < 8; r++) { const sum = cs.map(() => [0, 0, 0, 0]); for (const b of bins) { const e = sum[pick(b.c)[0]]; e[0] += b.n; b.c.forEach((v, j) => { e[j + 1] += v * b.n; }); } sum.forEach((e, k) => { if (e[0]) cs[k] = e.slice(1).map(v => v / e[0]); }); }

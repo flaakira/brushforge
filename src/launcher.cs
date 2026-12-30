@@ -56,7 +56,9 @@ static class Launcher {
       string file = Hand(folder, args); if (file != "") ShowOpen();
       ProcessStartInfo info = new ProcessStartInfo(exe, "--user-data-dir=\"" + Path.Combine(folder, "profile") + "\" --no-first-run --no-default-browser-check --disable-features=Translate --app=\"" + new Uri(page).AbsoluteUri + "?app=" + Kind(installed) + from + lang + (file != "" ? "&file=" + file : "") + "\"");
       info.UseShellExecute = false;
+      List<IntPtr> older = from != "" ? Windows(Path.Combine(folder, "profile")) : new List<IntPtr>(); // anotadas antes de abrir a nova
       Process.Start(info);
+      if (older.Count > 0) CloseAll(older);
       if (file != "") { Thread.Sleep(30000); File.Delete(Path.Combine(folder, "open", file + ".html")); } // a página já leu a cópia
     } catch (Exception e) { MessageBox.Show("Could not open BrushForge-3D.\n\n" + e.Message, "BrushForge-3D"); }
   }
@@ -88,10 +90,30 @@ static class Launcher {
   [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
   [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool ShowWindow(IntPtr window, int how);
   [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr window);
+  // Depois de atualizar fica só a janela nova. A página nova já pede às antigas que guardem o projeto e se fechem (src/handoff.js);
+  // aqui se fecham as que sobrarem, como as de versões que não conheciam esse pedido. Se houver algo sem salvar, elas perguntam.
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+  [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, uint message, IntPtr a, IntPtr b);
+  static List<IntPtr> Windows(string profile) {
+    List<IntPtr> found = new List<IntPtr>(); HashSet<uint> own = new HashSet<uint>();
+    try { // só janelas do navegador aberto com o perfil do app: a versão online, no navegador da pessoa, não é tocada
+      using (System.Management.ManagementObjectSearcher q = new System.Management.ManagementObjectSearcher("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'chrome.exe' OR Name = 'msedge.exe'"))
+        foreach (System.Management.ManagementBaseObject p in q.Get()) { string line = p["CommandLine"] as string; if (line != null && line.IndexOf(profile, StringComparison.OrdinalIgnoreCase) >= 0) own.Add((uint)p["ProcessId"]); }
+    } catch (Exception) { return found; }
+    EnumWindows(delegate(IntPtr w, IntPtr x) { uint id; GetWindowThreadProcessId(w, out id); if (own.Contains(id) && IsApp(w)) found.Add(w); return true; }, IntPtr.Zero);
+    return found;
+  }
+  static bool IsApp(IntPtr w) {
+    StringBuilder title = new StringBuilder(64), kind = new StringBuilder(64); GetWindowText(w, title, 64); GetClassName(w, kind, 64);
+    return IsWindowVisible(w) && (title.ToString() == "BrushForge-3D" || title.ToString() == "BrushForge") && kind.ToString() == "Chrome_WidgetWin_1";
+  }
+  static void CloseAll(List<IntPtr> older) {
+    for (int i = 0; i < 16 && older.Any(IsApp); i++) Thread.Sleep(500); // tempo para a página nova abrir e as antigas guardarem o projeto
+    foreach (IntPtr w in older) if (IsApp(w)) PostMessage(w, 0x10, IntPtr.Zero, IntPtr.Zero); // WM_CLOSE, igual a clicar no X
+  }
   static void ShowOpen() {
     EnumWindows(delegate(IntPtr w, IntPtr x) {
-      StringBuilder title = new StringBuilder(64), kind = new StringBuilder(64); GetWindowText(w, title, 64); GetClassName(w, kind, 64);
-      if (!IsWindowVisible(w) || title.ToString() != "BrushForge-3D" || kind.ToString() != "Chrome_WidgetWin_1") return true;
+      if (!IsApp(w)) return true;
       if (IsIconic(w)) ShowWindow(w, 9); SetForegroundWindow(w); return false;
     }, IntPtr.Zero);
   }

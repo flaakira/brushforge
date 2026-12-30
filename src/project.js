@@ -26,13 +26,13 @@ export function unpack(buf) {
   let z, j; try { z = unzipSync(new Uint8Array(buf), { filter: sized(f => /^(project\.json|m\d+\.(pos|tri|col)|f\d+)$/.test(f.name)) }); j = JSON.parse(strFromU8(z['project.json'])); } catch (e) { if (e instanceof Notice) throw e; bad(); }
   if (j?.app !== 'BrushForge') bad(); if (j.v > 1) bad('Este projeto foi feito numa versão mais nova do BrushForge-3D. Atualize o app para abrir.');
   if (j.v !== 1 || !Array.isArray(j.objs) || !j.objs.length || !Array.isArray(j.palette) || !j.palette.length || j.palette.length > 250 || !j.palette.every(c => str(c, 40))) bad();
-  const get = (n, Type) => { const b = z[n], s = Type.BYTES_PER_ELEMENT; if (!b || b.length % s) bad(); return new Type(b.slice().buffer); }, color = c => Number.isInteger(c) && c >= 0 && c < j.palette.length, ids = new Set();
+  const get = (n, Type) => { const b = z[n], s = Type.BYTES_PER_ELEMENT; if (!b || b.length % s) bad(); return new Type(b.slice().buffer); }, color = c => Number.isInteger(c) && c >= 0 && c < j.palette.length;
   const fonts = (Array.isArray(j.fonts) ? j.fonts : []).map((n, i) => (str(n, 300) && z['f' + i] ? [n, z['f' + i].slice()] : bad()));
   const objs = j.objs.map((o, i) => {
     const pos = get(`m${i}.pos`, Float32Array), tri = get(`m${i}.tri`, Uint32Array), col = get(`m${i}.col`, Uint8Array), nv = pos.length / 3;
     if (!nv || pos.length % 3 || !tri.length || tri.length !== col.length * 3 || !pos.every(Number.isFinite) || !tri.every(t => t < nv)) bad();
-    if (!Number.isInteger(o.id) || o.id < 1 || ids.has(o.id) || !str(o.name, 1e6) || !nums(o.pos, 3) || !(Number.isInteger(o.base) && o.base >= 0 && o.base < 255) || !nums(o.frame?.m4, 16)) bad(); ids.add(o.id);
-    const r = { id: o.id, name: o.name, pos: o.pos, base: o.base, hole: !!o.hole, visible: o.visible !== false, frame: { m4: o.frame.m4 }, mesh: [pos, tri, col] }, w = o.word;
+    if (!str(o.name, 1e6) || !nums(o.pos, 3) || !(Number.isInteger(o.base) && o.base >= 0 && o.base < 255) || !nums(o.frame?.m4, 16)) bad();
+    const r = { id: i + 1, name: o.name, pos: o.pos, base: o.base, hole: !!o.hole, visible: o.visible !== false, frame: { m4: o.frame.m4 }, mesh: [pos, tri, col] }, w = o.word;
     for (const k of ['born', 'lay']) if (nums(o[k]?.m4, 16)) r[k] = { m4: o[k].m4 };
     if (w && str(w.text) && str(w.font, 300) && w.size > 0 && w.depth > 0) r.word = { text: w.text, font: w.font, size: +w.size, depth: +w.depth, face: !!w.face };
     return r;

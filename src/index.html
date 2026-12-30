@@ -83,13 +83,14 @@
     <button id="sideclose" class="mini-hide" title="Fechar" aria-label="Fechar">×</button>
     <button id="sidehide" class="mini-hide" title="Recolher o painel" aria-label="Recolher o painel" aria-expanded="true" aria-controls="side">»</button>
     <div id="cutbox" hidden>
-      <h3>Tamanho do corte</h3>
+      <h3 id="cuttitle">Tamanho do corte</h3>
       <div id="cutlist" class="seg" hidden></div>
       <div id="cutsize"></div>
       <label class="chk"><input type="checkbox" id="cutall"> Atravessar a peça inteira</label>
       <p id="cutnote"></p>
       <p>Desenhe em outro lugar para marcar mais uma área.</p>
       <button id="cutdel" hidden></button>
+      <button id="cutcopy" title="Ctrl+C">Copiar pedaço</button>
       <button id="cutkeep" class="primary" title="Enter">Separar pedaço</button>
       <button id="cutdrop">Remover pedaço</button>
       <button id="cutcancel" title="Esc">Cancelar</button>

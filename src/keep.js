@@ -3,6 +3,7 @@
 // Chaves: 'p:<id>' = projeto inteiro, 'i:<id>' = só o resumo para a lista. 'project' é a cópia única das versões até a 1.8.
 const OLD = 'project', LOCK = 'brushforge-projeto:', KEEP = 5, locks = navigator.locks;
 export const LIMIT = navigator.deviceMemory > 4 ? 5 : 3; // o navegador só diz a memória de forma aproximada, e alguns não dizem
+const WAITS = new URLSearchParams(location.search).get('from') ? 20 : 3; // logo depois de atualizar, as janelas antigas ainda estão se fechando
 let opening, own = OLD, free = null, many = false, tidy = false;
 const db = () => (opening ||= new Promise((ok, no) => {
   const r = indexedDB.open('brushforge', 1); r.onupgradeneeded = () => r.result.createObjectStore('last');
@@ -16,7 +17,7 @@ const live = async () => (many ? new Set((await locks.query()).held.filter(l => 
 // Reserva um lugar para esta janela. false = já há janelas demais. Sem cadeados, vale a cópia única de antes.
 export const room = (async () => {
   const id = Math.random().toString(36).slice(2) + Date.now().toString(36), mine = await hold(id); if (!mine) return true;
-  many = true; for (let n = 0; (await live()).size > LIMIT; n++) { if (n === 3) { mine(); own = null; return false; } await new Promise(r => setTimeout(r, 300)); } // ao recarregar, a página antiga demora um pouco para soltar
+  many = true; for (let n = 0; (await live()).size > LIMIT; n++) { if (n === WAITS) { mine(); own = null; return false; } await new Promise(r => setTimeout(r, 300)); } // ao recarregar, a página antiga demora um pouco para soltar
   own = id; free = mine; return true;
 })();
 // Projetos guardados que nenhuma janela está usando, do mais recente para o mais antigo

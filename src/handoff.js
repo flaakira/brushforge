@@ -22,8 +22,11 @@ export async function handed() {
   }
   return read(token);
 }
-// Janela já aberta: recebe os arquivos escolhidos depois
-export function listen(open, failed) {
+const later = (a, b) => { if (!/^\d+(\.\d+){1,3}$/.test(a || '')) return false; const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+// Conta a versão desta janela às outras: depois de uma atualização, as de versão antiga guardam o projeto e se fecham
+export const announce = version => { const c = channel(); if (c) { c.postMessage({ version }); setTimeout(() => c.close(), 1000); } };
+// Janela já aberta: recebe os arquivos escolhidos depois, e sai de cena quando uma versão mais nova abre
+export function listen(open, failed, version, leave) {
   const c = channel(), id = Math.random().toString(36).slice(2); if (!c) return;
-  c.onmessage = e => { const d = e.data || {}; if (ok(d.ask)) c.postMessage({ here: d.ask, id }); else if (ok(d.go) && d.id === id) { c.postMessage({ took: d.go }); read(d.go).then(open, failed); } };
+  c.onmessage = e => { const d = e.data || {}; if (later(d.version, version)) leave(); else if (ok(d.ask)) c.postMessage({ here: d.ask, id }); else if (ok(d.go) && d.id === id) { c.postMessage({ took: d.go }); read(d.go).then(open, failed); } };
 }

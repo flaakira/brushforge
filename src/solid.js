@@ -300,6 +300,7 @@ export const gyroFigure = (o, at, ring, tie) => lot(keep => {
   const whole = m => m.decompose().map(keep).filter(x => x.volume() > 1); let bodies = whole(s); if (!bodies.length) return null; if (bodies.length > 1 || s.numTri() !== bodies[0].numTri()) { s = keep(wasm.Manifold.union(bodies)); bodies = whole(s); } // partes sobrepostas viram uma só; farelos e vazios fechados somem
   const bars = tie(bodies.map(x => keep(x.slice(mid)).toPolygons())); if (bars.length) s = keep(s.add(keep(wasm.Manifold.union(bars.map(p => keep(keep(wasm.CrossSection.nonZero([p])).extrude(h)))))));
   const hoop = keep(keep(wasm.Manifold.cylinder(h, inner + wide - .5, inner + wide - .5, 120)).subtract(keep(keep(wasm.Manifold.cylinder(h + 2, inner, inner, 120)).translate(0, 0, -1)))), n = keep(s.add(hoop)).decompose().map(keep).filter(x => x.volume() > 0).length;
-  return { data: fromSolid(s), bars, n, slice: keep(s.slice(mid)).toPolygons(), top: Math.max(h, s.boundingBox().max[2]) };
+  const X = P.map(p => p[0]), Y = P.map(p => p[1]), half = l => (l.reduce((a, v) => Math.min(a, v)) + l.reduce((a, v) => Math.max(a, v))) / 2; // mid: meio da figura em relação ao centro do anel, sem contar dx e dy
+  return { data: fromSolid(s), bars, n, mid: [(half(X) - cx) * k, (half(Y) - cy) * k], slice: keep(s.slice(mid)).toPolygons(), top: Math.max(h, s.boundingBox().max[2]) };
 });
 export { join as gather };

@@ -273,10 +273,15 @@ export function startLab(A) {
 
   // ── 3. Copiar e colar ──
   let clip = null, times = 0;
+  // Um pedaço copiado de uma área entra ao lado de tudo, na mesa: 10 mm ao lado, ele ficaria escondido dentro da peça original
+  const paste = () => {
+    const near = clip.beside && A.beside(clip), l = clip.map(o => ({ ...o, base: colorIndex(o.hex) })), n = ++times * 10, [x, y, z] = near || [n, n, 0]; if (near) A.unmark();
+    step(`Colar ${l.length === 1 ? l[0].name : l.length + ' peças'}`, () => { A.sel = new Set(l.map(o => add(o.name, o.data, [o.pos[0] + x, o.pos[1] + y, o.pos[2] + z], { base: o.base, hole: o.hole, frame: move(x, y, z).multiply(o.frame), born: o.born, word: o.word }).id)); }); setTool('select');
+  };
   addEventListener('keydown', e => {
     if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || !['c', 'v'].includes(e.key.toLowerCase()) || A.busy || document.querySelector('dialog[open]')) return; if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !['range', 'checkbox'].includes(e.target.type)) return;
-    if (e.key.toLowerCase() === 'c') { if (String(getSelection())) return; const l = selected(); if (!l.length) return; clip = l.map(o => ({ name: o.name, data: o.data, pos: [...o.pos], hex: A.palette[o.base], hole: o.hole, frame: o.frame.clone(), born: o.born, word: o.part ? undefined : o.word })); times = 0; toast(l.length === 1 ? 'Peça copiada. Ctrl+V cola.' : `${l.length} peças copiadas. Ctrl+V cola.`); }
-    else { if (!clip) return toast('Nada copiado ainda. Selecione uma peça e use Ctrl+C.'); if (e.repeat) return e.preventDefault(); const k = ++times * 10, l = clip.map(o => ({ ...o, base: colorIndex(o.hex) })); step(`Colar ${l.length === 1 ? l[0].name : l.length + ' peças'}`, () => { A.sel = new Set(l.map(o => add(o.name, o.data, [o.pos[0] + k, o.pos[1] + k, o.pos[2]], { base: o.base, hole: o.hole, frame: move(k, k, 0).multiply(o.frame), born: o.born, word: o.word }).id)); }); setTool('select'); }
+    if (e.key.toLowerCase() === 'c') { if (String(getSelection())) return; if (A.marked) { e.preventDefault(); if (!e.repeat) A.copyPiece(false); return; } const l = selected(); if (!l.length) return; clip = l.map(o => ({ name: o.name, data: o.data, pos: [...o.pos], hex: A.palette[o.base], hole: o.hole, frame: o.frame.clone(), born: o.born, word: o.part ? undefined : o.word })); times = 0; toast(l.length === 1 ? 'Peça copiada. Ctrl+V cola.' : `${l.length} peças copiadas. Ctrl+V cola.`); }
+    else { if (!clip) return toast('Nada copiado ainda. Selecione uma peça e use Ctrl+C.'); if (e.repeat) return e.preventDefault(); paste(); }
     e.preventDefault();
   });
 
@@ -284,5 +289,5 @@ export function startLab(A) {
   const TOOLS = { img: ['Imagem em 3D', 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.500 8.500h.01', imagePanel], gyro: ['Enfeite giratório', 'M12 5a8.500 8.500 0 1 0 .01 0M12 8.500a5 5 0 1 0 .01 0M12 5V2M12 11l.8 1.700 1.800.2-1.300 1.300.3 1.800-1.600-.9-1.600.9.3-1.800-1.300-1.300 1.800-.2z', gyro.open] };
   for (const [k, [name, path]] of Object.entries(TOOLS)) { const b = el('button', { title: name, ariaLabel: name, onclick: () => { if (!A.busy) show(k); } }, A.icon(path)); b.dataset.lab = k; b.setAttribute('aria-pressed', false); $('#modeling').append(b); } // grupo Modelagem, no topo: só o ícone; o nome aparece ao passar o mouse
   box.addEventListener('keydown', e => { if (e.key === 'Escape') { show(null); e.stopPropagation(); } }); box.addEventListener('pointerdown', e => e.stopPropagation());
-  api = { cfg, gyro, show, inspect, yield: () => { if (!box.hidden) fold(true); if (!pane.hidden) tuck(); }, changed: () => { later(); gyro.changed(); } }; return api;
+  api = { hold(l) { clip = l; clip.beside = true; times = 0; }, paste, cfg, gyro, show, inspect, yield: () => { if (!box.hidden) fold(true); if (!pane.hidden) tuck(); }, changed: () => { later(); gyro.changed(); } }; return api;
 }

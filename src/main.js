@@ -8,7 +8,7 @@ import { changes, latest, seen } from './news.js';
 import { LANGS, tr, getLang, setLang, langPicked, locale, missing, startTranslation } from './i18n.js';
 import { pack, unpack, mend } from './project.js';
 import { LIMIT, room, idleCopies, readCopy, adopt, dropCopies, dropOwn, writeOwn } from './keep.js';
-import { handed, listen } from './handoff.js';
+import { handed, listen, announce } from './handoff.js';
 import { helping, setHelp, startHelp } from './help.js';
 import { readFile, writeSTL, write3MF, usedColors } from './io.js';
 import { startLab } from './lab.js';
@@ -31,7 +31,7 @@ const colors0 = lastColors(), nowIn = k => Math.max(0, k.on.indexOf(k.now)); try
 let lab = null; // abas Imagem em 3D e Conferir impressão
 let objs = [], palette = [...colors0.on, ...colors0.off], sel = new Set(), color = nowIn(colors0), nextId = 1, saved = true; // saved: true = nada ficou de fora; 'stl' = só a forma; 'part' = o arquivo de impressão não guarda tudo; 'skip' = escolheu fechar sem salvar; false = há mudanças
 let bed = (() => { try { return JSON.parse(localStorage.paint3dBed) } catch { return null } })() || [256, 256];
-const opt = { angle: 20, axis: 2, cutAt: 50, cutMode: 'brush', cutWidth: 3, drawWidth: 3, drawLine: 'free', drawColor: false, cutBehind: false, line: 'free', lasso: 'free', pieceDepth: 3, pieceThrough: false, gizmo: 'translate', snap: true, text: 'Name', font: Object.keys(fonts)[0], tsize: 10, theight: 1, tneg: false };
+const opt = { angle: 20, axis: 2, cutAt: 50, cutMode: 'brush', cutWidth: 3, drawWidth: 3, drawLine: 'free', drawColor: false, cutBehind: false, line: 'free', lasso: 'free', pieceDepth: 3, pieceThrough: false, areaThrough: true, gizmo: 'translate', snap: true, text: 'Name', font: Object.keys(fonts)[0], tsize: 10, theight: 1, tneg: false };
 const selected = () => { const v = partView(); return v ? [v] : objs.filter(o => sel.has(o.id)); };
 // Partes soltas de uma peça: "part" guarda quais estão marcadas. Vale só enquanto a malha for a mesma.
 let part = null; // { id, data, set, cut }
@@ -368,11 +368,13 @@ const ruler = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMate
 let rulerPts = [];
 const cutTargets = () => (selected().length ? selected() : objs).filter(o => o.visible && !o.hole);
 const cutOffset = () => { const b = bounds(cutTargets()), a = 'xyz'[opt.axis]; return b.min[a] + (b.max[a] - b.min[a]) * opt.cutAt / 100; };
-const scissors = () => tool === 'cut' && opt.cutMode !== 'plane', piecing = () => scissors() && opt.cutMode === 'piece', brushing = () => scissors() && opt.cutMode === 'brush';
+// Retângulo e Contorno livre marcam como em Cortar > Área, mas para copiar
+const areaing = () => tool === 'rect' || tool === 'outline', boxy = () => (areaing() ? tool : opt.lasso) === 'rect', through = () => (areaing() ? 'areaThrough' : 'pieceThrough');
+const scissors = () => areaing() || (tool === 'cut' && opt.cutMode !== 'plane'), piecing = () => areaing() || (scissors() && opt.cutMode === 'piece'), brushing = () => !areaing() && scissors() && opt.cutMode === 'brush';
 const drawing = () => tool === 'draw', wide = () => brushing() || drawing(), widthKey = () => (drawing() ? 'drawWidth' : 'cutWidth');
 function placeCut() {
   followPieces(); // as áreas marcadas continuam guardadas quando se troca de ferramenta
-  renderer.domElement.style.cursor = scissors() && !brushing() ? SCISSOR_CURSOR : tool === 'select' ? 'default' : 'crosshair';
+  renderer.domElement.style.cursor = scissors() && !brushing() && !areaing() ? SCISSOR_CURSOR : tool === 'select' ? 'default' : 'crosshair';
   cutPlane.visible = tool === 'cut' && !scissors() && cutTargets().length > 0; if (!cutPlane.visible) return;
   const b = bounds(cutTargets()), s = b.getSize(new THREE.Vector3()).addScalar(10), c = b.getCenter(new THREE.Vector3());
   c['xyz'[opt.axis]] = cutOffset(); cutPlane.position.copy(c); cutPlane.rotation.set(opt.axis === 1 ? Math.PI / 2 : 0, opt.axis === 0 ? Math.PI / 2 : 0, 0);
@@ -427,7 +429,7 @@ function drawSnip() {
   if (broad) { snipExt.setAttribute('d', ''); snipLine.setAttribute('d', snip ? smooth(snip, false).concat([snip.at(-1)]).map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('') : ''); return; }
   const path = p => p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
   if (!snip || snip.length < 2) { snipLine.setAttribute('d', ''); snipExt.setAttribute('d', ''); return; }
-  const loop = isLoop(snip), p = piecing() && opt.lasso === 'rect' ? snip : smooth(snip, loop); snipLine.setAttribute('d', path(p) + (loop ? 'Z' : ''));
+  const loop = isLoop(snip), p = piecing() && boxy() ? snip : smooth(snip, loop); snipLine.setAttribute('d', path(p) + (loop ? 'Z' : ''));
   snipExt.setAttribute('d', loop ? '' : path([p.at(-1), tail(p, 4000)]) + path([p[0], tail([...p].reverse(), 4000)]));
 }
 const doSnip = raw => run(async () => {
@@ -475,13 +477,13 @@ const glass = [.14, .3].map(opacity => new THREE.MeshBasicMaterial({ color: '#e0
 const glassEdge = ['#c0564b', '#7a0f05'].map(color => new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true }));
 const inside = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 function startPiece(raw) {
-  const px = opt.lasso === 'rect' ? raw : smooth(raw, true), cs = cutSpace(), { M } = cs, mx = [0, 1].map(k => [Math.min(...px.map(q => q[k])), Math.max(...px.map(q => q[k]))]);
+  const px = boxy() ? raw : smooth(raw, true), cs = cutSpace(), { M } = cs, mx = [0, 1].map(k => [Math.min(...px.map(q => q[k])), Math.max(...px.map(q => q[k]))]);
   let z = -Infinity; for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) { const x = mx[0][0] + (i + .5) / 24 * (mx[0][1] - mx[0][0]), y = mx[1][0] + (j + .5) / 24 * (mx[1][1] - mx[1][0]); if (inside(px, x, y)) z = Math.max(z, cs.hit(x, y)?.z ?? -Infinity); }
   if (z === -Infinity) throw new Notice('O contorno não está em cima de nenhuma peça.');
   const base = px.map(q => cs.toMm(q, z));
   const lo = [0, 1].map(k => Math.min(...base.map(q => q[k]))), hi = [0, 1].map(k => Math.max(...base.map(q => q[k]))), w = hi[0] - lo[0], h = hi[1] - lo[1];
   if (w < .05 || h < .05) return;
-  const p = { M, base, c: [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2], w0: w, h0: h, w, h, depth: opt.pieceDepth, through: opt.pieceThrough };
+  const p = { M, base, c: [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2], w0: w, h0: h, w, h, depth: opt.pieceDepth, through: opt[through()] };
   measurePiece(p); if (!p.targets.length) throw new Notice('O contorno não está em cima de nenhuma peça.');
   const o = p.targets[0]; p.anchor = { id: o.id, frame: o.frame, shape: o.data.shape }; p.depth = Math.min(p.depth, p.thick); cuts.push(p); piece = p; drawPiece(true); $('#toast').className = '';
 }
@@ -510,6 +512,8 @@ const pieceDeep = p => p.through || p.depth >= p.thick - 1e-3;
 function drawPiece(rebuild) {
   const on = piecing() && !!piece; $('#cutbox').hidden = !on; $('#side').classList.toggle('cutting', on); drawSide();
   for (const c of preview.children) c.geometry.dispose(); preview.clear(); draw(); if (!on) return;
+  const area = areaing(); glass.forEach(m => m.color.set(area ? '#1e6fe0' : '#e0301e')); glassEdge.forEach((m, i) => m.color.set((area ? ['#4b86c0', '#053a7a'] : ['#c0564b', '#7a0f05'])[i]));
+  $('#cuttitle').textContent = area ? 'Tamanho da área' : 'Tamanho do corte'; $('#cutcopy').className = area ? 'primary' : ''; $('#cutkeep').className = area ? '' : 'primary'; $('#cutcopy').title = area ? 'Ctrl+C, Enter' : 'Ctrl+C'; $('#cutkeep').title = area ? '' : 'Enter';
   for (const p of cuts) if (p.targets.length) {
     const d = pieceDeep(p) ? p.thick : p.depth, g = new THREE.ExtrudeGeometry(new THREE.Shape(outline(p).map(q => new THREE.Vector2(...q))), { depth: d, bevelEnabled: false }), k = +(p === piece);
     for (const c of [new THREE.Mesh(g, glass[k]), new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), glassEdge[k])]) { c.matrixAutoUpdate = false; c.matrix.copy(p.M).multiply(move(0, 0, p.top - d)); c.renderOrder = 7 + k; c.frustumCulled = false; c.userData.p = p; preview.add(c); }
@@ -517,12 +521,12 @@ function drawPiece(rebuild) {
   $('#cutlist').hidden = cuts.length < 2;
   $('#cutlist').replaceChildren(...cuts.map((p, i) => { const b = el('button', { textContent: `Área ${i + 1}`, onclick: () => { piece = p; drawPiece(true); } }); b.setAttribute('aria-pressed', p === piece); return b; }));
   $('#cutdel').hidden = cuts.length < 2; $('#cutdel').textContent = `Tirar a área ${cuts.indexOf(piece) + 1}`; $('#cutcancel').textContent = cuts.length > 1 ? 'Cancelar todas' : 'Cancelar';
-  $('#cutkeep').textContent = cuts.length > 1 ? `Separar os ${cuts.length} pedaços` : 'Separar pedaço'; $('#cutdrop').textContent = cuts.length > 1 ? `Remover os ${cuts.length} pedaços` : 'Remover pedaço';
+  $('#cutcopy').textContent = cuts.length > 1 ? `Copiar os ${cuts.length} pedaços` : 'Copiar pedaço'; $('#cutkeep').textContent = cuts.length > 1 ? `Separar os ${cuts.length} pedaços` : 'Separar pedaço'; $('#cutdrop').textContent = cuts.length > 1 ? `Remover os ${cuts.length} pedaços` : 'Remover pedaço';
   const vals = { w: piece.w, h: piece.h, depth: Math.min(piece.depth, piece.thick) }, max = { w: Math.max(10, piece.w0 * 3), h: Math.max(10, piece.h0 * 3), depth: piece.thick };
   for (const k in cutFields) { const { num, bar } = cutFields[k]; bar.max = max[k]; if (rebuild || document.activeElement !== num) num.value = +vals[k].toFixed(2); bar.value = vals[k]; }
   cutFields.depth.num.disabled = cutFields.depth.bar.disabled = piece.through; $('#cutall').checked = piece.through;
   $('#cutnote').textContent = piece.targets.length ? `Espessura da peça neste ponto: ${piece.thick.toFixed(1)} mm` : 'A área está fora da peça. Aumente o tamanho ou desenhe de novo.';
-  $('#cutkeep').disabled = $('#cutdrop').disabled = !cuts.some(p => p.targets.length);
+  $('#cutcopy').disabled = $('#cutkeep').disabled = $('#cutdrop').disabled = !cuts.some(p => p.targets.length);
 }
 function cancelPiece(all) { cuts = all ? [] : cuts.filter(p => p !== piece); piece = cuts.at(-1) || null; drawPiece(true); }
 const cutFields = {};
@@ -531,13 +535,48 @@ for (const [k, name] of [['w', 'Largura'], ['h', 'Altura'], ['depth', 'Profundid
   const num = el('input', { type: 'number', min: .1, step: .1, ariaLabel: `${name} em mm`, oninput: () => set(+num.value), onblur: () => piece && drawPiece(true) }), bar = el('input', { type: 'range', min: .1, step: .1, ariaLabel: name, oninput: () => set(+bar.value) });
   cutFields[k] = { num, bar }; $('#cutsize').append(el('div', { className: 'field' }, el('span', { textContent: name }), el('div', { className: 'row' }, bar, num, 'mm')));
 }
-$('#cutall').onchange = e => { if (piece) { opt.pieceThrough = e.target.checked; cuts.forEach(p => { p.through = opt.pieceThrough; }); drawPiece(); } };
-$('#cutcancel').onclick = () => cancelPiece(true); $('#cutdel').onclick = () => cancelPiece(); $('#cutkeep').onclick = () => doPiece(false); $('#cutdrop').onclick = () => doPiece(true);
-const doPiece = drop => run(async () => {
-  const list = cuts.filter(p => p.targets.length); if (!list.length) return;
-  const targets = [...new Set(list.flatMap(p => p.targets))], jobs = targets.map(o => ({ id: o.id, blades: list.filter(p => p.targets.includes(o)).map(p => {
+$('#cutall').onchange = e => { if (piece) { opt[through()] = e.target.checked; cuts.forEach(p => { p.through = e.target.checked; }); drawPiece(); } };
+$('#cutcancel').onclick = () => cancelPiece(true); $('#cutdel').onclick = () => cancelPiece(); $('#cutcopy').onclick = () => copyPiece(true); $('#cutkeep').onclick = () => doPiece(false); $('#cutdrop').onclick = () => doPiece(true);
+// As áreas marcadas, no formato que o recorte entende, separadas por peça
+const bladesOf = list => [...new Set(list.flatMap(p => p.targets))].map(o => ({ id: o.id, blades: list.filter(p => p.targets.includes(o)).map(p => {
     const low = pieceDeep(p) ? -p.R : p.top - p.depth; return { polys: [outline(p)], depth: p.R - low, B: o.frame.clone().invert().multiply(p.M).multiply(move(0, 0, (p.R + low) / 2)) };
   }) }));
+// Copia o que está nas áreas marcadas, sem mexer na peça. Com paste, a cópia já entra na mesa; sem, fica para o Ctrl+V.
+// Cada área copia tudo o que está dentro dela, mesmo o que outra área também pega, e já com os furos dos itens negativos.
+const copyPiece = paste => run(async () => {
+  const list = cuts.filter(p => p.targets.length), areas = [], ready = new Map(), count = new Map(), name = tr(' pedaço'); if (!list.length) return;
+  for (const p of list) {
+    const got = []; areas.push(got);
+    for (const j of bladesOf([p])) {
+      const o = live([j.id])[0]; if (!o) continue; if (!ready.has(o)) ready.set(o, o.hole ? o : await cutPiece(o));
+      const s = ready.get(o), c = s && await carve(s, j.blades.map(b => ({ ...b, matrix: o.frame.clone().multiply(b.B).elements.slice() })));
+      c?.inside.forEach(d => { const t = d.transformed(new THREE.Matrix4()); count.set(o, (count.get(o) || 0) + 1); got.push({ o, n: count.get(o), data: t.data, pos: t.center, frame: o.frame.clone() }); });
+    }
+  }
+  const full = areas.filter(g => g.length); if (!full.length) throw new Notice('Não há nada para copiar nesta área.');
+  spread(full); const out = full.flat().map(({ o, n, ...c }) => ({ ...c, name: o.name + name + (count.get(o) > 1 ? ' ' + n : ''), hex: palette[o.base], hole: false, born: o.born })), short = full.length < areas.length && 'Copiado, mas uma das áreas não tinha material e ficou de fora.';
+  lab.hold(out); if (!paste) return toast(short || (out.length === 1 ? 'Pedaço copiado. Ctrl+V cola.' : `${out.length} pedaços copiados. Ctrl+V cola.`));
+  lab.paste(); clip(); camera.updateMatrixWorld(); const q = bounds(selected()).getCenter(new THREE.Vector3()).project(camera); if (Math.max(Math.abs(q.x), Math.abs(q.y)) > .9) fit(); // a cópia não pode ficar fora da tela
+  toast(short || 'Cópia pronta e selecionada, ao lado. A peça original não mudou.');
+});
+// Cópias de áreas que se cruzam cairiam uma dentro da outra: nesse caso vão em fila, apoiadas na mesa. As outras mantêm a posição entre si.
+function spread(areas) {
+  const box = areas.map(g => bounds(g)), hit = (a, b) => ['x', 'y', 'z'].every(k => Math.min(a.max[k], b.max[k]) - Math.max(a.min[k], b.min[k]) > .01); if (!box.some((a, i) => box.some((b, j) => j > i && hit(a, b)))) return;
+  let x = 0, y = -Math.max(...box.map(b => b.max.y - b.min.y)) / 2, deep = 0;
+  areas.forEach((g, i) => {
+    const b = box[i], w = b.max.x - b.min.x, h = b.max.y - b.min.y; if (x && x + w > bed[0] - 10) { x = 0; y += deep + 5; deep = 0; }
+    const d = [x - b.min.x, y - b.min.y, -b.min.z]; for (const c of g) { c.pos = c.pos.map((v, k) => v + d[k]); c.frame.premultiply(move(...d)); } x += w + 5; deep = Math.max(deep, h);
+  });
+}
+// Lugar livre na mesa para uma cópia: ao lado de tudo, já apoiada. Sem espaço, fica à direita mesmo assim.
+function beside(list) {
+  const g = bounds(list), all = bounds(objs.filter(o => o.visible).length ? objs.filter(o => o.visible) : list), gap = 5, c = g.getCenter(new THREE.Vector3()), s = g.getSize(new THREE.Vector3()), z = -g.min.z;
+  const spots = [[all.max.x + gap - g.min.x, 0], [all.min.x - gap - g.max.x, 0], [0, all.min.y - gap - g.max.y], [0, all.max.y + gap - g.min.y]];
+  const [x, y] = spots.find(([x, y]) => Math.abs(c.x + x) + s.x / 2 <= bed[0] / 2 && Math.abs(c.y + y) + s.y / 2 <= bed[1] / 2) || spots[0]; return [x, y, z];
+}
+const doPiece = drop => run(async () => {
+  const list = cuts.filter(p => p.targets.length); if (!list.length) return;
+  const targets = [...new Set(list.flatMap(p => p.targets))], jobs = bladesOf(list);
   const kept = [cuts, piece]; let res = null; cuts = []; piece = null;
   try { res = await applyCarve(`${drop ? 'Remover' : 'Cortar'} ${list.length > 1 ? list.length + ' pedaços' : 'pedaço'} de ${who(targets)}`, jobs, drop); }
   finally { if (!res) { [cuts, piece] = kept; drawPiece(true); } }
@@ -691,7 +730,7 @@ view.addEventListener('pointerdown', e => {
 }, true);
 addEventListener('pointermove', e => {
   if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) press.moved = true;
-  if (snip) { const q = at2(e), a = snip[0]; if (piecing() && opt.lasso === 'rect') snip = [a, [q[0], a[1]], q, [a[0], q[1]]]; else if (drawing() ? e.shiftKey || opt.drawLine === 'straight' : brushing() ? e.shiftKey : !piecing() && opt.line === 'straight') snip = [snip[0], q]; else if (gap(q, snip.at(-1)) > 4) snip.push(q); drawSnip(); return; }
+  if (snip) { const q = at2(e), a = snip[0]; if (piecing() && boxy()) snip = [a, [q[0], a[1]], q, [a[0], q[1]]]; else if (drawing() ? e.shiftKey || opt.drawLine === 'straight' : brushing() ? e.shiftKey : !piecing() && opt.line === 'straight') snip = [snip[0], q]; else if (gap(q, snip.at(-1)) > 4) snip.push(q); drawSnip(); return; }
   if (moving && press.moved) {
     pick(e.clientX, e.clientY); const p = groundPoint(moving.z); if (!p || !moving.from) return;
     let d = p.sub(moving.from); if (opt.snap) d.set(Math.round(d.x), Math.round(d.y), 0); const first = !moving.M; moving.M = move(d.x, d.y, 0); if (first) showPieces();
@@ -731,6 +770,8 @@ addEventListener('pointerup', e => { if (e.button !== 2 || !rightAt) return; rig
 // ───────── Ferramentas ─────────
 const TOOLS = {
   select: ['Selecionar', 'V', 'M5 3l14 9-6 1.5L10 20z', 'Clique numa peça e arraste. Shift+clique seleciona várias. Duplo clique seleciona só uma parte.'],
+  rect: ['Retângulo', 'R', 'M4 8V4h4M11 4h3M17 4h3v4M20 11v3M20 17v3h-4M13 20h-3M7 20H4v-3M4 14v-3', 'Desenhe em volta do que quer copiar. Depois ajuste no painel da direita e clique em Copiar pedaço.'],
+  outline: ['Contorno livre', 'L', 'M9 5c2-1 4-1 5 0M17 5c2 1 3 3 3 4M20 13c0 2-1 3-2 4M15 19c-2 1-4 1-5 0M7 18c-2-1-3-3-3-4M4 10c0-2 1-3 2-4', 'Desenhe em volta do que quer copiar. Depois ajuste no painel da direita e clique em Copiar pedaço.'],
   fill: ['Balde', 'G', 'M11 3l8 8-7 7a2 2 0 01-3 0l-5-5a2 2 0 010-3zM4 12h14M21 15c1 2 1 4 0 4s-1-2 0-4z', 'Clique numa face para preenchê-la com a cor atual.'],
   cut: ['Cortar', 'C', 'M4 3l11 13M20 3L9 16M9 18.500a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM20 18.500a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0z', 'Escolha o diâmetro e passe por cima do que quer cortar. Shift faz linha reta; [ e ] mudam o diâmetro.'],
   draw: ['Desenhar', 'D', 'M3 21l4-1L20 7l-3-3L4 17zM14 7l3 3M12 21h9', 'Comece em cima da peça e arraste para fora. A linha sai com a mesma altura da peça nesse ponto. Shift faz linha reta.'],
@@ -739,7 +780,7 @@ const TOOLS = {
 };
 const icon = d => { const s = el('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return s.firstChild; };
 let tool = 'select';
-for (const [k, [name, key, d]] of Object.entries(TOOLS)) { const b = el('button', { title: `${name} (${key})`, onclick: () => setTool(k) }, icon(d), name); b.dataset.tool = k; $('#tools').append(b); }
+for (const [k, [name, key, d]] of Object.entries(TOOLS)) { const b = el('button', { title: `${name} (${key})`, onclick: () => { setTool(k); openSide(); } }, icon(d), name); b.dataset.tool = k; $('#tools').append(b); }
 function setTool(t) {
   if (moving || snip || gizmo.dragging) return;
   tool = t; if (t !== 'select') lastTool = t; document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t));
@@ -757,7 +798,7 @@ const range = (label, key, min, max, step, unit) => {
   return aid(key, el('label', { className: 'bar' }, label, bar, num, unit));
 };
 const check = (label, key) => aid(key, el('label', {}, el('input', { type: 'checkbox', checked: opt[key], onchange: e => { opt[key] = e.target.checked; placeGizmo(); } }), label));
-const seg = (items, key) => { const s = el('div', { className: 'seg' }); items.forEach(([v, n]) => { const b = el('button', { textContent: n, onclick: () => { opt[key] = v; drawOpts(); sync(); } }); b.setAttribute('aria-pressed', opt[key] === v); s.append(aid(key + ':' + v, b)); }); return s; };
+const seg = (items, key) => { const s = el('div', { className: 'seg' }); items.forEach(([v, n]) => { const b = el('button', { textContent: n, onclick: () => { opt[key] = v; drawOpts(); sync(); if (key === 'gizmo') openSide(); } }); b.setAttribute('aria-pressed', opt[key] === v); s.append(aid(key + ':' + v, b)); }); return s; };
 const CUT_MODES = [['brush', 'Tesoura'], ['free', 'Dividir'], ['piece', 'Área'], ['plane', 'Plano']];
 // ───────── Empilhar: encosta a segunda peça num lado da primeira ─────────
 const V3 = (...a) => new THREE.Vector3(...a);
@@ -854,7 +895,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#stack
 $('#stackturn').onchange = () => { const s = steps[at]; if (pair && s.stacked === stackKey()) stackOn(s.side); };
 function drawOpts() {
   const box = $('#opts'); box.replaceChildren(); $('#optname').textContent = `Opções: ${TOOLS[tool][0]}`;
-  if (tool === 'select') box.append(seg([['translate', 'Mover'], ['rotate', 'Girar'], ['scale', 'Escalar']], 'gizmo'), check('Encaixe (1 mm / 15°)', 'snap'));
+  if (areaing()) box.append(el('span', { className: 'none', textContent: TOOLS[tool][3] }));
+  else if (tool === 'select') box.append(seg([['translate', 'Mover'], ['rotate', 'Girar'], ['scale', 'Escalar']], 'gizmo'), check('Encaixe (1 mm / 15°)', 'snap'));
   else if (tool === 'fill') box.append(range('Para em quinas de', 'angle', 1, 180, 1, '°'), el('span', { className: 'none', textContent: '180° preenche a peça inteira' }));
   else if (wide()) {
     const key = widthKey(), name = drawing() ? 'Largura' : 'Diâmetro';
@@ -1125,7 +1167,7 @@ addEventListener('keydown', e => {
   if (busy) return;
   if (c && k === 'z' && !e.shiftKey && piece && piecing()) cancelPiece(); else if (c && k === 'z') goTo(at + (e.shiftKey ? 1 : -1)); else if (c && k === 'y') goTo(at + 1); else if (c && k === 's') saveNow(); else if (c && k === 'o') ACT.open();
   else if (c && k === 'd') sel.size && ACT.dup(); else if (c && k === 'a') { part = null; sel = new Set(objs.filter(o => o.visible).map(o => o.id)); refresh(); } else if (c) hit = false;
-  else if (k === 'delete' || k === 'backspace') sel.size && ACT.del(); else if (k === 'escape' && snip) { snip = null; press = null; orbit.enabled = true; drawSnip(); } else if (k === 'escape' && piece && piecing()) cancelPiece(); else if (k === 'enter' && piece && piecing() && e.target.tagName !== 'BUTTON') doPiece(false); else if (k === 'escape') { if (!partView()) sel.clear(); part = null; refresh(); } else if (k === 'h') fit();
+  else if (k === 'delete' || k === 'backspace') { if (areaing()) { if (piece) cancelPiece(); } else if (piece && piecing()) doPiece(true); else if (sel.size) ACT.del(); } else if (k === 'escape' && snip) { snip = null; press = null; orbit.enabled = true; drawSnip(); } else if (k === 'escape' && piece && piecing()) cancelPiece(); else if (k === 'enter' && piece && piecing() && e.target.tagName !== 'BUTTON') areaing() ? copyPiece(true) : doPiece(false); else if (k === 'escape') { if (!partView()) sel.clear(); part = null; refresh(); } else if (k === 'h') fit();
   else if ((k === '[' || k === ']') && wide()) { opt[widthKey()] = +Math.min(200, Math.max(.2, opt[widthKey()] + (k === ']' ? .5 : -.5))).toFixed(1); drawOpts(); drawTip(); }
   else { const t = Object.keys(TOOLS).find(t => TOOLS[t][1].toLowerCase() === k); t ? setTool(t) : (hit = false); }
   if (hit) e.preventDefault();
@@ -1151,7 +1193,7 @@ async function keepNow() {
 function bringBack(k, label = 'Projeto recuperado') {
   if (mend(k)) k = { ...k, mended: true, saved: false };
   for (const [n, b] of k.fonts) addFont(n, b);
-  objs = k.objs.map(({ mesh, ...o }) => ({ ...Object.fromEntries(Object.entries(o).map(([key, v]) => [key, key === 'name' ? cleanName(v) : v?.m4 ? new THREE.Matrix4().fromArray(v.m4) : v])), data: new MeshData(...mesh) }));
+  objs = k.objs.map(({ mesh, ...o }, i) => ({ ...Object.fromEntries(Object.entries(o).map(([key, v]) => [key, key === 'name' ? cleanName(v) : v?.m4 ? new THREE.Matrix4().fromArray(v.m4) : v])), id: i + 1, data: new MeshData(...mesh) })); // números novos: os do arquivo podem estar repetidos ou ser enormes
   const was = palette[color]; nextId = Math.max(nextId, ...objs.map(o => o.id + 1)); palette = [...k.palette]; allPalette = [...palette]; color = Math.max(0, palette.indexOf(was)); // a mesma cor, se o projeto a tiver
   sel = new Set(); part = null; steps = []; at = -1; parked = false; setGone(k.gone);
   commit(label, () => {}); lossOk = ''; saved = k.saved; file = k.file && { ...k.file, ok: false }; named(...(k.opened || (k.file ? [k.file.name] : []))); setTool('select'); fit(); drawOpts(); return !!k.mended;
@@ -1205,6 +1247,14 @@ function askClose() {
   if (!unsafe() || $('#bye').open) return; setHelp(false); const l = lost(), part = saved === 'part';
   $('#byetext').textContent = part ? 'O arquivo foi salvo, mas ele não guarda estes itens como editáveis:' : 'Este projeto tem mudanças que ainda não foram salvas num arquivo.'; $('#byelist').hidden = !part; $('#byelist').textContent = l.join(' · ');
   $('#byetitle').textContent = part ? 'Deseja fechar sem salvar o projeto?' : 'Deseja fechar sem salvar?'; $('#byecopy').hidden = !keepOk; byeAsk(); $('#bye').showModal(); $('#byesave').focus();
+}
+// Uma versão mais nova abriu: esta janela guarda a cópia do projeto, que a nova oferece para continuar, e se fecha.
+// Se não deu para guardar, continua aberta, para nada se perder.
+let retiring = false;
+async function retire() {
+  if (retiring) return; retiring = true; while (busy || moving || snip) await new Promise(r => setTimeout(r, 100));
+  await keepNow(); if (objs.length && !keepOk) { retiring = false; return toast('O BrushForge-3D foi atualizado. Salve este projeto e feche esta janela.', true); }
+  if (unsafe()) saved = 'skip'; window.close();
 }
 async function closeNow(text) { await keepNow(); window.close(); setTimeout(() => toast(text), 600); } // só chega ao aviso se o navegador não deixar a página se fechar
 $('#byesave').onclick = async () => { $('#bye').close(); await saveNow(); if (!unsafe()) closeNow('Salvo. Agora pode fechar esta janela.'); };
@@ -1310,6 +1360,8 @@ $('#histhide').onclick = () => setHist(true); $('#histmini').onclick = () => set
 $('#histclose').onclick = () => { $('#hist').hidden = true; $('#histbtn').setAttribute('aria-expanded', false); $('#histbtn').focus({ preventScroll: true }); };
 $('#sideclose').onclick = () => { sideOff = true; drawSide(); $('#sidebtn').focus({ preventScroll: true }); };
 function setSide(mini, focus = true) { if (!mini && crowded()) lab?.yield(); if (!mini && crowded() && !$('#hist').hidden) setHist(true, false); sideMini = mini; try { localStorage.paint3dSide = mini ? '0' : '1'; } catch {} drawSide(); if (focus) $(mini ? '#sidemini' : '#sidehide').focus({ preventScroll: true }); }
+// Clicar numa ferramenta traz a aba Peças de volta, se estiver fechada ou recolhida. No celular volta só recolhida, para não cobrir a mesa.
+function openSide() { if (busy) return; if (crowded()) { if (sideOff) { sideOff = false; setSide(true, false); } } else if (sideOff || sideMini) { sideOff = false; setSide(false, false); } }
 $('#sidehide').onclick = () => setSide(true); $('#sidemini').onclick = () => setSide(false);
 const inputs = {};
 const field = (box, k, step) => { const i = el('input', { type: 'number', step, min: { pct: 1, size: .1 }[box] ?? '', ariaLabel: `${{ pct: 'Escala', size: 'Tamanho', pos: 'Posição' }[box]} ${'XYZ'[k]}`, onchange: () => edit(box, k, parseFloat(i.value)) }); return i; };
@@ -1462,7 +1514,7 @@ async function checkUpdate() {
   if (run !== updRun) return;
   if (!newer(v, VERSION)) return updSay('Você já tem a versão mais atual.', `Sua versão: ${VERSION}`);
   updSay(`Versão ${v} disponível`, `Sua versão: ${VERSION}. Salve seu trabalho antes de atualizar.`, () => {
-    if (appKind === 'installed') { const f = el('iframe', { hidden: true, src: 'brushforge:update/' + getLang() }); document.body.append(f); setTimeout(() => f.remove(), 5000); updSay('Atualização iniciada', 'Se o navegador perguntar, permita abrir o BrushForge-3D. No fim, a versão nova abre sozinha e você pode fechar esta janela.'); }
+    if (appKind === 'installed') { const f = el('iframe', { hidden: true, src: 'brushforge:update/' + getLang() }); document.body.append(f); setTimeout(() => f.remove(), 5000); updSay('Atualização iniciada', 'Se o navegador perguntar, permita abrir o BrushForge-3D. No fim, a versão nova abre sozinha e esta janela se fecha. O projeto aberto fica guardado para continuar.'); }
     else { open(`https://github.com/${REPO}/releases/latest/download/BrushForge-Setup.exe`, '_blank', 'noopener'); updSay('Baixando o instalador', 'Quando terminar, abra o BrushForge-Setup.exe. Depois use o BrushForge-3D pelo menu Iniciar.'); }
   });
 }
@@ -1494,8 +1546,8 @@ try { if (localStorage.paint3dHist === '0') setHist(true, false); } catch {}
 const phone = innerWidth < 700 || (innerHeight < 500 && matchMedia('(pointer: coarse)').matches);
 if (phone) { sideMini = true; $('#hist').classList.add('mini'); $('#histbtn').setAttribute('aria-expanded', false); } else if (innerWidth < 1100) { $('#hist').hidden = true; $('#histbtn').setAttribute('aria-expanded', false); }
 buildBed(); ACT.new(); setTool('select'); look('iso');
-const arrived = handed(); arrived.catch(() => null).then(async f => { if (f === 'gone') window.close(); else if (await room) listen(openChosen, lostFile); });
+announce(VERSION); const arrived = handed(); arrived.catch(() => null).then(async f => { if (f === 'gone') window.close(); else if (await room) listen(openChosen, lostFile, VERSION, retire); });
 const fresh = changes(VERSION); window.splashDone.then(() => arrived.catch(() => null)).then(async f => { if (f === 'gone') return; if (!await room) { $('#fulltext').textContent = `Este computador aceita até ${LIMIT} projetos abertos ao mesmo tempo. Feche uma das outras janelas e tente de novo.`; return stuck('#full'); } if (fresh.length) showNews(fresh, true); else { seen(VERSION); begin(); } }); // só depois da animação de abertura
 lab = startLab({ tight(v) { if (v !== sideTight) { sideTight = v; drawSide(); } }, dataId, icon, $, el, run, step, op, add, bounds, apply, move, selected, live, toast, setTool, fit, colorIndex, cutPiece, scene, draw, opt, split, triInfo, drawOpts, placeCut, shown: shownColors, tidyTries, aim(box, dir) { const s = box.getBoundingSphere(new THREE.Sphere()); orbit.target.copy(s.center); camera.position.copy(s.center).addScaledVector(new THREE.Vector3(...dir).normalize(), Math.max(s.radius * 1.6, 12) * 3.3 / Math.min(1, camera.aspect)); orbit.update(); clip(); draw(); }, pick(ids) { part = null; setTool('select'); sel = new Set(ids.filter(i => objs.some(o => o.id === i))); sync(); drawPanel(); },
-  get objs() { return objs; }, set objs(v) { objs = v; }, get sel() { return sel; }, set sel(v) { sel = v; }, get palette() { return palette; }, get color() { return color; }, get bed() { return bed; }, get busy() { return busy; }, get tool() { return tool; } });
+  get objs() { return objs; }, set objs(v) { objs = v; }, get sel() { return sel; }, set sel(v) { sel = v; }, get palette() { return palette; }, get color() { return color; }, get bed() { return bed; }, get busy() { return busy; }, get tool() { return tool; }, get marked() { return piecing() && !!piece; }, copyPiece, beside, unmark() { cuts = []; piece = null; drawPiece(true); } });
 window.paint3d = { lab, get busy() { return busy; }, pack, unpack, record, lost, keepNow, askClose, get saved() { return saved; }, helping, setHelp, sidesOf, stackOn, addWord, editWord, cutPiece, finals, bytesOf, get gone() { return [...gone]; }, get shown() { return objs.map(o => meshes.get(o.id).visible); }, partSolid, partView, markPart, separate, GALLERY, shapeOpt, shapeOutline, shapeMesh, shapeMenu, addShape, get file() { return file; }, saveAs, saveOver, saveNow, missing, tr,  get objs() { return objs; }, get sel() { return sel; }, set sel(v) { sel = new Set(v); refresh(); }, get palette() { return palette; }, get steps() { return steps; }, get at() { return at; }, get piece() { return piece; }, get cuts() { return cuts; }, get tool() { return tool; }, goTo, removeStep, set color(c) { color = c; drawPalette(); }, opt, camera, ACT, openFiles, setTool, readFile, writeSTL, write3MF, colorIndex, bed, MeshData }; // para testes no console

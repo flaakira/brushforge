@@ -51,7 +51,7 @@ function topicOf(e) {
   for (; e && e !== document.body; e = e.parentElement) {
     if (e.id === 'helpbox' || e.id === 'helpbtn') return null;
     const t = TOPICS.find(t => matches(e, t)); if (t) return { t, e };
-    if (e.id === 'opts') { const b = $('#tools [aria-pressed=true]'); return b ? { t: byId[b.dataset.tool], e } : null; }
+    if (e.id === 'opts') { const b = $('#tools [aria-pressed=true]'); return b ? { t: TOPICS.find(t => matches(b, t)), e } : null; }
   }
   return null;
 }
