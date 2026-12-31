@@ -99,6 +99,27 @@ export const plans = (round, width) => { const k = round % 4, rnd = dice(round *
   { name: 'B. Aproximar', width: W([1, .9, 1.2, 1.1][k]), move: 1, lim: lim([.1, .065, .085, .045]), turn: round },
   { name: 'C. Mistura', width: W([1.25, 1.4, 1.1, 1.5][k]), move: [.5, .3, .7, .4][k], lim: lim([.05, .03, .07, .04]), turn: round, twin: round % 2 === 0 && round > 0 }]; };
 
+// ───────── Traços finos demais para a impressora ─────────
+// Em cada cor, menos a que ocupa mais espaço, o que tem menos de "width" mm engrossa até essa largura, por cima da cor vizinha. Não sai do desenho nem passa por cima de outro traço
+export const THIN = .45;
+export function bold(map, pm, width = THIN) {
+  const { w, h, label } = map, r = width * pm / 2; if (!(r > .5) || map.colors.length < 2) return map;
+  const p = Math.ceil(r) + 3, W = w + p * 2, H = h + p * 2, A = pad(label, w, h, p, -1), n = map.colors.map(() => 0); for (const k of label) if (k >= 0) n[k]++; const base = n.indexOf(Math.max(...n)), out = A.slice(), kept = new Uint8Array(W * H), order = n.map((_, k) => k).filter(k => n[k] && k !== base).sort((a, b) => n[b] - n[a]);
+  for (const k of order) {
+    const M = Uint8Array.from(A, v => (v === k ? 1 : 0)), D = near(not(M), W, H).D, core = fat(Uint8Array.from(D, v => (v > r * r ? 1 : 0)), W, H, r + 1.5), S = bones(M, W, H), slim = S.map((v, i) => (v && !core[i] ? 1 : 0));
+    for (const c of islands(slim, W, H).list) if (c.px.length < r * 1.5 && c.px.some(i => core[i - 1] || core[i + 1] || core[i - W] || core[i + W])) for (const i of c.px) slim[i] = 0; // quina de área cheia não é traço
+    const F = fat(slim, W, H, r); for (let i = 0; i < F.length; i++) if (F[i] && A[i] >= 0 && (A[i] === base || A[i] === k) && !kept[i]) { out[i] = k; kept[i] = 1; }
+  }
+  const o = new label.constructor(w * h); for (let y = 0; y < h; y++) o.set(out.subarray((y + p) * W + p, (y + p) * W + p + w), y * w); return { ...map, label: o };
+}
+
+// Mapa grande demais para os 3 modelos: junta os pixels em blocos; no empate fica a cor que ocupa menos espaço, para os traços não sumirem
+export function halve(map, max = 700) {
+  const f = Math.ceil(Math.max(map.w, map.h) / max); if (f < 2) return map; const w = Math.ceil(map.w / f), h = Math.ceil(map.h / f), label = new map.label.constructor(w * h).fill(-1), all = map.colors.map(() => 0); for (const k of map.label) if (k >= 0) all[k]++;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = new Map(); for (let b = y * f; b < Math.min(map.h, y * f + f); b++) for (let a = x * f; a < Math.min(map.w, x * f + f); a++) { const k = map.label[b * map.w + a]; n.set(k, (n.get(k) || 0) + 1); } let best = -1, top = 0; for (const [k, v] of n) if (v > top || v === top && k >= 0 && (best < 0 || all[k] < all[best])) { best = k; top = v; } label[y * w + x] = best; }
+  return { ...map, w, h, label };
+}
+
 // ───────── Fundo inteiro com as linhas por cima ─────────
 // O desenho como ele é (M: linhas; pm: pixels por mm). Devolve L = linhas, com pelo menos 0,8 mm, e B = a silhueta inteira, com os vãos preenchidos e numa peça só. edge: borda do fundo em volta, em mm
 export function sheet({ w: w0, h: h0, M }, pm, edge) {

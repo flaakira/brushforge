@@ -10,7 +10,8 @@ const MID = SIDE / 2, IN = GYRO.inner, DEEP = 1.6; // DEEP: quanto a figura pode
 const RAD = new Float32Array(SIDE * SIDE); for (let i = 0; i < RAD.length; i++) RAD[i] = Math.hypot(i % SIDE + .5 - MID, Math.floor(i / SIDE) + .5 - MID) / PM;
 
 // Linhas da imagem: o que é escuro, ou mais escuro que a vizinhança. level: 1 (só o mais escuro) a 9 (quase tudo). kind 'edge': divisas entre as cores
-export function ink({ width: w, height: h, data: D }, level, kind) {
+// least: tamanho, em relação ao desenho, abaixo do qual um traço solto é sujeira
+export function ink({ width: w, height: h, data: D }, level, kind, least = .025) {
   const n = w * h, g = new Float32Array(n), C = [0, 1, 2].map(() => new Float32Array(n));
   for (let i = 0; i < n; i++) { const a = D[i * 4 + 3] / 255; for (let k = 0; k < 3; k++) C[k][i] = D[i * 4 + k] * a + 255 * (1 - a); g[i] = C[0][i] * .3 + C[1][i] * .59 + C[2][i] * .11; }
   const rim = []; for (let i = 0; i < n; i++) if (i < w || i >= n - w || i % w === 0 || i % w === w - 1) rim.push(g[i]); rim.sort((a, b) => a - b); if (rim[rim.length >> 1] < 90) for (let i = 0; i < n; i++) g[i] = 255 - g[i]; // desenho claro sobre fundo escuro
@@ -20,7 +21,7 @@ export function ink({ width: w, height: h, data: D }, level, kind) {
   else { const mean = soft(g, Math.round(w / 40)), hard = 20 + level * 16, diff = 74 - level * 7; for (let i = 0; i < n; i++) M[i] = g[i] < hard || g[i] < 200 && mean[i] - g[i] > diff ? 1 : 0; }
   // Moldura da imagem: linhas compridas encostadas nas bordas
   for (const [len, dep, at] of [[w, h, (a, b) => b * w + a], [w, h, (a, b) => (h - 1 - b) * w + a], [h, w, (a, b) => a * w + b], [h, w, (a, b) => a * w + w - 1 - b]]) { let last = -1; for (let b = 0; b < dep * .06; b++) { let c = 0; for (let a = 0; a < len; a++) c += M[at(a, b)]; if (c > len * .7) last = b; } for (let b = 0; b <= last + 2 && last >= 0; b++) for (let a = 0; a < len; a++) M[at(a, b)] = 0; }
-  const { list } = islands(M, w, h), big = Math.max(0, ...list.map(c => Math.max(c.w, c.h))); for (const c of list) if (Math.max(c.w, c.h) < big * .025 || c.px.length < 12) for (const i of c.px) M[i] = 0; // marcas soltas
+  const { list } = islands(M, w, h), big = Math.max(0, ...list.map(c => Math.max(c.w, c.h))); for (const c of list) if (Math.max(c.w, c.h) < big * least || c.px.length < 12) for (const i of c.px) M[i] = 0; // marcas soltas
   return { w, h, M };
 }
 
