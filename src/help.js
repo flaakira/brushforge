@@ -101,6 +101,41 @@ function ask(q) {
   if (r.length) return show(r[0].t, r.slice(1, 4).filter(x => x.s > r[0].s * .35).map(x => x.t));
   $('#helpout').replaceChildren(el('p', { textContent: tr('Não encontrei esse assunto. Tente com outras palavras, como "furar", "pintar" ou "salvar", ou escolha abaixo.') }), ...chips('Perguntas comuns', ['hole', 'text', 'cut', 'colors', 'dims', 'combine', 'save'].map(i => byId[i])));
 }
+// ───────── Enviar erro ou ideia: o app não envia nada; só abre a página do formulário já preenchida, e a pessoa confere e envia ─────────
+const FORM = 'https://tally.so/r/1WMyKQ?tipo={kind}&texto={text}&etapas={steps}&versao={version}&idioma={lang}'; // endereço do formulário, com {kind}, {text}, {steps}, {version} e {lang}. Vazio: o botão não aparece
+const KINDS = [['Erro', 'O que você estava fazendo e o que aconteceu?'], ['Melhoria', 'O que já existe e poderia ficar melhor?'], ['Pedido', 'O que você gostaria que o app fizesse?']];
+// Marca do envio de erro sem etapas; em duas línguas, como o formulário, para quem envia e para quem lê
+const FLAGS = ['[Nenhuma etapa feita no app / No steps made in the app]', '[Etapas apagadas antes de enviar / Steps deleted before sending]'];
+let kind = 0, draft = '', recent = () => [], shoot = () => null;
+const LINK = /[a-z][\w+.-]*:\/\/|www\.|[\w-]+\.(com|net|org|info|xyz|top|site|online|ru|br|io|ly|me)\b/i; // cortesia: a conferência de verdade é na leitura dos envios
+function report() {
+  untip(); flash({});
+  const check = () => { const bad = LINK.test(area.value + (kind ? '' : ' ' + trail.value)); go.disabled = !area.value.trim() || bad; warn.hidden = !bad; };
+  const area = el('textarea', { value: draft, maxLength: 600, rows: 5, oninput: () => { draft = area.value; check(); } });
+  const trail = el('textarea', { value: recent().slice(-8).map((s, i) => `${i + 1}. ${tr(s)}`).join('\n').slice(0, 400), maxLength: 400, rows: 4, oninput: () => check() });
+  let shot = null; const has = shoot(), frame = el('div', { className: 'helpshot', hidden: true }), tick = el('input', { type: 'checkbox', onchange: async () => { // nada é salvo sem marcar e continuar
+    shot = null; frame.hidden = !tick.checked; frame.replaceChildren(); if (!tick.checked) return; const c = shoot(); if (!c) return;
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', tr('Imagem do projeto')); frame.replaceChildren(c, note('Ao continuar, a imagem “BrushForge-3D.png” é salva nos seus Downloads. Anexe-a no formulário.'));
+    go.disabled = true; const b = await new Promise(ok => c.toBlob(ok, 'image/png')); if (tick.checked && c.isConnected) shot = b; check();
+  } });
+  const pic = el('div', { hidden: !has }, el('label', { className: 'helppic' }, tick, tr('Incluir imagem do projeto')), frame);
+  const go = el('button', { type: 'button', className: 'primary', textContent: tr('Continuar'), onclick: () => {
+    const v = { kind: KINDS[kind][0], text: draft.trim(), steps: kind ? '' : trail.value.trim() || FLAGS[recent().length ? 1 : 0], version: $('#updmenu').dataset.version, lang: getLang() };
+    if (shot) { const url = URL.createObjectURL(shot); el('a', { href: url, download: 'BrushForge-3D.png' }).click(); setTimeout(() => URL.revokeObjectURL(url), 6e4); }
+    open(FORM.replace(/\{(\w+)\}/g, (_, k) => encodeURIComponent(v[k])), '_blank', 'noopener');
+  } });
+  const warn = el('p', { className: 'helpnote', role: 'alert', textContent: tr('Tire os links do texto para continuar.') });
+  const note = t => el('p', { className: 'helpnote', textContent: tr(t) });
+  const only = el('label', { className: 'helptrail' }, tr('Últimas etapas (apague o que não quiser enviar)'), trail), print = note('No formulário, você pode anexar um print em PNG ou JPG. Não mostre dados pessoais.');
+  const none = note('Você ainda não fez nada no app. Conte com detalhes o que aconteceu. O envio irá marcado como “sem etapas”.');
+  const row = el('div', { className: 'seg helpkinds' }, ...KINDS.map(([n], i) => el('button', { type: 'button', textContent: tr(n), onclick: () => { kind = i; pick(); area.focus(); } })));
+  const pick = () => { [...row.children].forEach((b, i) => b.setAttribute('aria-pressed', i === kind)); area.placeholder = tr(KINDS[kind][1]); area.setAttribute('aria-label', area.placeholder); only.hidden = kind > 0 || !recent().length; none.hidden = kind > 0 || !!recent().length; print.hidden = kind > 0; check(); };
+  pick();
+  $('#helpout').replaceChildren(el('h3', { textContent: tr('Enviar erro ou ideia') }), row, area, only, none, pic, warn, go,
+    note('Abre o formulário no navegador, com seu texto pronto. Confira e envie por lá. Não precisa de conta.'), print,
+    note('Vão junto a versão do app e o idioma. Seus projetos e arquivos não são enviados.'));
+  area.focus();
+}
 const IDLE = 20000; let idleTimer, keep = false, mouse = '';
 const awake = () => { clearTimeout(idleTimer); if (on) idleTimer = setTimeout(() => setHelp(false, true), IDLE); }; // parada por 20 s, fecha sozinha
 export function setHelp(v, alone = false) {
@@ -109,9 +144,10 @@ export function setHelp(v, alone = false) {
   if (on) { if (!keep) { $('#helpq').value = ''; welcome(); } $('#helpq').focus(); } else if (alone) document.activeElement?.blur(); else b.focus();
   keep = alone; // se fechou sozinha, reabre na mesma explicação
 }
-export function startHelp(changed) {
+export function startHelp(changed, steps, photo) {
   notify = changed; $('#helpbtn').onclick = () => setHelp(!on); $('#helpclose').onclick = () => setHelp(false);
   $('#helpform').onsubmit = e => { e.preventDefault(); ask($('#helpq').value); };
+  recent = steps; shoot = photo; $('#helpsend').hidden = !FORM; $('#helpsend').onclick = report;
   const inside = e => e.target.closest?.('#helpbox,#helpbtn'), canvas = e => e.target.closest?.('#view');
   const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
   for (const n of ['pointerdown', 'keydown', 'wheel', 'input']) addEventListener(n, awake, { capture: true, passive: true });

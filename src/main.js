@@ -1540,7 +1540,15 @@ if (!langPicked()) pickLang.prepend(el('option', { value: '', textContent: 'Idio
 pickLang.onchange = () => { setLang(pickLang.value); drawLang(); drawPanel(); drawHist(); };
 if (online) { $('#againnew small').textContent = 'Ficam os 5 mais recentes. Todos são apagados depois de 7 dias sem usar o app.'; $('#byecopy').textContent = 'Uma cópia fica neste navegador e é apagada depois de 7 dias sem usar o app.'; }
 startTranslation();
-startHelp(v => { gizmo.enabled = !v; }); // com a ajuda aberta, a área 3D só gira e aproxima
+// Imagem do projeto para “Enviar erro ou ideia”: só a mesa e as peças, no ângulo em que estão, sem os botões nem o resto da tela
+function photo() {
+  if (!objs.length) return null; const extras = [gizmo.getHelper(), cutPlane, ruler, preview, partMesh, sideMesh], was = extras.map(o => o.visible), from = renderer.domElement, k = Math.min(1, 1200 / Math.max(from.width, from.height));
+  const c = el('canvas', { width: Math.round(from.width * k), height: Math.round(from.height * k) }), g = c.getContext('2d'); g.fillStyle = getComputedStyle(view).backgroundColor; g.fillRect(0, 0, c.width, c.height);
+  const glow = v => { for (const m of meshes.values()) m.material.emissiveIntensity = v; }; // sem o azul da seleção, que muda as cores
+  try { glow(0); extras.forEach(o => { o.visible = false; }); clip(); renderer.render(scene, camera); g.drawImage(from, 0, 0, c.width, c.height); } finally { glow(.55); extras.forEach((o, i) => { o.visible = was[i]; }); draw(); }
+  return c;
+}
+startHelp(v => { gizmo.enabled = !v; }, () => steps.slice(1, at + 1).map(s => s.label), photo); // com a ajuda aberta, a área 3D só gira e aproxima
 try { if (localStorage.paint3dHist === '0') setHist(true, false); } catch {}
 // No celular as abas começam recolhidas à direita, em toda visita, para sobrar espaço para o 3D
 const phone = innerWidth < 700 || (innerHeight < 500 && matchMedia('(pointer: coarse)').matches);
