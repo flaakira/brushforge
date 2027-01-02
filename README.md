@@ -9,9 +9,7 @@ A simple, Paint-like editor for 3D printing files. It opens and saves STL and 3M
 - Words: click any face to place text, then edit its wording, font, size and depth at any time
 - Negative: turn any item into a cutter that removes material from the parts it touches, like Negative Part in Bambu Studio
 - Center, drop to bed, and stack one item on any side of another
-- Shape gallery (full shape or outline only) and free drawing
-- Image to 3D: turn a logo or drawing into a part, cut colors out, and link loose sections so it prints in one piece
-- Spinning ornament: put a drawing or a 3D model inside three rings that spin, and save it ready to print on the Bambu Lab A1
+- Ready-made shapes and free drawing
 - Print check: looks for floating or off-bed parts, thin walls and unsupported areas, with a picture of each spot in red; it never blocks saving
 - Copy and paste parts with Ctrl+C and Ctrl+V
 - Editable step history

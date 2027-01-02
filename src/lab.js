@@ -1,4 +1,5 @@
 // Abas da direita: Imagem em 3D e Conferir impressão, e também copiar e colar. Os cálculos estão em image.js, print.js, shots.js e no fim de solid.js.
+import { hidden } from './hidden.js';
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { Notice } from './mesh.js';
@@ -286,6 +287,7 @@ export function startLab(A) {
     e.preventDefault();
   });
 
+  $('#modelbox').hidden = hidden('modeling');
   const gyro = gyroPanel(A, { num, list, go, note, placeAll });
   const TOOLS = { img: ['Imagem em 3D', 'M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.500 8.500h.01', imagePanel], gyro: ['Enfeite giratório', 'M12 5a8.500 8.500 0 1 0 .01 0M12 8.500a5 5 0 1 0 .01 0M12 5V2M12 11l.8 1.700 1.800.2-1.300 1.300.3 1.800-1.600-.9-1.600.9.3-1.800-1.300-1.300 1.800-.2z', gyro.open] };
   for (const [k, [name, path]] of Object.entries(TOOLS)) { const b = el('button', { title: name, ariaLabel: name, onclick: () => { if (!A.busy) show(k); } }, A.icon(path)); b.dataset.lab = k; b.setAttribute('aria-pressed', false); $('#modeling').append(b); } // grupo Modelagem, no topo: só o ícone; o nome aparece ao passar o mouse

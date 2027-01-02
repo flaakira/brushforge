@@ -24,7 +24,7 @@ nav h2{font-size:11px;font-weight:400;color:var(--soft);text-align:center;margin
 .tools{display:grid;grid-template-columns:repeat(4,auto);gap:2px}
 .tools button{padding:5px 6px;display:flex;align-items:center;gap:6px;text-align:start}
 .tools button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
-#modeling{grid-template-columns:auto auto}
+#modeling{grid-template-columns:auto auto}#modelbox[hidden],#morebtn[hidden]{display:none}
 .tools svg,.shapes svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .opts{width:296px}
 #opts{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;height:66px;align-content:center}

@@ -4,6 +4,7 @@
 //   k.fr, k.ru...  palavras para a busca só naquele idioma
 //   pt/en/es/zh/hi/ar/fr/bn/ru/id  explicação curta (até 50 caracteres) = passo / passo / passo
 //   loja.pt, loja.en...  na versão da Microsoft Store: com " = ", troca a explicação e os passos; sem, troca só o último passo
+//   sem.modeling.pt, sem.loop.en...  com a função guardada em hidden.js, troca o passo que fala dela; fica depois do texto do idioma
 // {Nome} vira o nome do botão no idioma da tela, sempre igual ao que aparece no app.
 export default `
 # new | [data-act=new] | | Novo
@@ -802,6 +803,16 @@ ru Закрывает и открывает вкладки справа = Наж
 k.ru вкладка закрыть открыть пропала панель
 id Menutup dan membuka tab di kanan = Klik × pada tab untuk menutupnya, atau » untuk menciutkannya saja. / Untuk membuka lagi, gunakan tombol di atas: {Peças}, {Histórico}, {Conferir impressão}, dan {Imagem em 3D}. / Klik lagi tombol yang sama untuk menutup tab. / Tab {Peças} dan {Histórico} kembali saat aplikasi dibuka lagi.
 k.id tab tutup buka hilang panel
+sem.modeling.pt Para reabrir, use os botões do topo: {Peças}, {Histórico} e {Conferir impressão}.
+sem.modeling.en To reopen, use the buttons at the top: {Peças}, {Histórico} and {Conferir impressão}.
+sem.modeling.es Para reabrirla, usa los botones de arriba: {Peças}, {Histórico} y {Conferir impressão}.
+sem.modeling.zh 要重新打开，请使用顶部按钮：{Peças}、{Histórico} 和 {Conferir impressão}。
+sem.modeling.hi फिर खोलने के लिए ऊपर के बटन इस्तेमाल करें: {Peças}, {Histórico} और {Conferir impressão}।
+sem.modeling.ar لفتحها من جديد استخدم الأزرار العلوية: {Peças} و{Histórico} و{Conferir impressão}.
+sem.modeling.fr Pour le rouvrir, utilisez les boutons du haut : {Peças}, {Histórico} et {Conferir impressão}.
+sem.modeling.bn আবার খুলতে উপরের বোতাম ব্যবহার করুন: {Peças}, {Histórico} ও {Conferir impressão}।
+sem.modeling.ru Чтобы открыть снова, используйте кнопки вверху: {Peças}, {Histórico} и {Conferir impressão}.
+sem.modeling.id Untuk membuka lagi, gunakan tombol di atas: {Peças}, {Histórico}, dan {Conferir impressão}.
 # panel | .mini-hide, .mini-open | | 
 k painel lateral recolher minimizar esconder abrir espaco celular tela pequena panel side collapse minimize expand space phone small screen lateral ocultar espacio movil pantalla 面板 收起 展开 手机 空间
 pt Recolhe ou abre este painel = Clique em », no alto do painel ou do {Histórico}, para recolher e ganhar espaço. / Fica só o nome, em pé: o do item selecionado ou {Histórico}. Clique nele para abrir de novo. / Na tela do celular, abrir um painel recolhe o outro. / Ao marcar uma área para cortar, o painel abre sozinho, porque os botões do corte ficam nele.
@@ -1252,6 +1263,26 @@ ru Как сделать брелок с именем = Создайте осн�
 k.ru брелок брелка имя бирка ключей
 id Cara membuat gantungan kunci bernama = Buat alasnya: bentuk dari {Mais formas} atau {Cubo} yang dipipihkan di {Dimensões}. / Klik {Palavras}, ketik nama, lalu klik bagian atas alas. / Klik {Argola} dan seret sampai menyentuh tepi. / Pilih semua dengan Ctrl+A lalu klik {Combinar}. / Simpan sebagai 3MF.
 k.id gantungan kunci nama label
+sem.more.pt Crie a base: um {Cubo} achatado em {Dimensões}.
+sem.more.en Create the base: a {Cubo} flattened in {Dimensões}.
+sem.more.es Crea la base: un {Cubo} aplanado en {Dimensões}.
+sem.more.zh 创建底座：在 {Dimensões} 中压扁的 {Cubo}。
+sem.more.hi आधार बनाएँ: {Dimensões} में चपटा किया हुआ {Cubo}।
+sem.more.ar أنشئ القاعدة: {Cubo} مسطحًا من {Dimensões}.
+sem.more.fr Créez la base : un {Cubo} aplati dans {Dimensões}.
+sem.more.bn ভিত্তি বানান: {Dimensões}-এ চ্যাপ্টা করা {Cubo}।
+sem.more.ru Создайте основу: {Cubo}, сплющенный в разделе {Dimensões}.
+sem.more.id Buat alasnya: {Cubo} yang dipipihkan di {Dimensões}.
+sem.loop.pt Clique em {Anel}, diminua em {Dimensões} e arraste até encostar na borda.
+sem.loop.en Click {Anel}, make it smaller in {Dimensões} and drag it until it touches the edge.
+sem.loop.es Haz clic en {Anel}, redúcelo en {Dimensões} y arrástralo hasta tocar el borde.
+sem.loop.zh 点击 {Anel}，在 {Dimensões} 中缩小，再拖到接触边缘。
+sem.loop.hi {Anel} पर क्लिक करें, {Dimensões} में उसे छोटा करें और किनारे को छूने तक खींचें।
+sem.loop.ar انقر {Anel} وصغّرها من {Dimensões} ثم اسحبها حتى تلمس الحافة.
+sem.loop.fr Cliquez sur {Anel}, réduisez-le dans {Dimensões} et faites-le glisser jusqu'au bord.
+sem.loop.bn {Anel}-এ ক্লিক করুন, {Dimensões}-এ ছোট করুন এবং কিনারা ছোঁয়া পর্যন্ত টানুন।
+sem.loop.ru Нажмите {Anel}, уменьшите его в разделе {Dimensões} и перетащите до края.
+sem.loop.id Klik {Anel}, kecilkan di {Dimensões}, lalu seret sampai menyentuh tepi.
 # recover | | | 
 k recuperar continuar ultimo fechei fechar perdi trabalho automatico copia recover restore continue last closed close lost work autosave recuperar continuar ultimo cerre cerrar perdi trabajo 恢复 继续 上次 关闭 自动
 pt Como continuar o último projeto = Ao abrir o app, escolha {Continuar o último projeto}. / O app guarda uma cópia do último projeto pouco depois de cada mudança, só neste computador. / O histórico de etapas recomeça. / Na versão online, a cópia do último projeto é apagada depois de 7 dias sem usar o app. / O botão “Apagar a cópia” remove o último projeto do computador na hora. / A cópia some se você limpar os dados do navegador, então use {Salvar como .brushforge…} para o que quiser manter.

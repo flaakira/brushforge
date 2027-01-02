@@ -4,6 +4,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import { MeshData, BASE, Notice, NAME_MAX, cleanName } from './mesh.js';
 import { GALLERY, outline as shapeOutline } from './shapes.js';
+import { hidden } from './hidden.js';
 import { changes, latest, seen } from './news.js';
 import { LANGS, tr, getLang, setLang, langPicked, locale, missing, startTranslation } from './i18n.js';
 import { pack, unpack, mend } from './project.js';
@@ -928,10 +929,10 @@ const SHAPES = {
   Argola: [() => { const g = new THREE.TorusGeometry(3.5, 1.2, 24, 64), P = g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getZ(i) < -.9) P.setZ(i, -.9); return g; }, // deitada, com o lado de baixo plano para grudar na mesa
     'M12 3a4 4 0 100 8 4 4 0 000-8zM5 21c0-13 14-13 14 0z'],
 };
-for (const [name, [make, d]] of Object.entries(SHAPES)) $('#shapes').append(aid(name === 'Argola' ? 'loop' : 'shape', el('button', { title: name === 'Argola' ? 'Argola para chaveiro ou enfeite' : name, onclick: () => { const g = make(), n = g.index ? g.toNonIndexed() : g; place(name, MeshData.fromSoup(n.attributes.position.array)); } }, icon(d), name)));
+for (const [name, [make, d]] of Object.entries(SHAPES)) if (name !== 'Argola' || !hidden('loop')) $('#shapes').append(aid(name === 'Argola' ? 'loop' : 'shape', el('button', { title: name === 'Argola' ? 'Argola para chaveiro ou enfeite' : name, onclick: () => { const g = make(), n = g.index ? g.toNonIndexed() : g; place(name, MeshData.fromSoup(n.attributes.position.array)); } }, icon(d), name)));
 // Galeria de formas, como a do Word
 const shapeOpt = { mode: 'full', size: 30, height: 3, edge: 2 };
-{ const b = el('button', { id: 'morebtn', title: 'Todas as formas, como no Word', ariaExpanded: false, onclick: () => shapeMenu($('#gallery').hidden) }, icon('M4 4h7v7H4zM17 4l4 7h-8zM7.500 13.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM17 13l1.200 2.800 3 .300-2.300 2 .700 3-2.600-1.600-2.600 1.600.700-3-2.300-2 3-.300z'), 'Mais formas'); $('#shapes').append(b); }
+{ const b = el('button', { id: 'morebtn', title: 'Todas as formas, como no Word', ariaExpanded: false, onclick: () => shapeMenu($('#gallery').hidden) }, icon('M4 4h7v7H4zM17 4l4 7h-8zM7.500 13.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM17 13l1.200 2.800 3 .300-2.300 2 .700 3-2.600-1.600-2.600 1.600.700-3-2.300-2 3-.300z'), 'Mais formas'); b.hidden = hidden('more'); $('#shapes').append(b); }
 async function shapeIcons() { const mode = shapeOpt.mode; for (const b of document.querySelectorAll('#gallerylist button')) { const d = await shapeIcon(shapeOutline(b.def), mode); if (mode !== shapeOpt.mode) return; b.querySelector('path').setAttribute('d', d); } }
 function shapeForm() {
   const num = (label, key, max) => { const i = el('input', { type: 'number', min: 0, max, step: .1, value: shapeOpt[key], onchange: () => { shapeOpt[key] = Math.min(max, Math.max(.2, +i.value || shapeOpt[key])); i.value = shapeOpt[key]; } }); return el('label', {}, label, i, 'mm'); };

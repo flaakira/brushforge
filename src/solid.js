@@ -1,4 +1,5 @@
 // Operações sólidas (unir, furar, cortar) e texto 3D, com a biblioteca Manifold.
+import { hidden } from './hidden.js';
 import Module from 'manifold-3d';
 import wasmBytes from '../node_modules/manifold-3d/manifold.wasm';
 import opentype from 'opentype.js';
@@ -155,7 +156,7 @@ function fontsFor(text, font, name) {
   const own = [font, extra[name]], wide = [nunito, nunitoX, cyrillic], get = f => (f instanceof Uint8Array ? more(f) : f), letters = [...new Set(text.replace(/\s/g, ''))];
   for (const l of [own, wide, [...own, ...wide]]) { const set = l.filter(Boolean).map(get); if (letters.every(c => set.some(f => has(f, c)))) return set; }
   const none = letters.filter(c => ![...own, ...wide].filter(Boolean).some(f => has(get(f), c)));
-  if (none.some(c => /\p{Extended_Pictographic}/u.test(c))) throw new Notice('A ferramenta Palavras não faz emojis. Em “Mais formas” há coração, estrelas e outros desenhos.');
+  if (none.some(c => /\p{Extended_Pictographic}/u.test(c))) throw new Notice(hidden('more') ? 'A ferramenta Palavras não faz emojis.' : 'A ferramenta Palavras não faz emojis. Em “Mais formas” há coração, estrelas e outros desenhos.');
   throw new Notice(`A fonte escolhida não tem estas letras: ${none.slice(0, 12).join(' ')}. Em “Abrir outra fonte…”, escolha uma que tenha.`);
 }
 // Separa a linha em trechos da mesma fonte
